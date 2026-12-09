@@ -18,6 +18,7 @@
   --sh-raised:0 1px 0 #fff inset,0 1px 2px #14161a0f,0 4px 10px -2px #14161a1a;
   --sh-shell:0 1px 0 #fff inset,0 30px 60px -20px #14161a40;
   --sh-well:inset 0 1px 2px #14161a14,inset 0 0 0 1px #14161a08;
+  --sh-btn:0 1px 0 #fff inset,0 0 0 1px #c9ccd1,0 1px 2px #14161a14,0 5px 12px -2px #14161a26;
   --sh-key:inset 0 1px 0 #ffffff2e,inset 0 -2px 4px #00000059,0 1px 2px #14161a40,0 8px 16px -6px #14161a59;
   --r-shell:32px; --r-tray:24px; --r-card:20px; --r-item:12px; --r-pill:999px; --gap:12px;
   --font:"Barlow","Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,"SF Mono",monospace; --cell:30px;
@@ -65,10 +66,13 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .game{display:flex;flex-direction:column;gap:12px}
 .game p{font-size:.95rem;margin-top:2px}
 .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lv{background:var(--white);border:0;border-radius:var(--r-item);box-shadow:var(--sh-raised);padding:8px 6px;min-height:70px;
+.lv{background:var(--white);border:0;border-radius:var(--r-item);box-shadow:var(--sh-btn);padding:10px 4px;min-height:74px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.15}
 .lv:active{box-shadow:var(--sh-well)}
-.lv b{font-size:1.4rem;font-weight:300}
+.lv b{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:6px}
+.lv .pl{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,var(--key-top),var(--key));box-shadow:var(--sh-key)}
+.lv .pl svg{width:8px;height:8px;fill:#fff;margin-left:1px}
+.how{padding-left:4px}
 .lv span{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
 .lv.done span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 1px var(--lime-deep) inset;margin-right:5px;vertical-align:middle}
 details summary{cursor:pointer;font-weight:500;color:var(--ink)}
@@ -76,7 +80,7 @@ details ul{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;
 .settings{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .settings label{display:flex;gap:8px;align-items:center}
 select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;background:var(--well);box-shadow:var(--sh-well);color:var(--ink)}
-.plain{background:var(--white);color:var(--ink);border:0;border-radius:var(--r-pill);box-shadow:var(--sh-raised);padding:10px 16px;font-weight:500}
+.plain{background:var(--white);color:var(--ink);border:0;border-radius:var(--r-pill);box-shadow:var(--sh-btn);padding:10px 16px;font-weight:500}
 .plain:active{box-shadow:var(--sh-well)}
 
 /* play */
@@ -92,7 +96,7 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
 #stage{display:flex;flex-direction:column;gap:14px;align-items:stretch}
 .pic{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 10px;background:var(--well);border-radius:var(--r-card);box-shadow:var(--sh-well)}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.choices button{min-height:70px;border-radius:16px;border:0;background:var(--white);box-shadow:var(--sh-raised);color:var(--ink);font-size:1.8rem;font-weight:500;
+.choices button{min-height:70px;border-radius:16px;border:0;background:var(--white);box-shadow:var(--sh-btn);color:var(--ink);font-size:1.8rem;font-weight:500;
   padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow-wrap:anywhere}
 .choices button:active{box-shadow:var(--sh-well)}
 .choices.words button{font-size:1.05rem}
@@ -112,7 +116,7 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
 
 /* which has more */
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;--cell:15px}
-.box{background:var(--white);border:0;border-radius:var(--r-card);box-shadow:var(--sh-raised);padding:8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.box{background:var(--white);border:0;border-radius:var(--r-card);box-shadow:var(--sh-btn);padding:8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .box svg{width:100%;height:auto;max-width:190px;display:block}
 .box .frames{gap:5px;flex-direction:column;align-items:center}
 .box .frame{gap:2px;padding:3px;box-shadow:0 0 0 1px var(--line)}
@@ -131,7 +135,7 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
 .pin[data-v]::after{content:attr(data-v);position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-weight:600;font-size:1rem;color:var(--ink)}
 .pin.true{background:var(--ok)}
 .nudge{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center;text-align:center;color:var(--muted);font-size:.95rem}
-.nudge button{height:52px;border-radius:50%;border:0;background:var(--white);box-shadow:var(--sh-raised);color:var(--ink)}
+.nudge button{height:52px;border-radius:50%;border:0;background:var(--white);box-shadow:var(--sh-btn);color:var(--ink)}
 .nudge button:active{box-shadow:var(--sh-well)}
 
 /* arrays */
@@ -156,7 +160,17 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
 .pan .frames{gap:5px;flex-direction:column;align-items:center}
 .pan .frame{gap:2px;padding:3px;box-shadow:0 0 0 1px var(--line)}
 .boxes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.bx{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:600;font-size:1.1rem;color:var(--ink);background:var(--well);box-shadow:var(--sh-well)}
+.bx{min-width:46px;min-height:46px;padding:6px;border-radius:10px;display:grid;grid-template-columns:repeat(3,9px);gap:3px;place-content:center;font-weight:600;font-size:1.2rem;color:var(--lime-deep);background:color-mix(in srgb,var(--lime) 28%,#fff);box-shadow:0 0 0 2px var(--lime-deep) inset}
+.bx.empty{display:grid;grid-template-columns:none;place-items:center}
+.bx i{width:9px;height:9px;border-radius:50%;background:var(--lime-deep)}
+.qb,.qc{display:inline-grid;place-items:center;min-width:1.35em;height:1.35em;padding:0 .2em;border-radius:.28em;vertical-align:baseline;font-weight:600}
+.qb{background:color-mix(in srgb,var(--lime) 28%,#fff);box-shadow:0 0 0 2px var(--lime-deep) inset;color:var(--lime-deep)}
+.qc{background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-key)}
+.fill{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;text-align:center}
+.fill button{height:56px;border-radius:50%;border:0;background:var(--white);box-shadow:var(--sh-btn);color:var(--ink);font-size:1.6rem;font-weight:500;line-height:1}
+.fill button:active{box-shadow:var(--sh-well)}
+.fill button:disabled{opacity:.4}
+.sides b{font-size:1.15rem}
 .row.dots{flex-wrap:wrap;justify-content:center}
 .eqs{font-size:1.8rem;font-weight:300}
 
@@ -165,7 +179,7 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
 .tray:empty::before{content:"Tap coins below to put them here";color:var(--muted)}
 .purse{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
 .coin{border:0;border-radius:50%;font-weight:600;font-size:1.1rem;display:grid;place-items:center;padding:0;flex:none;color:var(--ink);
-  background:var(--white);box-shadow:var(--sh-raised),0 0 0 1px var(--line);width:48px;height:48px}
+  background:var(--white);box-shadow:var(--sh-btn);width:48px;height:48px}
 .coin.v5,.coin.v10{width:56px;height:56px}
 .coin.v20{border-radius:10px;width:86px;height:50px;background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-key);box-shadow:var(--sh-key)}
 .total{text-align:center}
@@ -199,6 +213,7 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
     <p><strong id="roundsN">0</strong> <span id="roundsWord">rounds</span> finished. Each finished round adds one counter.</p>
     <div id="tally"></div>
   </div>
+  <p class="how">Pick a game and tap a level to play it.</p>
   <div id="areas"></div>
   <details class="card">
     <summary>How it works</summary>
@@ -482,17 +497,33 @@ const G={
       hint(st){full(st);return `Each block is ${one}. The numbers under the blocks count up by ${per} until they reach ${tot}. Count the blocks.`},
       reveal(){return `${n} lots of ${per} make ${tot}. So ${tot} ${small} = ${n} ${big}.`}, yes:`${tot} ${small} = ${n} ${big}.`, after:full};
   }},
- balance:{name:'Balance the sides',blurb:'Both sides of an equals sign hold the same amount. Find the number hiding in the box.',levels:['Missing number','Equal boxes','Using x'],
+ balance:{name:'Balance the sides',blurb:'Both sides of an equals sign hold the same amount. Fill the boxes until the two sides match.',levels:['Missing number','Equal boxes','Using a letter'],
   make(lv){
     const k=lv===0?1:lv===1?ri(2,3):ri(2,4), x=lv===0?ri(1,9):lv===1?ri(1,5):ri(2,6), c=lv===0?ri(1,9):lv===1?ri(0,4):ri(1,5), tot=k*x+c;
-    const eq=lv===0?`${c} + ▢ = ${tot}`:lv===1?`${Array(k).fill('▢').join(' + ')}${c?' + '+c:''} = ${tot}`:`${k}x + ${c} = ${tot}`;
-    const sub=lv===0?'What number is in the box?':lv===1?'Every box holds the same number. What is it?':`${k}x means ${k} lots of x. What number is x?`;
-    const draw=(st,s,split)=>pic(st,`<div class="bal" role="img" aria-label="${k} ${k>1?'boxes':'box'} and ${c} counters on the left, ${tot} counters on the right"><div class="pan"><div class="boxes">${`<span class="bx">${s}</span>`.repeat(k)}</div>${dots(c,'')}</div><b class="eqs">=</b><div class="pan">${split?dots(c,'')+Array(k).fill(dots(x,'b')).join(''):frames(tot)}</div></div><p class="muted">Both sides hold the same amount.</p>`);
+    const qb='<span class="qb">?</span>', qc=c?`<span class="qc">${c}</span>`:'';
+    const eq=lv===0?`${qc} + ${qb} = ${tot}`:`${Array(k).fill(qb).join(' + ')}${c?' + '+qc:''} = ${tot}`;
+    const sub=lv===0?'Fill the green box so both sides match.':lv===1?'Every green box holds the same number. Fill them so both sides match.':`With a letter this is written ${k}x + ${c} = ${tot}. The letter x is the number in each green box.`;
+    const one=k>1?'each box':'the box'; let n=0, st0, split=false;
     const yes=lv===0?`${c} + ${x} = ${tot}.`:`${k} lots of ${x} is ${k*x}${c?`, and ${c} more makes ${tot}`:''}.${lv===2?` So x = ${x}.`:''}`;
-    return {key:eq,prompt:`<span class="sum">${eq}</span>${sub}`,
-      mount(st){draw(st,lv===2?'x':'?',false);choices(st,options(x,1),x)},
-      hint(st){draw(st,lv===2?'x':'?',true);return (c?`On the right, the dark counters match the ${c===1?'loose one':c+' loose ones'} on the left. `:'')+(k>1?`The green counters are shared into ${k} equal rows, one row for each box. Count one row.`:'The green counters are what the box must hold. Count them.')},
-      reveal(){return yes}, yes, after(st){draw(st,x,true)}};
+    const draw=()=>{
+      const box=n?`<span class="bx">${'<i></i>'.repeat(n)}</span>`:'<span class="bx empty">?</span>';
+      pic(st0,`<div class="bal" role="img" aria-label="${k} ${k>1?'boxes':'box'} holding ${n} each and ${c} loose counters on the left, ${tot} counters on the right"><div class="pan"><div class="boxes">${box.repeat(k)}</div>${dots(c,'')}</div><b class="eqs">=</b><div class="pan">${split?dots(c,'')+Array(k).fill(dots(x,'b')).join(''):frames(tot)}</div></div>
+      <p class="sides">Left side has <b>${k*n+c}</b>. Right side has <b>${tot}</b>.</p>`);
+      $$('#prompt .qb').forEach(e=>e.textContent=n||'?');
+      const m=$('.fill .n',st0); if(m)m.innerHTML=`<b>${n}</b> in ${one}`;
+      const d=$$('.fill button',st0); if(d.length){d[0].disabled=n<=0;d[1].disabled=n>=9}
+    };
+    return {key:lv+':'+k+':'+c+':'+tot,prompt:`<span class="sum">${eq}</span>${sub}`,
+      mount(st){
+        st0=st;
+        st.innerHTML=`<div class="fill"><button data-d="-1" aria-label="Take one out of ${one}">−</button><span class="n"></span><button data-d="1" aria-label="Put one more in ${one}">+</button></div><button class="primary check">Check</button>`;
+        draw();
+        $$('.fill button',st).forEach(b=>b.onclick=()=>{if(R.locked)return;n=Math.max(0,Math.min(9,n+ +b.dataset.d));draw()});
+        const ch=$('.check',st); if(ch)ch.onclick=()=>{if(!R.locked)answer(n===x)};
+      },
+      hint(){const l=k*n+c;return `The left side has ${l} and the right side has ${tot}. ${l<tot?`Put more in ${one}`:`Take some out of ${one}`} until the two sides match.`},
+      reveal(){return yes}, yes,
+      after(st){n=x;split=true;draw();$$('.fill button,.check',st).forEach(b=>b.disabled=true)}};
   }}
 };
 
@@ -539,7 +570,7 @@ function home(){
   $('#roundsN').textContent=S.counters;$('#roundsWord').textContent=S.counters===1?'round':'rounds';
   $('#tally').innerHTML=frames(Math.min(S.counters,100),0,{min:10,label:S.counters+' counters'});
   $('#areas').innerHTML=AREAS.map(a=>`<div class="area"><h2>${a.name}</h2>${a.games.map(id=>{const g=G[id];return `<div class="card game"><div><h3>${g.name}</h3><p class="muted">${g.blurb}</p></div>
-    <div class="levels">${g.levels.map((l,i)=>`<button class="lv${S.done[id+i]?' done':''}" data-g="${id}" data-l="${i}" aria-label="${g.name}, level ${i+1}, ${l}${S.done[id+i]?', finished before':''}"><b>${i+1}</b><span>${l}</span></button>`).join('')}</div></div>`}).join('')}</div>`).join('');
+    <div class="levels">${g.levels.map((l,i)=>`<button class="lv${S.done[id+i]?' done':''}" data-g="${id}" data-l="${i}" aria-label="Play ${g.name}, level ${i+1}, ${l}${S.done[id+i]?', finished before':''}"><b><i class="pl"><svg viewBox="0 0 10 10"><path d="M1.5 0.5l8 4.5-8 4.5z"/></svg></i>Level ${i+1}</b><span>${l}</span></button>`).join('')}</div></div>`}).join('')}</div>`).join('');
   $('#cur').value=S.cur||'';
   show('home');
 }
