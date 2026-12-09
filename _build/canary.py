@@ -4,8 +4,12 @@ Usage: python3 _build/canary.py signals.json events.json dashboard-index.html cr
 
 signals.json and events.json are the dashboard's two data files; dashboard-index.html is the text of its
 files/index.html document. All text from the data is HTML-escaped. Fails loudly if the dashboard markup changes.
+
+The "What's new" section compares today's data with the previous check. The previous check is read from a JSON
+block (id="cw-state") inside the existing output file, so the output file is the only state. Running twice on
+the same day gives the same page.
 """
-import json, sys, re, html, datetime
+import json, sys, re, html, datetime, hashlib, os
 signals, events, raw, out = sys.argv[1:5]
 S = json.load(open(signals))
 EV = json.load(open(events))
@@ -61,6 +65,62 @@ keep = 'some' if n['alarm'] > 0 else 'none'
 drop = 'none' if keep == 'some' else 'some'
 body, c = re.subn(r'\s*<p class="cw-verdict[^"]*" data-verdict="%s"[^>]*>.*?</p>' % drop, '', body, flags=re.S); assert c == 1
 body = body.replace(' data-verdict="%s" hidden' % keep, '').replace(' data-verdict="%s"' % keep, '')
+# what's new: diff against the previous check, kept in the existing output file
+def hx(s): return hashlib.sha1(s.encode()).hexdigest()[:12]
+cur = {'date': latest,
+       'signals': {r['id']: {'name': r['signal'], 'status': r['status'], 'h': hx(r['reading'])} for r in S},
+       'events': [hx(r['date'] + '|' + r['event']) for r in EV]}
+old = open(out).read() if os.path.exists(out) else ''
+m = re.search(r'<script type="application/json" id="cw-state">(.*?)</script>', old, re.S)
+if m:
+    st = json.loads(m.group(1))
+elif old:
+    # page from before this section existed: read the previous check from its markup
+    d = datetime.datetime.strptime(re.search(r'last checked <span>([^<]+)</span>', old).group(1), '%d %B %Y').date().isoformat()
+    sg = {i: {'name': html.unescape(nm), 'status': stt, 'h': hx(html.unescape(rd))} for i, stt, nm, rd in re.findall(
+        r'<article class="cw-card" id="sig-([^"]+)">\s*<div class="cw-card-top"><span class="cw-chip (\w+)">.*?<h3>(.*?)</h3>\s*<p class="cw-k">Latest reading</p><p>(.*?)</p>', old, re.S)}
+    ev = [hx(dd + '|' + html.unescape(t)) for dd, t in re.findall(r'<li><time datetime="([^"]+)">.*?</i><span>(.*?)</span>', old, re.S)]
+    assert sg and ev
+    st = {'prev': None, 'cur': {'date': d, 'signals': sg, 'events': ev}, 'log': []}
+else:
+    st = {'prev': None, 'cur': None, 'log': []}
+assert not st['cur'] or st['cur']['date'] <= latest, 'existing page is newer than the data'
+base = st['prev'] if st['cur'] and st['cur']['date'] == latest else st['cur']
+log = [x for x in st['log'] if x['date'] != latest]
+if base:
+    b = base['signals']; c = cur['signals']
+    ent = {'date': latest,
+           'ratings': [{'id': i, 'name': c[i]['name'], 'from': b[i]['status'], 'to': c[i]['status']} for i in c if i in b and b[i]['status'] != c[i]['status']],
+           'added': [{'id': i, 'name': c[i]['name'], 'status': c[i]['status']} for i in c if i not in b],
+           'removed': [b[i]['name'] for i in b if i not in c],
+           'readings': [{'id': i, 'name': c[i]['name']} for i in c if i in b and b[i]['status'] == c[i]['status'] and b[i]['h'] != c[i]['h']],
+           'events': [{'date': r['date'], 'status': r['status'], 'event': r['event'], 'family': r['family']} for r in sorted(EV, key=lambda r: r['date'], reverse=True) if hx(r['date'] + '|' + r['event']) not in base['events']]}
+    if any(ent[k] for k in ('ratings', 'added', 'removed', 'readings', 'events')): log.append(ent)
+log = sorted(log, key=lambda x: x['date'], reverse=True)[:14]
+state = {'prev': base, 'cur': cur, 'log': log}
+ids = set(cur['signals'])
+def sig(x): return ('<a href="#sig-%s">%s</a>' % (e(x['id'], True), e(x['name']))) if x['id'] in ids else e(x['name'])
+def dot(s): return '<i class="cw-dot %s" role="img" aria-label="%s"></i>' % (e(s, True), e(LABEL.get(s, s)))
+def entry(x):
+    o = []
+    for r in x['ratings']: o.append('<li>%s<b>Rating changed:</b> %s moved from %s to %s</li>' % (dot(r['to']), sig(r), e(LABEL.get(r['from'], r['from'])), e(LABEL.get(r['to'], r['to']))))
+    for r in x['added']: o.append('<li>%s<b>New sign:</b> %s</li>' % (dot(r['status']), sig(r)))
+    for r in x['removed']: o.append('<li><b>Sign removed:</b> %s</li>' % e(r))
+    for r in x['events']: o.append('<li>%s<b>New action:</b> %s (%s)<span class="cw-grp">%s</span></li>' % (dot(r['status']), e(r['event']), dt(r['date'], '%-d %b'), e(FAM.get(r['family'], r['family']))))
+    if x['readings']: o.append('<li><b>%s updated, rating unchanged:</b> %s</li>' % ('Reading' if len(x['readings']) == 1 else 'Readings', '; '.join(sig(r) for r in x['readings'])))
+    return '<li><time datetime="%s">%s</time><ul class="cw-chg">%s</ul></li>' % (e(x['date'], True), dt(x['date'], '%-d %b'), ''.join(o))
+rows = [entry(x) for x in log[:7]]
+if base and not (log and log[0]['date'] == latest):
+    rows.insert(0, '<li><time datetime="%s">%s</time><div class="cw-ev cw-muted">No changes since the previous check.</div></li>' % (latest, dt(latest, '%-d %b')))
+new = '''<section class="cw-section" id="whats-new">
+    <h2>What's new</h2>
+    <p class="cw-muted">%s</p>%s
+  </section>
+
+  ''' % ('What changed at each daily check, newest first.' if rows else 'Changes will be listed here from the next daily check.',
+         ('\n    <ul class="cw-tl">\n      ' + '\n      '.join(rows) + '\n    </ul>') if rows else '')
+assert body.count('<section class="cw-section" id="families"') == 1
+body = body.replace('<section class="cw-section" id="families"', new + '<section class="cw-section" id="families"')
 # strip dashboard-only attributes
 body = re.sub(r' data-(?:draw|source|field|row|where|family)="[^"]*"', '', body).replace(' class="dash-skeleton"', '')
 body = body.replace('<h3 style="margin:0;font-size:1rem;font-weight:500">', '<h3>')
@@ -165,6 +225,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
 .cw-tl time { font-size: 0.9rem; color: var(--muted); padding-top: 1px; }
 .cw-ev { line-height: 1.45; min-width: 0; }
 .cw-grp { font-size: 0.74rem; color: var(--muted); margin-left: 8px; white-space: nowrap; }
+.cw-chg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; line-height: 1.45; }
+.cw-chg b { font-weight: 600; }
+.cw-tl .cw-chg li { display: block; padding: 0; border: 0; }
 .cw-explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.5rem; }
 .cw-explain div { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 .cw-explain p { font-size: 0.99rem; line-height: 1.55; }
@@ -186,8 +249,9 @@ page = '''<!doctype html>
 </head>
 <body>
 %s
+<script type="application/json" id="cw-state">%s</script>
 </body>
 </html>
-''' % (tally['latest'], css, body)
+''' % (tally['latest'], css, body, json.dumps(state, separators=(',', ':')).replace('<', '\\u003c'))
 open(out, 'w').write(page)
 print(tally, keep, len(page))
