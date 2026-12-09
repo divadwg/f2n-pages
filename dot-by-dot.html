@@ -101,6 +101,7 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
   padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow-wrap:anywhere}
 .choices button:active{box-shadow:var(--sh-well)}
 .choices.words button{font-size:1.05rem}
+.choices.long button{font-size:1.35rem;overflow-wrap:normal}
 .choices small{font-size:.9rem;font-weight:400;color:var(--muted)}
 .choices button:disabled{background:var(--well);box-shadow:var(--sh-well);color:var(--faint);cursor:default}
 .choices button:disabled small{color:var(--faint)}
@@ -149,12 +150,25 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
 .row em{font-style:normal;font-weight:600;min-width:2.4em;text-align:right;color:var(--ink);padding-left:6px}
 
 /* units */
-.fact{font-weight:500;color:var(--ink);background:var(--white);box-shadow:0 0 0 1px var(--line);border-radius:var(--r-pill);padding:6px 14px}
+.rule{font-size:1.2rem;color:var(--ink)}
+.anchor{font-size:.95rem;color:var(--muted);text-align:center;max-width:30rem}
 .blocks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.blk{border-radius:10px;min-width:66px;display:flex;flex-direction:column;text-align:center;overflow:hidden;background:var(--white);box-shadow:var(--sh-raised)}
-.blk b{background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-key);font-size:.85rem;font-weight:500;padding:3px 8px}
-.blk em{font-style:normal;font-weight:600;font-size:1.1rem;padding:4px 8px;color:var(--ink)}
-
+.blk{border:0;padding:0;font:inherit;border-radius:10px;min-width:74px;display:flex;flex-direction:column;text-align:center;overflow:hidden;background:var(--white);box-shadow:var(--sh-btn)}
+.blk b{background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-key);font-size:.9rem;font-weight:500;padding:4px 8px}
+.blk em{font-style:normal;font-weight:500;font-size:.95rem;padding:5px 6px;color:var(--muted)}
+.blk.on em{background:color-mix(in srgb,var(--lime) 28%,#fff);color:var(--lime-deep);font-weight:600;box-shadow:0 0 0 2px var(--lime-deep) inset;border-radius:0 0 10px 10px}
+.sides{text-align:center}
+.blk{min-width:84px}
+.vis{height:52px;display:grid;place-content:center;gap:3px;padding:4px 6px}
+.vis.shut{font-size:.8rem;color:var(--muted);background:repeating-linear-gradient(135deg,var(--well) 0 6px,#fff 6px 12px)}
+.vd{grid-template-columns:repeat(5,10px)}
+.vd i{width:10px;height:10px;border-radius:50%;background:var(--lime-deep)}
+.vr{grid-template-columns:repeat(6,7px);gap:4px}
+.vr i{width:7px;height:38px;border-radius:3px;background:var(--lime-deep)}
+.vs{display:block;width:44px;height:44px;background:radial-gradient(circle,var(--lime-deep) 1.5px,transparent 1.7px) 0 0/4.4px 4.4px}
+.vq{grid-template-columns:repeat(5,12px)}
+.vq i{width:12px;height:12px;border-radius:2px;background:radial-gradient(circle,var(--lime-deep) .9px,transparent 1.1px) 0 0/3px 3px,color-mix(in srgb,var(--lime) 45%,#fff);box-shadow:0 0 0 1px var(--lime-deep) inset}
+.wide{padding:0 .4em!important}
 /* equations */
 .bal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%;--cell:15px}
 .pan{border-radius:var(--r-item);background:var(--white);box-shadow:var(--sh-raised);padding:8px;min-height:96px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
@@ -330,7 +344,7 @@ function options(ans,lo,cands){
   return out.sort((x,y)=>x-y);
 }
 function choices(st,list,correct,fmt,words){
-  const w=document.createElement('div'); w.className='choices'+(words?' words':'');
+  const w=document.createElement('div'); w.className='choices'+(words?' words':'')+(list.some(v=>String(v).length>4)?' long':'');
   list.forEach(v=>{
     const b=document.createElement('button'); b.innerHTML=fmt?fmt(v):v; if(v===correct)b.dataset.ok='1';
     b.onclick=()=>{ if(R.locked)return; if(v===correct)answer(true); else{b.disabled=true;answer(false)} };
@@ -485,20 +499,55 @@ const G={
       yes:`It is ${timeWords(h,m)}, also written ${timeDigits(h,m)}.`
     };
   }},
- units:{name:'Swap the unit',blurb:'Change between units, such as hours and minutes or metres and centimetres.',levels:['Small steps','100s and 1000s','Back again'],
+ units:{name:'Swap the unit',blurb:'Change between units, such as hours and minutes or metres and centimetres. Tap the blocks to see what is inside.',levels:['Small steps','100s and 1000s','Back again'],
   make(lv){
-    const U=[['1 cm','cm','mm',10],['1 hour','hours','minutes',60],['1 week','weeks','days',7],['1 m','m','cm',100],['1 kg','kg','g',1000],['1 km','km','m',1000],['1 litre','litres','ml',1000]];
-    const [one,big,small,per]=lv===0?pick(U.slice(0,3)):lv===1?pick(U.slice(3)):pick(U);
-    const n=ri(2,per===60?5:9), tot=n*per, fact=`<p class="fact">${one} = ${per} ${small}</p>`;
-    const full=st=>pic(st,fact+blocks(n,one,per,'all'));
-    if(lv<2)return {key:big+n,prompt:`<b>${n} ${big}</b> is how many ${small}?`,
-      mount(st){pic(st,fact+blocks(n,one,per,'each'));choices(st,options(tot,1,per>=100?[tot/10,tot*10,tot+per,tot-per]:[n+per,tot-per,tot+per,tot+10]),tot)},
-      hint(st){pic(st,fact+blocks(n,one,per,'most'));return `Each block is ${one}, which is ${per} ${small}. The numbers under the blocks count up by ${per}. Add one more ${per} for the last block.`},
-      reveal(){return `${n} lots of ${per} is ${tot}. So ${n} ${big} = ${tot} ${small}.`}, yes:`${n} ${big} = ${tot} ${small}.`, after:full};
-    return {key:'r'+big+n,prompt:`<b>${tot} ${small}</b> is how many ${big}?`,
-      mount(st){pic(st,fact);choices(st,options(n,1),n)},
-      hint(st){full(st);return `Each block is ${one}. The numbers under the blocks count up by ${per} until they reach ${tot}. Count the blocks.`},
-      reveal(){return `${n} lots of ${per} make ${tot}. So ${tot} ${small} = ${n} ${big}.`}, yes:`${tot} ${small} = ${n} ${big}.`, after:full};
+    const U=[['1 cm','cm','mm',10,'A centimetre is about the width of a fingernail. A millimetre is about the thickness of a bank card.'],
+      ['1 hour','hours','minutes',60,'An hour is about one long TV episode. A minute is a slow count to 60.'],
+      ['1 week','weeks','days',7,'A week runs from Monday to Sunday. A day is one of those seven.'],
+      ['1 m','m','cm',100,'A metre is about one big step. A centimetre is about the width of a fingernail.'],
+      ['1 kg','kg','g',1000,'A kilogram is about a bag of sugar. A gram is about one paperclip.'],
+      ['1 km','km','m',1000,'A kilometre is about a 12 minute walk. A metre is about one big step.'],
+      ['1 litre','litres','ml',1000,'A litre is a large carton of milk. A teaspoon holds 5 millilitres.']];
+    const [one,big,small,per,anchor]=lv===0?pick(U.slice(0,3)):lv===1?pick(U.slice(3)):pick(U);
+    const x=ri(2,per===60?5:9), tot=x*per; let st0;
+    const inside=per<=10?`<span class="vis vd">${'<i></i>'.repeat(per)}</span>`:per===60?`<span class="vis vr">${'<i></i>'.repeat(6)}</span>`:per===100?'<span class="vis"><i class="vs"></i></span>':`<span class="vis vq">${'<i></i>'.repeat(10)}</span>`;
+    const key=per<=10?`Each green dot is 1 ${small==='days'?'day':small}.`:per===60?'Each green bar is 10 minutes. Six bars make 60.':per===100?'The green square holds 100 dots: 10 rows of 10.':`Each small green square is 100 ${small}. Ten of them make 1000.`;
+    const shut='<span class="vis shut">tap to open</span>';
+    const top=`<p class="rule"><span class="qc wide">${one}</span> = <span class="qb wide">${per} ${small}</span></p><p class="anchor">${anchor}</p>`, keyline=`<p class="anchor">${key}</p>`;
+    if(lv<2){
+      const on=Array(x).fill(false), run=()=>on.filter(Boolean).length;
+      const draw=()=>{
+        const r=run();
+        pic(st0,top+`<div class="blocks">${on.map((f,i)=>`<button class="blk${f?' on':''}" data-i="${i}" aria-label="${one}${f?', changed into '+per+' '+small:', tap to change into '+small}"><b>${one}</b>${f?inside:shut}<em>${f?per+' '+small:'?'}</em></button>`).join('')}</div>
+        <p class="sides">${r?`${r} ${r>1?'blocks':'block'} changed. That makes <b>${r*per} ${small}</b> so far.`:`Each dark block is ${one}. Tap a block to open it and see the ${small} inside.`}</p>${keyline}<p class="anchor">You need more ${small} than ${big}, because ${small} are smaller.</p>`);
+        $$('#prompt .qb').forEach(e=>e.textContent=(r===x?tot:'?')+' '+small);
+        $$('.blk',st0).forEach(b=>b.onclick=()=>{if(R.locked)return;on[+b.dataset.i]=!on[+b.dataset.i];draw()});
+      };
+      return {key:big+x,prompt:`<span class="qc wide">${x} ${big}</span> is how many <span class="qb wide">? ${small}</span>`,
+        mount(st){st0=st;draw();choices(st,options(tot,1,per>=100?[tot/10,tot*10,tot+per,tot-per]:[x+per,tot-per,tot+per,tot+10]),tot)},
+        hint(){on.fill(true);on[x-1]=false;draw();return `All the blocks but one are now changed into ${small}. That makes ${tot-per} ${small} so far. Add ${per} more for the last block.`},
+        reveal(){return `${x} lots of ${per} is ${tot}. So ${x} ${big} = ${tot} ${small}.`}, yes:`${x} ${big} = ${tot} ${small}.`,
+        after(){on.fill(true);draw()}};
+    }
+    let n=0;
+    const draw=()=>{
+      pic(st0,top+`<div class="blocks">${n?Array.from({length:n},(_,i)=>`<span class="blk on"><b>${one}</b>${inside}<em>${per*(i+1)} ${small}</em></span>`).join(''):`<span class="anchor">No blocks yet. Press + to add ${one}.</span>`}</div>
+      <p class="sides">Your blocks make <b>${n*per} ${small}</b>. You need <b>${tot} ${small}</b>.</p>${keyline}<p class="anchor">You need fewer ${big} than ${small}, because ${big} are bigger.</p>`);
+      $$('#prompt .qc').forEach(e=>e.textContent=(n||'?')+' '+big);
+      const m=$('.fill .n',st0); if(m)m.innerHTML=`<b>${n}</b> ${n===1?'block':'blocks'} of ${one}`;
+      const d=$$('.fill button',st0); if(d.length){d[0].disabled=n<=0;d[1].disabled=n>=10}
+    };
+    return {key:'r'+big+x,prompt:`<span class="qb wide">${tot} ${small}</span> is how many <span class="qc wide">? ${big}</span>`,
+      mount(st){
+        st0=st;
+        st.innerHTML=`<div class="fill"><button data-d="-1" aria-label="Take away one block of ${one}">−</button><span class="n"></span><button data-d="1" aria-label="Add one block of ${one}">+</button></div><button class="primary check">Check</button>`;
+        draw();
+        $$('.fill button',st).forEach(b=>b.onclick=()=>{if(R.locked)return;n=Math.max(0,Math.min(10,n+ +b.dataset.d));draw()});
+        const ch=$('.check',st); if(ch)ch.onclick=()=>{if(!R.locked)answer(n===x)};
+      },
+      hint(){return `Your blocks make ${n*per} ${small} and you need ${tot} ${small}. ${n<x?'Add more blocks':'Take some blocks away'} until the two numbers match.`},
+      reveal(){return `${x} lots of ${per} make ${tot}. So ${tot} ${small} = ${x} ${big}.`}, yes:`${tot} ${small} = ${x} ${big}.`,
+      after(st){n=x;draw();$$('.fill button,.check',st).forEach(b=>b.disabled=true)}};
   }},
  balance:{name:'Balance the sides',blurb:'Both sides of an equals sign hold the same amount. Fill the boxes until the two sides match.',levels:['Missing number','Equal boxes','Using a letter'],
   make(lv){
