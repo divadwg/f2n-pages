@@ -264,8 +264,8 @@ select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;backgr
   <p id="endText"></p>
   <div class="card tally"><p>Your counters so far</p><div id="endTally"></div></div>
   <div class="endbtns">
-    <button class="primary" id="again">Play this level again</button>
-    <button class="plain" id="up">Try the next level</button>
+    <button class="primary" id="up">Next</button>
+    <button class="plain" id="again">Play this level again</button>
     <button class="plain" id="toHome">Back to games</button>
   </div>
 </section>
@@ -615,7 +615,10 @@ function finish(){
   const helped=QN-R.first;
   $('#endText').textContent=`${R.g.name}, level ${R.lv+1}. You got ${R.first} of ${QN} on the first go`+(helped?` and worked out the other ${helped} with a hint.`:'.');
   $('#endTally').innerHTML=frames(Math.min(S.counters,100),0,{min:10,label:S.counters+' counters'});
-  $('#up').hidden=R.lv>=2;
+  const order=AREAS.flatMap(a=>a.games), gi=order.indexOf(R.gid);
+  R.next=R.lv<2?[R.gid,R.lv+1]:gi<order.length-1?[order[gi+1],0]:null;
+  $('#up').hidden=!R.next;
+  if(R.next){const g=G[R.next[0]];$('#up').textContent=(R.lv<2?'Next: ':'Next game: '+g.name+', ')+'Level '+(R.next[1]+1)+(R.lv<2?' · '+g.levels[R.next[1]]:'')}
   show('end');
 }
 function home(){
@@ -630,7 +633,7 @@ $('#areas').onclick=e=>{const b=e.target.closest('.lv');if(b)start(b.dataset.g,+
 $('#next').onclick=()=>{R.i++;nextQ()};
 $('#quit').onclick=home;$('#toHome').onclick=home;
 $('#again').onclick=()=>start(R.gid,R.lv);
-$('#up').onclick=()=>start(R.gid,R.lv+1);
+$('#up').onclick=()=>{if(R.next)start(R.next[0],R.next[1])};
 $('#cur').onchange=e=>{S.cur=e.target.value;save()};
 let armed=false;
 $('#reset').onclick=e=>{
