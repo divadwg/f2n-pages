@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dot by Dot</title>
+<meta name="description" content="Dot by Dot is a maths practice game for people with dyscalculia (number dyslexia). Players work through nine untimed mini-games on number sense, adding and taking away, multiplication, money, clock reading, unit conversion and simple equations. Every number is shown as countable dots in ten frames, wrong answers bring a hint, and progress is saved on the device.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow column. Home lists games by skill; play screen is prompt, picture, answers, feedback, always in that order. */
+:root{
+  --bg:#EDF1F6; --surface:#FFFFFF; --ink:#17233B; --muted:#56627A; --line:#C9D2DF;
+  --a:#2360C5; --on-a:#FFFFFF; --b:#EBA42C; --on-b:#221600; --ok:#1B8558; --soft:#FFF1CF;
+  --font:"Barlow","Helvetica Neue",Arial,sans-serif; --cell:30px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111724; --surface:#1A2233; --ink:#E9EDF5; --muted:#9BA7BE; --line:#36425C;
+  --a:#74A6F7; --on-a:#0C1424; --b:#F2B552; --on-b:#221600; --ok:#52C790; --soft:#3A2F14; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#111724; --surface:#1A2233; --ink:#E9EDF5; --muted:#9BA7BE; --line:#36425C;
+  --a:#74A6F7; --on-a:#0C1424; --b:#F2B552; --on-b:#221600; --ok:#52C790; --soft:#3A2F14; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;
+  font-variant-numeric:tabular-nums;padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+section.view{display:flex;flex-direction:column;gap:16px}
+h1{font-size:2.3rem;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:0;font-weight:700}
+h3{font-size:1.1rem;margin:0;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+
+/* ten frames */
+.frames{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.frame{display:grid;grid-template-columns:repeat(5,var(--cell));gap:3px;padding:4px;border:2px solid var(--ink);border-radius:6px;background:var(--surface)}
+.cell{width:var(--cell);height:var(--cell);border:1px solid var(--line);border-radius:4px;display:grid;place-items:center}
+.cell i{width:78%;height:78%;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:700}
+.cell i.a{background:var(--a);color:var(--on-a)}
+.cell i.b{background:var(--b);color:var(--on-b)}
+.cell i.gone{border:2px dashed var(--muted);background:linear-gradient(to top right,transparent 44%,var(--muted) 44%,var(--muted) 56%,transparent 56%)}
+
+/* home */
+.top{display:flex;flex-direction:column;gap:8px}
+.tally{display:flex;flex-direction:column;gap:10px;--cell:20px}
+.tally .frames{justify-content:flex-start}
+.area{display:flex;flex-direction:column;gap:10px}
+.area>h2{text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;color:var(--muted)}
+.game{display:flex;flex-direction:column;gap:10px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lv{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 6px;min-height:68px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.15}
+.lv b{font-size:1.25rem}
+.lv span{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.lv.done{border-color:var(--ok)}
+.lv.done span::after{content:" ✓";color:var(--ok);font-weight:700}
+details summary{cursor:pointer;font-weight:600}
+details ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.settings{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.settings label{display:flex;gap:8px;align-items:center}
+select{font:inherit;padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.plain{background:none;border:2px solid var(--line);border-radius:8px;padding:8px 12px}
+
+/* play */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.steps{display:flex;gap:6px}
+.steps i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}
+.steps i.now{border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
+.steps i.first{background:var(--ok);border-color:var(--ok)}
+.steps i.helped{background:var(--b);border-color:var(--b)}
+#prompt{font-size:1.5rem;font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+#prompt .sum{font-size:clamp(1.7rem,8vw,2.4rem);font-weight:700;display:block}
+#stage{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.pic{display:flex;flex-direction:column;align-items:center;gap:10px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choices button{min-height:68px;border-radius:12px;border:2px solid var(--ink);background:var(--surface);font-size:1.8rem;font-weight:700;
+  padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow-wrap:anywhere}
+.choices.words button{font-size:1.05rem;font-weight:600}
+.choices small{font-size:.9rem;font-weight:500;color:var(--muted)}
+.choices button:disabled{opacity:.35;border-style:dashed;cursor:default}
+.choices button.right{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.choices button.right small{color:inherit}
+.primary{background:var(--ink);color:var(--bg);border:0;border-radius:12px;min-height:56px;font-size:1.15rem;font-weight:600;padding:10px 16px;width:100%}
+.primary:disabled{opacity:.4;cursor:default}
+.fb{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.fb.hint{background:var(--soft)}
+.fb strong{font-weight:700}
+
+/* which has more */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;--cell:15px}
+.box{background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.box svg{width:100%;height:auto;max-width:190px;display:block}
+.box .frames{gap:5px;flex-direction:column;align-items:center}
+.box .frame{gap:2px;padding:3px}
+.box .count{font-size:1.6rem;font-weight:700}
+.box.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+
+/* number line */
+.nline{padding:0 20px;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer;touch-action:manipulation}
+.track{position:relative;height:104px}
+.track::before{content:"";position:absolute;left:-10px;right:-10px;top:52px;height:3px;background:var(--ink)}
+.tick{position:absolute;top:46px;width:2px;height:15px;background:var(--ink);transform:translateX(-50%)}
+.tick.big{top:42px;height:23px}
+.tick em{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:600;font-size:.95rem}
+.pin{position:absolute;top:22px;width:4px;height:32px;background:var(--a);transform:translateX(-50%);border-radius:2px}
+.pin::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:inherit}
+.pin[data-v]::after{content:attr(data-v);position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-weight:700;font-size:1rem;color:var(--ink)}
+.pin.true{background:var(--ok)}
+.nudge{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;text-align:center;color:var(--muted)}
+.nudge button{height:48px;border-radius:10px;border:2px solid var(--line);background:var(--surface)}
+
+/* arrays */
+.grid{display:flex;flex-direction:column;gap:4px;--cell:28px}
+.grid.tight{--cell:21px}
+.row{display:flex;gap:4px;align-items:center}
+.row i{width:var(--cell);height:var(--cell);border-radius:50%;background:var(--a);flex:none}
+.row i.off{background:none;border:1.5px dashed var(--line)}
+.row em{font-style:normal;font-weight:700;min-width:2.4em;text-align:right;color:var(--ink);padding-left:6px}
+
+/* units */
+.fact{font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.blocks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.blk{border:2px solid var(--ink);border-radius:8px;min-width:66px;display:flex;flex-direction:column;text-align:center;overflow:hidden;background:var(--surface)}
+.blk b{background:var(--a);color:var(--on-a);font-size:.85rem;font-weight:600;padding:3px 8px}
+.blk em{font-style:normal;font-weight:700;font-size:1.1rem;padding:4px 8px}
+/* equations */
+.bal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%;--cell:15px}
+.pan{border:2px solid var(--ink);border-radius:10px;background:var(--surface);padding:8px;min-height:96px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
+.pan .frames{gap:5px;flex-direction:column;align-items:center}
+.pan .frame{gap:2px;padding:3px}
+.boxes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bx{width:36px;height:36px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-weight:700;font-size:1.1rem;background:var(--soft)}
+.row.dots{flex-wrap:wrap;justify-content:center}
+.row i.b{background:var(--b)}
+.eqs{font-size:1.8rem}
+/* coins */
+.price{font-size:1.2rem;text-align:center}
+.price b{font-size:2rem;display:block}
+.tray{min-height:76px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.tray:empty::before{content:"Tap coins below to put them here";color:var(--muted)}
+.purse{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.coin{border:2px solid var(--ink);border-radius:50%;font-weight:700;font-size:1.1rem;display:grid;place-items:center;padding:0;flex:none;
+  background:color-mix(in srgb,var(--b) 38%,var(--surface));width:50px;height:50px}
+.coin.v5,.coin.v10{background:color-mix(in srgb,var(--muted) 22%,var(--surface));width:56px;height:56px}
+.coin.v20{border-radius:8px;width:86px;height:50px;background:color-mix(in srgb,var(--ok) 26%,var(--surface))}
+.total{text-align:center}
+.total b{font-size:1.3rem}
+
+/* clock */
+.clock{width:min(230px,70vw);height:auto}
+.clock text{font-family:var(--font);font-weight:600;font-size:13px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.9rem;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+
+.endbtns{display:flex;flex-direction:column;gap:10px}
+.endbtns .plain{min-height:52px;font-weight:600}
+@media (prefers-reduced-motion:no-preference){ .cell i,.row i{animation:pop .18s ease-out} @keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}} }
+</style>
+
+</head>
+<body>
+<main>
+<section class="view" id="home">
+  <div class="top">
+    <h1>Dot by Dot</h1>
+    <p class="muted">Maths practice where every number is something you can see and count. No timer.</p>
+  </div>
+  <div class="card tally">
+    <p><strong id="roundsN">0</strong> <span id="roundsWord">rounds</span> finished. Each finished round adds one counter.</p>
+    <div id="tally"></div>
+  </div>
+  <div id="areas"></div>
+  <details class="card">
+    <summary>How it works</summary>
+    <ul>
+      <li>There is no clock. Take as long as you need on every question.</li>
+      <li>A round is six questions. Pick any level you like, in any order.</li>
+      <li>If an answer is wrong, you get a hint and another go.</li>
+      <li>Blue counters are the first number. Yellow counters are the second number.</li>
+      <li>Frames hold ten counters, five on each row, so you can see amounts without counting from one.</li>
+    </ul>
+  </details>
+  <div class="card settings">
+    <label for="cur">Money sign
+      <select id="cur"><option value="">None</option><option>£</option><option>€</option><option>CHF</option><option>$</option></select>
+    </label>
+    <button class="plain" id="reset">Clear my progress</button>
+  </div>
+</section>
+
+<section class="view" id="play" hidden>
+  <div class="bar"><button class="plain" id="quit">Back to games</button><div class="steps" id="steps" aria-hidden="true"></div></div>
+  <p class="muted" id="kicker"></p>
+  <p id="prompt"></p>
+  <div id="stage"></div>
+  <div id="fb" aria-live="polite"></div>
+  <button class="primary" id="next" hidden>Next question</button>
+</section>
+
+<section class="view" id="end" hidden>
+  <h1>Round finished</h1>
+  <p id="endText"></p>
+  <div class="card tally"><p>Your counters so far</p><div id="endTally"></div></div>
+  <div class="endbtns">
+    <button class="primary" id="again">Play this level again</button>
+    <button class="plain" id="up">Try the next level</button>
+    <button class="plain" id="toHome">Back to games</button>
+  </div>
+</section>
+</main>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const QN=6;
+
+/* saved progress (this device only) */
+let S={done:{},best:{},counters:0,cur:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('dotbydot1'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('dotbydot1',JSON.stringify(S))}catch(e){}};
+const money=n=>S.cur==='CHF'?'CHF '+n:(S.cur||'')+n;
+
+/* pictures */
+function frames(a,b=0,o={}){
+  const size=o.size||10, tot=Math.max(a+b,o.min||0,1), nf=Math.ceil(tot/size), gone=o.gone||0;
+  let out=`<div class="frames" role="img" aria-label="${o.label||'counters in frames'}">`;
+  for(let f=0;f<nf;f++){
+    out+='<div class="frame">';
+    for(let i=0;i<size;i++){
+      const k=f*size+i; let c='';
+      if(k<a-gone)c='a'; else if(k<a)c='gone'; else if(k<a+b)c='b';
+      out+=`<span class="cell">${c?`<i class="${c}">${o.num&&c!=='gone'?k+1:''}</i>`:''}</span>`;
+    }
+    out+='</div>';
+  }
+  return out+'</div>';
+}
+function scatter(n){
+  const r=n<=12?5.2:n<=22?4.2:3.5, pts=[];
+  for(let i=0;i<n;i++){
+    let p,t=0;
+    do{p=[r+2+Math.random()*(96-2*r),r+2+Math.random()*(96-2*r)];t++}
+    while(t<300&&pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<2*r+2));
+    pts.push(p);
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="var(--a)"/>`).join('')}</svg>`;
+}
+function grid(r,c,o={}){
+  let out=`<div class="grid${c>8?' tight':''}" role="img" aria-label="${r} rows of ${c} dots">`;
+  for(let i=0;i<r;i++){
+    out+='<div class="row">';
+    for(let j=0;j<c;j++)out+=`<i${o.partial&&i&&j?' class="off"':''}></i>`;
+    if(o.skip)out+=`<em>${o.skip==='all'||i<r-1?c*(i+1):'?'}</em>`;
+    out+='</div>';
+  }
+  return out+'</div>';
+}
+function clock(h,m){
+  const ha=(h%12)*30+m*.5, ma=m*6; let s='';
+  for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;s+=`<text x="${(100+72*Math.sin(a)).toFixed(1)}" y="${(100-72*Math.cos(a)).toFixed(1)}">${i}</text>`}
+  for(let i=0;i<60;i+=5){s+=`<line x1="100" y1="10" x2="100" y2="16" stroke="var(--ink)" stroke-width="2" transform="rotate(${i*6} 100 100)"/>`}
+  return `<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="clock face">
+  <circle cx="100" cy="100" r="94" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>${s}
+  <line x1="100" y1="100" x2="100" y2="24" stroke="var(--b)" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
+  <line x1="100" y1="100" x2="100" y2="56" stroke="var(--a)" stroke-width="8" stroke-linecap="round" transform="rotate(${ha} 100 100)"/>
+  <circle cx="100" cy="100" r="6" fill="var(--ink)"/></svg>`;
+}
+const dots=(n,c)=>n?`<div class="row dots">${`<i class="${c}"></i>`.repeat(n)}</div>`:'';
+function blocks(n,one,per,mode){
+  return `<div class="blocks" role="img" aria-label="${n} blocks of ${one}">${Array.from({length:n},(_,i)=>`<span class="blk"><b>${one}</b><em>${mode==='each'?per:mode==='all'||i<n-1?per*(i+1):'?'}</em></span>`).join('')}</div>`;
+}
+const timeWords=(h,m)=>m===0?`${h} o'clock`:m===30?`half past ${h}`:m===15?`quarter past ${h}`:`quarter to ${h%12+1}`;
+const timeDigits=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+
+/* answer buttons, always smallest to largest */
+function options(ans,lo,cands){
+  cands=(cands||[ans-1,ans+1,ans-2,ans+2,ans+10,ans-10]).filter((v,i,a)=>v>=lo&&v!==ans&&a.indexOf(v)===i);
+  const out=[ans];
+  while(out.length<3&&cands.length)out.push(cands.splice(ri(0,Math.min(3,cands.length-1)),1)[0]);
+  for(let v=ans+1;out.length<3;v++)if(!out.includes(v))out.push(v);
+  return out.sort((x,y)=>x-y);
+}
+function choices(st,list,correct,fmt,words){
+  const w=document.createElement('div'); w.className='choices'+(words?' words':'');
+  list.forEach(v=>{
+    const b=document.createElement('button'); b.innerHTML=fmt?fmt(v):v; if(v===correct)b.dataset.ok='1';
+    b.onclick=()=>{ if(R.locked)return; if(v===correct)answer(true); else{b.disabled=true;answer(false)} };
+    w.append(b);
+  });
+  st.append(w);
+}
+const pic=(st,html)=>{let p=$('.pic',st); if(!p){p=document.createElement('div');p.className='pic';st.prepend(p)} p.innerHTML=html};
+
+/* the games */
+const AREAS=[
+ {name:'Number sense',games:['more','line']},
+ {name:'Adding and taking away',games:['ten','add']},
+ {name:'Multiplying',games:['mult']},
+ {name:'Everyday maths',games:['coins','clock','units']},
+ {name:'Equations',games:['balance']}
+];
+const G={
+ more:{name:'Which has more?',blurb:'Two boxes of dots. Pick the box with more, without counting if you can.',levels:['Few dots','More dots','Close calls'],
+  make(lv){
+    let a,b;
+    if(lv===0){a=ri(1,5);b=a+ri(2,4)} else if(lv===1){a=ri(5,12);b=Math.round(a*pick([1.5,1.6,1.75]))} else {a=ri(10,20);b=a+Math.max(2,Math.round(a*pick([.15,.2,.25])))}
+    const big=pick(['L','R']), n={L:big==='L'?b:a,R:big==='R'?b:a};
+    const line=st=>$$('.box',st).forEach(x=>{x.innerHTML=frames(n[x.dataset.s])});
+    return {key:a+'v'+b,prompt:'Which box has more dots?',
+      mount(st){
+        st.innerHTML=`<div class="pair"><button class="box" data-s="L" aria-label="left box">${scatter(n.L)}</button><button class="box" data-s="R" aria-label="right box">${scatter(n.R)}</button></div>`;
+        $$('.box',st).forEach(x=>x.onclick=()=>{if(!R.locked)answer(x.dataset.s===big)});
+      },
+      hint(st){line(st);return 'The dots are now lined up in rows of five. Compare the rows.'},
+      reveal(){return `${b} is more than ${a}.`}, yes:`${b} is more than ${a}.`,
+      after(st){line(st);$$('.box',st).forEach(x=>{x.insertAdjacentHTML('beforeend',`<span class="count">${n[x.dataset.s]}</span>`);if(x.dataset.s===big)x.classList.add('right')})}
+    };
+  }},
+ line:{name:'Find the place',blurb:'Put a number where it belongs on a number line.',levels:['0 to 10','0 to 20','0 to 100'],
+  make(lv){
+    const max=[10,20,100][lv], t=lv<2?ri(1,max-1):ri(1,19)*5, step=lv===2?5:1; let v=null;
+    return {key:'l'+t,prompt:`Where does <b>${t}</b> go on the line?`,
+      mount(st){
+        let ticks='';
+        for(let x=0;x<=max;x+=lv===2?10:1){
+          const lab=lv===0||(lv===1&&x%5===0)||(lv===2&&x%50===0);
+          ticks+=`<span class="tick${lab?' big':''}" style="left:${x/max*100}%">${lab?`<em>${x}</em>`:''}</span>`;
+        }
+        st.innerHTML=`<div class="nline"><div class="track">${ticks}<span class="pin mine" hidden></span><span class="pin true" hidden></span></div></div>
+        <div class="nudge"><button data-d="-1" aria-label="Move mark left">◀</button><span>Tap the line to place your mark. The arrows move it a little.</span><button data-d="1" aria-label="Move mark right">▶</button></div>
+        <button class="primary check" disabled>Check</button>`;
+        const track=$('.track',st), pin=$('.mine',st), chk=$('.check',st);
+        const set=x=>{v=Math.max(0,Math.min(max,Math.round(x)));pin.hidden=false;pin.style.left=v/max*100+'%';if(pin.dataset.v)pin.dataset.v=v;chk.disabled=false};
+        $('.nline',st).onclick=e=>{if(R.locked)return;const r=track.getBoundingClientRect();set((e.clientX-r.left)/r.width*max)};
+        $$('.nudge button',st).forEach(b=>b.onclick=()=>{if(!R.locked)set((v==null?max/2:v)+step*b.dataset.d)});
+        chk.onclick=()=>{if(v!=null&&!R.locked)answer(lv<2?v===t:Math.abs(v-t)<=5)};
+      },
+      hint(st){$('.mine',st).dataset.v=v;return `Your mark is at ${v}. ${t} is further ${t>v?'right':'left'}. Move your mark and check again.`},
+      reveal(){return `The green mark shows where ${t} goes.`}, yes:`${t} goes there.`,
+      after(st){const p=$('.true',st);p.hidden=false;p.style.left=t/max*100+'%';p.dataset.v=t;if(v===t)$('.mine',st).hidden=true;$('.check',st).disabled=true}
+    };
+  }},
+ ten:{name:'Fill the frame',blurb:'See how many more counters are needed to fill the frame.',levels:['Make 5','Make 10','Make 20'],
+  make(lv){
+    const T=[5,10,20][lv], n=lv===2?ri(3,19):ri(1,T-1), need=T-n, o={size:T===5?5:10,min:T};
+    return {key:'t'+T+n,prompt:`How many more to make <b>${T}</b>?`,
+      mount(st){pic(st,frames(n,0,o));choices(st,options(need,1),need)},
+      hint(st){pic(st,frames(n,need,o));return 'The empty spaces are now filled with yellow counters. Count the yellow ones.'},
+      reveal(){return `${n} and ${need} make ${T}.`}, yes:`${n} and ${need} make ${T}.`,
+      after(st){pic(st,frames(n,need,o))}
+    };
+  }},
+ add:{name:'Add and take',blurb:'Sums shown as counters. Past ten, watch the first frame fill up.',levels:['Add to 10','Add past 10','Take away'],
+  make(lv){
+    if(lv===2){
+      const a=ri(11,18), b=ri(3,9), ans=a-b;
+      return {key:a+'-'+b,prompt:`<span class="sum">${a} − ${b}</span>Take ${b} away from ${a}.`,
+        mount(st){pic(st,frames(a));choices(st,options(ans,0),ans)},
+        hint(st){pic(st,frames(a,0,{gone:b}));return `${b} counters are crossed out. Count the blue ones that are left.`},
+        reveal(){return `${a} − ${b} = ${ans}.`}, yes:`${a} − ${b} = ${ans}.`,
+        after(st){pic(st,frames(a,0,{gone:b}))}
+      };
+    }
+    let a,b; if(lv===0){a=ri(1,8);b=ri(1,10-a)} else {a=ri(6,9);b=ri(11-a,9)}
+    const ans=a+b, left=ans-10;
+    return {key:a+'+'+b,prompt:`<span class="sum">${a} + ${b}</span>How many counters in all?`,
+      mount(st){pic(st,lv===0?frames(a,b):frames(a)+frames(0,b));choices(st,options(ans,1),ans)},
+      hint(st){
+        if(lv===0){pic(st,frames(a,b,{num:true}));return `Blue shows ${a}. Yellow shows ${b}. The counters are numbered now. Find the last one.`}
+        pic(st,frames(a,b));return `Yellow counters moved up to fill the first frame. That frame holds 10. Count the ones left over and add them to 10.`;
+      },
+      reveal(){return lv===0?`${a} + ${b} = ${ans}.`:`${a} + ${b} is the same as 10 + ${left}. That makes ${ans}.`},
+      yes:lv===0?`${a} + ${b} = ${ans}.`:`${a} + ${b} = ${ans}. That is 10 and ${left} more.`,
+      after(st){pic(st,frames(a,b))}
+    };
+  }},
+ mult:{name:'Rows and columns',blurb:'Multiplying as rows of dots. Count a row, then count by rows.',levels:['Small grids','2s, 5s, 10s','Hidden grid'],
+  make(lv){
+    const r=lv===2?ri(3,9):ri(2,lv?6:5), c=lv===0?ri(2,5):lv===1?pick([2,5,10]):ri(3,9), ans=r*c;
+    const seq=Array.from({length:r},(_,i)=>c*(i+1));
+    return {key:r+'x'+c,prompt:`<b>${r}</b> rows of <b>${c}</b>. How many in all?`,
+      mount(st){pic(st,grid(r,c,{partial:lv===2}));choices(st,options(ans,1,[ans-c,ans+c,ans-r,ans+r,ans+1,ans-1].sort(()=>Math.random()-.5)),ans)},
+      hint(st){pic(st,grid(r,c,{skip:'most'}));return `Each row has ${c}. The numbers on the right count up row by row. Add one more ${c} for the last row.`},
+      reveal(){return `Count by rows: ${seq.join(', ')}. So ${r} × ${c} = ${ans}.`}, yes:`${r} × ${c} = ${ans}. Row by row: ${seq.join(', ')}.`,
+      after(st){pic(st,grid(r,c,{skip:'all'}))}
+    };
+  }},
+ coins:{name:'Pay the price',blurb:'Make a price from coins, then work out change.',levels:['Small prices','Bigger prices','Change'],
+  make(lv){
+    if(lv===2){
+      const pay=pick([10,20]), price=ri(2,pay-1), ans=pay-price;
+      return {key:'c'+pay+price,prompt:`The price is <b>${money(price)}</b>. You pay with <b>${money(pay)}</b>. How much change?`,
+        mount(st){pic(st,frames(pay,0,{min:pay}));choices(st,options(ans,1),ans,money)},
+        hint(st){pic(st,frames(price,ans));return `Blue counters are the price. Yellow counters are what is left of your ${money(pay)}. Count the yellow ones.`},
+        reveal(){return `${money(price)} and ${money(ans)} make ${money(pay)}. The change is ${money(ans)}.`}, yes:`${money(price)} and ${money(ans)} make ${money(pay)}.`,
+        after(st){pic(st,frames(price,ans))}
+      };
+    }
+    const price=lv===0?ri(3,15):ri(11,40); let tray=[], show=lv===0;
+    const sum=()=>tray.reduce((x,y)=>x+y,0);
+    let draw;
+    return {key:'p'+price,prompt:`Put down coins to pay exactly <b>${money(price)}</b>.`,
+      mount(st){
+        st.innerHTML=`<div class="tray" aria-label="coins you have put down"></div><p class="total" ${show?'':'hidden'}>You have put down <b></b></p>
+        <div class="purse">${[1,2,5,10,20].map(v=>`<button class="coin v${v}" data-v="${v}" aria-label="add ${v}">${v}</button>`).join('')}</div>
+        <button class="primary check">Check</button>`;
+        draw=()=>{
+          $('.tray',st).innerHTML=tray.map((v,i)=>`<button class="coin v${v}" data-i="${i}" aria-label="take back ${v}">${v}</button>`).join('');
+          $('.total',st).hidden=!show; $('.total b',st).textContent=money(sum());
+        };
+        $('.purse',st).onclick=e=>{const b=e.target.closest('.coin');if(b&&!R.locked&&tray.length<14){tray.push(+b.dataset.v);draw()}};
+        $('.tray',st).onclick=e=>{const b=e.target.closest('.coin');if(b&&!R.locked){tray.splice(+b.dataset.i,1);draw()}};
+        $('.check',st).onclick=()=>{if(!R.locked)answer(sum()===price)};
+        draw();
+      },
+      hint(){show=true;draw();const d=sum()-price;return d>0?`You put down ${money(sum())}. That is ${money(d)} too much. Tap a coin in the top box to take it back.`:`You put down ${money(sum())}. You need ${money(-d)} more.`},
+      reveal(){tray=[];let left=price;for(const v of [20,10,5,2,1])while(left>=v){tray.push(v);left-=v}show=true;draw();return `One way to pay: ${tray.join(' + ')} = ${money(price)}.`},
+      yes:`That makes ${money(price)} exactly.`,
+      after(st){show=true;draw();$('.check',st).disabled=true}
+    };
+  }},
+ clock:{name:'Read the clock',blurb:'Match a clock face to its time. The short blue hand is the hour.',levels:["O'clock",'Half past','Quarters'],
+  make(lv){
+    const h=ri(1,12), m=lv===0?0:lv===1?pick([0,30,30]):pick([15,45,15,45,30]), n=h%12+1;
+    const other={0:[[h,30],[n,0]],30:[[n,30],[h,0]],15:[[h,45],[n,15]],45:[[h,15],[n,45]]}[m];
+    const list=lv===0?[[h,0],[n,0],[(h+ri(2,9))%12+1,0]]:[[h,m],...other];
+    const keys=list.sort((x,y)=>x[0]*60+x[1]-y[0]*60-y[1]).map(x=>x.join(':'));
+    const fmt=k=>{const [a,b]=k.split(':').map(Number);return `${timeWords(a,b)}<small>${timeDigits(a,b)}</small>`};
+    const tip={0:'The long yellow hand points straight up at 12. That means an exact hour. Look at which number the short blue hand points to.',
+      30:'The long yellow hand points down at 6. That means half past. The short blue hand sits halfway between two numbers. The hour is the smaller one.',
+      15:'The long yellow hand points at 3. That is a quarter of the way round, so it is quarter past. The short blue hand has just passed its hour.',
+      45:'The long yellow hand points at 9. There is a quarter still to go, so it is quarter to. The short blue hand is nearly at the next hour.'}[m];
+    return {key:h+':'+m,prompt:'What time does the clock show?',
+      mount(st){pic(st,clock(h,m)+'<div class="legend"><span><i style="background:var(--a)"></i>short hand: hour</span><span><i style="background:var(--b)"></i>long hand: minutes</span></div>');choices(st,keys,h+':'+m,fmt,true)},
+      hint(){return tip}, reveal(){return `This clock shows ${timeWords(h,m)}, also written ${timeDigits(h,m)}.`},
+      yes:`It is ${timeWords(h,m)}, also written ${timeDigits(h,m)}.`
+    };
+  }},
+ units:{name:'Swap the unit',blurb:'Change between units, such as hours and minutes or metres and centimetres.',levels:['Small steps','100s and 1000s','Back again'],
+  make(lv){
+    const U=[['1 cm','cm','mm',10],['1 hour','hours','minutes',60],['1 week','weeks','days',7],['1 m','m','cm',100],['1 kg','kg','g',1000],['1 km','km','m',1000],['1 litre','litres','ml',1000]];
+    const [one,big,small,per]=lv===0?pick(U.slice(0,3)):lv===1?pick(U.slice(3)):pick(U);
+    const n=ri(2,per===60?5:9), tot=n*per, fact=`<p class="fact">${one} = ${per} ${small}</p>`;
+    const full=st=>pic(st,fact+blocks(n,one,per,'all'));
+    if(lv<2)return {key:big+n,prompt:`<b>${n} ${big}</b> is how many ${small}?`,
+      mount(st){pic(st,fact+blocks(n,one,per,'each'));choices(st,options(tot,1,per>=100?[tot/10,tot*10,tot+per,tot-per]:[n+per,tot-per,tot+per,tot+10]),tot)},
+      hint(st){pic(st,fact+blocks(n,one,per,'most'));return `Each block is ${one}, which is ${per} ${small}. The numbers under the blocks count up by ${per}. Add one more ${per} for the last block.`},
+      reveal(){return `${n} lots of ${per} is ${tot}. So ${n} ${big} = ${tot} ${small}.`}, yes:`${n} ${big} = ${tot} ${small}.`, after:full};
+    return {key:'r'+big+n,prompt:`<b>${tot} ${small}</b> is how many ${big}?`,
+      mount(st){pic(st,fact);choices(st,options(n,1),n)},
+      hint(st){full(st);return `Each block is ${one}. The numbers under the blocks count up by ${per} until they reach ${tot}. Count the blocks.`},
+      reveal(){return `${n} lots of ${per} make ${tot}. So ${tot} ${small} = ${n} ${big}.`}, yes:`${tot} ${small} = ${n} ${big}.`, after:full};
+  }},
+ balance:{name:'Balance the sides',blurb:'Both sides of an equals sign hold the same amount. Find the number hiding in the box.',levels:['Missing number','Equal boxes','Using x'],
+  make(lv){
+    const k=lv===0?1:lv===1?ri(2,3):ri(2,4), x=lv===0?ri(1,9):lv===1?ri(1,5):ri(2,6), c=lv===0?ri(1,9):lv===1?ri(0,4):ri(1,5), tot=k*x+c;
+    const eq=lv===0?`${c} + ▢ = ${tot}`:lv===1?`${Array(k).fill('▢').join(' + ')}${c?' + '+c:''} = ${tot}`:`${k}x + ${c} = ${tot}`;
+    const sub=lv===0?'What number is in the box?':lv===1?'Every box holds the same number. What is it?':`${k}x means ${k} lots of x. What number is x?`;
+    const draw=(st,s,split)=>pic(st,`<div class="bal" role="img" aria-label="${k} ${k>1?'boxes':'box'} and ${c} counters on the left, ${tot} counters on the right"><div class="pan"><div class="boxes">${`<span class="bx">${s}</span>`.repeat(k)}</div>${dots(c,'')}</div><b class="eqs">=</b><div class="pan">${split?dots(c,'')+Array(k).fill(dots(x,'b')).join(''):frames(tot)}</div></div><p class="muted">Both sides hold the same amount.</p>`);
+    const yes=lv===0?`${c} + ${x} = ${tot}.`:`${k} lots of ${x} is ${k*x}${c?`, and ${c} more makes ${tot}`:''}.${lv===2?` So x = ${x}.`:''}`;
+    return {key:eq,prompt:`<span class="sum">${eq}</span>${sub}`,
+      mount(st){draw(st,lv===2?'x':'?',false);choices(st,options(x,1),x)},
+      hint(st){draw(st,lv===2?'x':'?',true);return (c?`On the right, the blue counters match the ${c===1?'loose one':c+' loose ones'} on the left. `:'')+(k>1?`The yellow counters are shared into ${k} equal rows, one row for each box. Count one row.`:'The yellow counters are what the box must hold. Count them.')},
+      reveal(){return yes}, yes, after(st){draw(st,x,true)}};
+  }}
+};
+
+/* round engine */
+let R=null;
+const show=id=>{$$('.view').forEach(v=>v.hidden=v.id!==id);window.scrollTo(0,0)};
+function start(gid,lv){R={gid,g:G[gid],lv,i:0,first:0,marks:[]};show('play');nextQ()}
+function nextQ(){
+  if(R.i>=QN)return finish();
+  let q,t=0; do{q=R.g.make(R.lv);t++}while(q.key===R.last&&t<8);
+  R.q=q;R.last=q.key;R.tries=0;R.locked=false;
+  $('#kicker').textContent=`${R.g.name} · Level ${R.lv+1}: ${R.g.levels[R.lv]} · Question ${R.i+1} of ${QN}`;
+  $('#prompt').innerHTML=q.prompt;
+  const st=$('#stage');st.innerHTML='';q.mount(st);
+  $('#fb').innerHTML='';$('#next').hidden=true;
+  $('#next').textContent=R.i===QN-1?'Finish round':'Next question';
+  steps();
+}
+function steps(){$('#steps').innerHTML=Array.from({length:QN},(_,i)=>`<i class="${R.marks[i]||(i===R.i?'now':'')}"></i>`).join('')}
+function fb(kind,html){$('#fb').innerHTML=`<div class="fb ${kind}"><p><strong>${kind==='ok'?'Yes.':R.locked?'Here is the answer.':'Not yet. Here is a hint.'}</strong> ${html}</p></div>`}
+function answer(ok){
+  if(R.locked)return;
+  const st=$('#stage'),q=R.q;
+  if(ok){R.locked=true;if(!R.tries)R.first++;R.marks[R.i]=R.tries?'helped':'first';fb('ok',q.yes)}
+  else{
+    R.tries++;
+    if(R.tries<2){fb('hint',q.hint(st));return}
+    R.locked=true;R.marks[R.i]='helped';fb('hint',q.reveal(st));
+  }
+  if(q.after)q.after(st);
+  const r=$('[data-ok]',st);if(r)r.classList.add('right');
+  steps();$('#next').hidden=false;
+}
+function finish(){
+  const k=R.gid+R.lv;
+  S.done[k]=(S.done[k]||0)+1;S.best[k]=Math.max(S.best[k]||0,R.first);S.counters++;save();
+  const helped=QN-R.first;
+  $('#endText').textContent=`${R.g.name}, level ${R.lv+1}. You got ${R.first} of ${QN} on the first go`+(helped?` and worked out the other ${helped} with a hint.`:'.');
+  $('#endTally').innerHTML=frames(Math.min(S.counters,100),0,{min:10,label:S.counters+' counters'});
+  $('#up').hidden=R.lv>=2;
+  show('end');
+}
+function home(){
+  $('#roundsN').textContent=S.counters;$('#roundsWord').textContent=S.counters===1?'round':'rounds';
+  $('#tally').innerHTML=frames(Math.min(S.counters,100),0,{min:10,label:S.counters+' counters'});
+  $('#areas').innerHTML=AREAS.map(a=>`<div class="area"><h2>${a.name}</h2>${a.games.map(id=>{const g=G[id];return `<div class="card game"><div><h3>${g.name}</h3><p class="muted">${g.blurb}</p></div>
+    <div class="levels">${g.levels.map((l,i)=>`<button class="lv${S.done[id+i]?' done':''}" data-g="${id}" data-l="${i}" aria-label="${g.name}, level ${i+1}, ${l}${S.done[id+i]?', finished before':''}"><b>${i+1}</b><span>${l}</span></button>`).join('')}</div></div>`}).join('')}</div>`).join('');
+  $('#cur').value=S.cur||'';
+  show('home');
+}
+$('#areas').style.cssText='display:flex;flex-direction:column;gap:22px';
+$('#areas').onclick=e=>{const b=e.target.closest('.lv');if(b)start(b.dataset.g,+b.dataset.l)};
+$('#next').onclick=()=>{R.i++;nextQ()};
+$('#quit').onclick=home;$('#toHome').onclick=home;
+$('#again').onclick=()=>start(R.gid,R.lv);
+$('#up').onclick=()=>start(R.gid,R.lv+1);
+$('#cur').onchange=e=>{S.cur=e.target.value;save()};
+let armed=false;
+$('#reset').onclick=e=>{
+  if(!armed){armed=true;e.target.textContent='Tap again to clear everything';setTimeout(()=>{armed=false;e.target.textContent='Clear my progress'},5000);return}
+  armed=false;e.target.textContent='Clear my progress';S.done={};S.best={};S.counters=0;save();home();
+};
+home();
+</script>
+
+</body>
+</html>
