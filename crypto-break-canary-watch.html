@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Action-only warning signs of a quiet AI-led break in RSA, elliptic curves, lattices or hashes and ciphers, as read on 8 December 2026.">
+<meta name="description" content="Action-only warning signs of a quiet AI-led break in RSA, elliptic curves, lattices or hashes and ciphers, as read on 9 December 2026.">
 <title>Crypto Break Canary Watch</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
 <style>
@@ -115,7 +115,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
 <body>
 <div class="cw">
   <header class="cw-intro" id="top">
-    <span class="cw-eyebrow">Early-warning board · refreshed daily · last checked <span>8 December 2026</span></span>
+    <span class="cw-eyebrow">Early-warning board · refreshed daily · last checked <span>9 December 2026</span></span>
     <h1>Crypto Break Canary Watch</h1>
     <p class="cw-take" id="takeaway"><b>5</b> of <b>16</b> warning signs are calm, <b>8</b> are worth watching, and <b>3</b> show alarm.</p>
     <p class="cw-verdict cw-err">Plain English: <strong>at least one sign of quiet preparation is flashing.</strong> Read the red cards below. One sign alone can have an innocent cause, so look for several moving together, especially within one family.</p>
@@ -168,15 +168,15 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>On 11 Oct 2026 the key that anchors DNS security for the whole internet switched to KSK-2024, another RSA-2048 key. ICANN reports it completed as planned. IANA&#x27;s schedule still has the old key revoked on 11 Jan 2027 and removed on 22 Mar 2027. The 2 Dec NSA advisory still accepts RSA, at 3072 bits or more, and we found no change to the root key plans since.</p>
         <p class="cw-k">What it means</p><p>ICANN, Verisign and the root key holders are exactly who would be told first. They just put a fresh RSA-2048 key at the top of the internet, meant to last years. Nobody who knew RSA was breakable would do that.</p>
         <p class="cw-k">It would be alarming if</p><p>An unscheduled root key ceremony, a sudden plan to change the root&#x27;s algorithm, or the January revocation being rushed or altered.</p>
-        <p class="cw-src"><a href="https://www.icann.org/en/announcements/details/icann-reports-root-zone-ksk-rollover-completed-as-planned-15-10-2026-en" target="_blank" rel="noopener">ICANN: root zone KSK rollover completed as planned</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://www.icann.org/en/announcements/details/icann-reports-root-zone-ksk-rollover-completed-as-planned-15-10-2026-en" target="_blank" rel="noopener">ICANN: root zone KSK rollover completed as planned</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-google-wr2">
         <div class="cw-card-top"><span class="cw-chip calm">Calm</span><span class="cw-cat">Certificates</span></div>
         <h3>Google&#x27;s RSA-2048 intermediate CA (WR2)</h3>
-        <p class="cw-k">Latest reading</p><p>Still valid and not revoked in Certificate Transparency logs and CRLs on 8 Dec, valid until 20 Feb 2029. Its elliptic-curve sibling WE1 has a P-256 key, so Chrome&#x27;s own 15 Mar 2027 rule will distrust it. WE1 is also still not revoked by Google, Microsoft or Mozilla. The Chrome change targets P-256 CA keys, not RSA ones.</p>
+        <p class="cw-k">Latest reading</p><p>Last confirmed valid and not revoked in Certificate Transparency logs and CRLs on 8 Dec, valid until 20 Feb 2029. crt.sh was down on 9 Dec, and we found no report of a revocation since. Its elliptic-curve sibling WE1 has a P-256 key. Google Trust Services says it will revoke its P-256 intermediates on or before 15 Mar 2027 and may briefly pause ECDSA issuance while it sets up P-384 ones. It points customers to RSA certificates under GTS R1 meanwhile. The Chrome change targets P-256 CA keys, not RSA ones.</p>
         <p class="cw-k">What it means</p><p>Google runs both a frontier AI lab and a certificate authority. If its own AI found a factoring shortcut, this is one of the first keys it would quietly retire.</p>
         <p class="cw-k">It would be alarming if</p><p>WR2 or GTS Root R1 is revoked without notice, or Google stops RSA issuance with a vague security reason.</p>
-        <p class="cw-src"><a href="https://crt.sh/?id=11403525503" target="_blank" rel="noopener">crt.sh Certificate Transparency search</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://crt.sh/?id=11403525503" target="_blank" rel="noopener">crt.sh Certificate Transparency search</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-google-proof">
         <div class="cw-card-top"><span class="cw-chip watch">Watch</span><span class="cw-cat">AI mathematics</span></div>
@@ -184,7 +184,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>On 25 Nov 2026 Google Research published six papers written by its Cogentic agent on Gemini 4. The main one claims a factoring method with a proven L[1/3] running time for every number, but with a constant of 105, far slower in practice than today&#x27;s best method. The Lean proofs are promised in a later submission and we found no sign they are public. No named outside expert has confirmed or refuted it. Reuters reported on 6 Dec that Google paused AI cryptography research in November at the NSA&#x27;s request. Google has not commented.</p>
         <p class="cw-k">What it means</p><p>This is a direct AI result inside factoring, published openly. If correct it is a theory milestone with no practical speed-up. The reported pause means further work in this area may now happen out of view, so the absence of follow-ups is less reassuring than before.</p>
         <p class="cw-k">It would be alarming if</p><p>A follow-up lowers the 1/3 exponent, or Google withdraws or holds back part of the set without explanation.</p>
-        <p class="cw-src"><a href="https://www.rdworldonline.com/google-cogentic-ai-integer-factoring-bounds-lean-proofs/" target="_blank" rel="noopener">R&amp;D World on Google&#x27;s Cogentic papers</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://www.rdworldonline.com/google-cogentic-ai-integer-factoring-bounds-lean-proofs/" target="_blank" rel="noopener">R&amp;D World on Google&#x27;s Cogentic papers</a> · checked 9 Dec 2026</p>
       </article>
     </div>
   </section>
@@ -196,18 +196,18 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
       <article class="cw-card" id="sig-ecdsa-cas">
         <div class="cw-card-top"><span class="cw-chip alarm">Alarm</span><span class="cw-cat">Certificates</span></div>
         <h3>Certificate authorities still moving onto elliptic curves</h3>
-        <p class="cw-k">Latest reading</p><p>On 3 Dec 2026 Google said Chrome will stop trusting any certificate chain with an ECDSA P-256 CA key from 15 Mar 2027, giving sites about 100 days. On 4 Dec Microsoft said Edge, and apps using WebView2, will do the same by the same date, and pointed CAs to its Trusted Root Program. Roughly a quarter of new certificates are affected, including those from Google&#x27;s own WE1. Mozilla says Firefox will prefer P-384 but has set no distrust date. We found no Apple change as of 8 Dec. Let&#x27;s Encrypt&#x27;s CA keys are already P-384 or RSA.</p>
+        <p class="cw-k">Latest reading</p><p>On 3 Dec 2026 Google said Chrome will stop trusting any certificate chain with an ECDSA P-256 CA key from 15 Mar 2027, giving sites about 100 days. On 4 Dec Microsoft&#x27;s Trusted Root Program said Windows will remove trust in P-256 root certificates even earlier, on 23 Feb 2027, with Edge and WebView2 following on 15 Mar. Roughly a quarter of new certificates are affected, including those from Google&#x27;s own WE1. Mozilla says Firefox will prefer P-384 but has set no distrust date. We found no Apple change as of 9 Dec. Let&#x27;s Encrypt&#x27;s CA keys are already P-384 or RSA.</p>
         <p class="cw-k">What it means</p><p>Google had spent 2026 moving onto elliptic curves. It has now abruptly dropped the most common curve, on a short deadline, and Microsoft followed within a day. The stated reason is post-quantum, but P-384 is just as exposed to a quantum computer, so that reason does not explain the choice. This came right after the NSA flagged curves smaller than P-384.</p>
         <p class="cw-k">It would be alarming if</p><p>Already met: a sudden reversal of the ECDSA move. Worse would be the 15 Mar date being brought forward, Mozilla or Apple setting their own P-256 distrust dates, or CAs revoking P-256 intermediates early.</p>
-        <p class="cw-src"><a href="https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/" target="_blank" rel="noopener">Microsoft Edge Blog: post-quantum certificate changes coming to Edge</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md" target="_blank" rel="noopener">Microsoft Trusted Root Program announcements</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-satoshi">
         <div class="cw-card-top"><span class="cw-chip watch">Watch</span><span class="cw-cat">Money on the table</span></div>
         <h3>Satoshi-era Bitcoin with exposed public keys</h3>
-        <p class="cw-k">Latest reading</p><p>From 3 to 7 Dec one or two 2009-era miners moved about 18,000 BTC out of exposed-key P2PK outputs into new P2WSH addresses, about every 17 minutes, pausing on 7 Dec at 19:34 UTC. It is the most P2PK addresses to move in a month since 2014. Four of the addresses are on the Patoshi list (blocks 30,150 to 30,250), but Arkham, CryptoQuant and Protos judge from mining data that they belong to another early miner, not Satoshi. No sale of these coins has been reported. High-confidence Satoshi coins have not moved.</p>
+        <p class="cw-k">Latest reading</p><p>From 2 to 7 Dec one 2009-era miner moved 18,450 BTC, 369 block rewards of 50 BTC each, out of exposed-key P2PK outputs into new P2WSH addresses, one reward at a time. The sweep stopped on 7 Dec and none of the coins had moved on from the new addresses by 8 Dec. About 1,700 BTC in 34 old rewards remain unmoved. Galaxy Research, Arkham and others judge from mining data that this is an early miner, not Satoshi, the same keys that signed a 2020 message against Craig Wright. No sale of these coins has been reported. High-confidence Satoshi coins have not moved.</p>
         <p class="cw-k">What it means</p><p>Moving coins from exposed keys to hashed addresses is what a careful owner does after a warning about elliptic curves. A thief would more likely sell. So this reads as owners protecting coins at scale, prompted by the US warnings, not as keys being cracked.</p>
         <p class="cw-k">It would be alarming if</p><p>High-confidence Patoshi coins move, or exposed-key coins are moved and quickly sold through exchanges in a cluster with no owner coming forward.</p>
-        <p class="cw-src"><a href="https://cryptobriefing.com/arkham-50-btc-transfer-early-miner-not-satoshi/" target="_blank" rel="noopener">Crypto Briefing on Arkham&#x27;s analysis of early-miner transfers</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://gizmodo.com/an-early-bitcoin-miner-moved-875-million-but-theyre-not-cashing-out-2000850288" target="_blank" rel="noopener">Gizmodo on Galaxy Research&#x27;s analysis of the early-miner sweep</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-btc-devs">
         <div class="cw-card-top"><span class="cw-chip watch">Watch</span><span class="cw-cat">Money on the table</span></div>
@@ -215,7 +215,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>On 3 Dec nine Bitcoin Core contributors, signing as individuals, pledged to draft post-quantum signature proposals by the end of January 2027. BIP-360 and BIP-361 remain drafts with no activation date. As of 8 Dec we found no emergency release and no exchange pausing withdrawals from old address types.</p>
         <p class="cw-k">What it means</p><p>Core developers are speeding up after the government and lab warnings, which fits the public news. It is still an open, argued process, not an emergency fork.</p>
         <p class="cw-k">It would be alarming if</p><p>An emergency soft-fork release, exchanges pausing withdrawals from old address types, or large holders moving coins out of exposed outputs at once.</p>
-        <p class="cw-src"><a href="https://bitcoinops.org/en/newsletters/" target="_blank" rel="noopener">Bitcoin Optech newsletters</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://bitcoinops.org/en/newsletters/" target="_blank" rel="noopener">Bitcoin Optech newsletters</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-x25519">
         <div class="cw-card-top"><span class="cw-chip watch">Watch</span><span class="cw-cat">Deployed key exchange</span></div>
@@ -223,7 +223,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>On 3 Dec Mozilla said Firefox will prefer P-384 over X25519 and P-256 when a post-quantum hybrid is not available. Chrome and, since 4 Dec, Microsoft Edge urge sites to use X25519MLKEM768. The NSA&#x27;s 2 Dec list flags curves other than P-384 and P-521. No browser has disabled plain X25519 or P-256 key exchange.</p>
         <p class="cw-k">What it means</p><p>X25519 secures most web traffic today. A browser quietly ranking an older, slower curve above it is unusual. Hybrids with ML-KEM still protect traffic even if X25519 were weak.</p>
         <p class="cw-k">It would be alarming if</p><p>A browser or OS disables plain X25519 or P-256 key exchange, or removes non-hybrid options on a short deadline.</p>
-        <p class="cw-src"><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Google: Keeping HTTPS connections safe in Chrome</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Google: Keeping HTTPS connections safe in Chrome</a> · checked 9 Dec 2026</p>
       </article>
     </div>
   </section>
@@ -238,7 +238,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>On 28 Jul 2026 Anthropic reported that Claude Mythos Preview, working mostly alone for about 60 hours, found a key-recovery attack on HAWK that roughly halves the lattice-reduction effort needed. HAWK&#x27;s designers withdrew it from NIST&#x27;s process the next day. Nothing new since.</p>
         <p class="cw-k">What it means</p><p>This is the one real AI-led maths break this year, and it hit lattices, the family the world is migrating to. HAWK was never deployed. The response was fast and public, which is how a disclosed break looks.</p>
         <p class="cw-k">It would be alarming if</p><p>A similar AI result against ML-KEM or ML-DSA, or an unexplained pause in NIST&#x27;s lattice standards.</p>
-        <p class="cw-src"><a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">Anthropic Frontier Red Team post</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">Anthropic Frontier Red Team post</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-mlkem">
         <div class="cw-card-top"><span class="cw-chip calm">Calm</span><span class="cw-cat">Deployed key exchange</span></div>
@@ -246,7 +246,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>Chrome, Edge and Firefox negotiate X25519MLKEM768 by default, and the IETF published it as RFC 10024 in Aug 2026. OpenAI and Anthropic said on 5 Dec that their new findings do not affect NIST&#x27;s post-quantum standards. Government and nine tech firms are now urging faster ML-KEM adoption. We found no vendor rolling it back.</p>
         <p class="cw-k">What it means</p><p>Because these are hybrids, a lattice break alone would not expose traffic, so vendors could quietly switch ML-KEM off without users noticing. They have not.</p>
         <p class="cw-k">It would be alarming if</p><p>A browser or CDN removes or demotes ML-KEM with a thin reason, or Apple or Signal changes their post-quantum protocols without explanation.</p>
-        <p class="cw-src"><a href="https://cirg.org/statements/1/" target="_blank" rel="noopener">Cryptography Incident Review Group statement</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://cirg.org/statements/1/" target="_blank" rel="noopener">Cryptography Incident Review Group statement</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-nist-sigs">
         <div class="cw-card-top"><span class="cw-chip calm">Calm</span><span class="cw-cat">Standards</span></div>
@@ -254,7 +254,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) stand. In a 3 Dec statement NIST said it reviewed Anthropic&#x27;s lattice papers and remains confident in its post-quantum standards. The same statement says NIST will soon publish a revised, more aggressive timeline for retiring quantum-vulnerable algorithms such as RSA and elliptic curves. No dates yet. NIST keeps HQC (code-based) as a backup key exchange.</p>
         <p class="cw-k">What it means</p><p>NIST would be briefed early on a lattice problem. It is running its normal multi-year process.</p>
         <p class="cw-k">It would be alarming if</p><p>NIST pauses, amends or warns against FIPS 203 or 204, or suddenly fast-tracks a non-lattice replacement.</p>
-        <p class="cw-src"><a href="https://www.nist.gov/node/1924576" target="_blank" rel="noopener">NIST statement on recent research on cryptographic security</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://www.nist.gov/node/1924576" target="_blank" rel="noopener">NIST statement on recent research on cryptographic security</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-lattice-quantum">
         <div class="cw-card-top"><span class="cw-chip watch">Watch</span><span class="cw-cat">AI cryptanalysis</span></div>
@@ -262,7 +262,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>On 30 Nov 2026 Anthropic published four papers with Lean proofs, found by an internal Claude model. The main one gives a quantum algorithm for Module-LWE, the problem under ML-KEM and ML-DSA, that is quasi-polynomial for each fixed rank. The authors and 21 outside cryptographers (CIRG) say it is far costlier than known attacks at real sizes. NIST reviewed it and changed nothing. The 5 Dec lab statement says the newer, withheld findings are unrelated to this work.</p>
         <p class="cw-k">What it means</p><p>This is an AI-led maths advance against the very schemes the world is moving to. It was shared with reviewers and the US government two weeks early, then published in full. That is how a disclosed, impractical result looks, not a hidden break.</p>
         <p class="cw-k">It would be alarming if</p><p>A follow-up brings the cost near real ML-KEM sizes, a classical version appears, or NIST, browsers or Cloudflare pause ML-KEM rollouts without a clear reason.</p>
-        <p class="cw-src"><a href="https://github.com/anthropics/formal-math/tree/main/lattices" target="_blank" rel="noopener">Anthropic formal-math: lattice papers and Lean proofs</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://github.com/anthropics/formal-math/tree/main/lattices" target="_blank" rel="noopener">Anthropic formal-math: lattice papers and Lean proofs</a> · checked 9 Dec 2026</p>
       </article>
     </div>
   </section>
@@ -277,7 +277,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>Alongside HAWK, Anthropic reported that Claude found a faster attack on 7-round AES-128. Real AES-128 uses 10 rounds, and nothing published threatens it.</p>
         <p class="cw-k">What it means</p><p>Attacks on cut-down AES are normal research. That an AI found one is new. AES and SHA-256 protect almost everything, so a real break would be the largest of all.</p>
         <p class="cw-k">It would be alarming if</p><p>Unusual pressure to move from AES-128 to AES-256 with no stated reason, or simultaneous patches to AES or SHA-2 implementations across vendors.</p>
-        <p class="cw-src"><a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">Anthropic Frontier Red Team post</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">Anthropic Frontier Red Team post</a> · checked 9 Dec 2026</p>
       </article>
     </div>
   </section>
@@ -292,23 +292,23 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>OpenSSL shipped 4.1.1, 4.0.4 and 3.5.10 on 1 Dec 2026, as announced on 10 Nov. The worst fix is rated Moderate and none concern RSA, ECDSA or ML-KEM maths. Despite this week&#x27;s elliptic-curve warnings we found no new pre-announced High or Critical fixes in OpenSSL, BoringSSL, NSS or Go.</p>
         <p class="cw-k">What it means</p><p>Before Meltdown went public, odd patches appeared at once across many projects. A secret maths break would need the same: quiet, coordinated changes to how software signs and checks keys.</p>
         <p class="cw-k">It would be alarming if</p><p>Several libraries and operating systems pre-announce High or Critical fixes in the same window with no details, especially about signatures or key exchange.</p>
-        <p class="cw-src"><a href="https://openssl-library.org/news/timeline/" target="_blank" rel="noopener">OpenSSL news timeline</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://openssl-library.org/news/timeline/" target="_blank" rel="noopener">OpenSSL news timeline</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-ca-revocations">
         <div class="cw-card-top"><span class="cw-chip watch">Watch</span><span class="cw-cat">Certificates</span></div>
         <h3>Sudden revocations of intermediate CAs</h3>
-        <p class="cw-k">Latest reading</p><p>No new unscheduled intermediate revocations found. But Chrome and now Edge will distrust every P-256 CA key on 15 Mar 2027, which will force many CAs to replace intermediates in the next three months. eMudhra&#x27;s eight RSA revocations on 7 Nov had a specific key-handling cause, and its KPMG review is still not public.</p>
+        <p class="cw-k">Latest reading</p><p>No new unscheduled intermediate revocations found. But Chrome and Edge will distrust every P-256 CA key on 15 Mar 2027, and Windows will drop P-256 roots on 23 Feb. Google Trust Services says it will revoke its own P-256 intermediates on or before 15 Mar. Many CAs must replace intermediates in the next three months. eMudhra&#x27;s eight RSA revocations on 7 Nov had a specific key-handling cause, and its KPMG review is still not public.</p>
         <p class="cw-k">What it means</p><p>A mass replacement of one key type is coming, on a schedule, with a public reason. That is the shape we watch for, but so far it is planned, not sudden revocation.</p>
         <p class="cw-k">It would be alarming if</p><p>Major CAs revoke P-256 or other elliptic-curve intermediates ahead of the March date, or Mozilla incident reports go private.</p>
-        <p class="cw-src"><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Google: Keeping HTTPS connections safe in Chrome</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Google: Keeping HTTPS connections safe in Chrome</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-lab-restrict">
         <div class="cw-card-top"><span class="cw-chip alarm">Alarm</span><span class="cw-cat">AI labs</span></div>
         <h3>AI labs withholding models for security reasons</h3>
-        <p class="cw-k">Latest reading</p><p>On 5 Dec 2026 OpenAI and Anthropic said their researchers separately found weaknesses in some of the cryptography that protects the internet while testing unreleased models. They say the flaws are in the underlying mathematics, are unrelated to Anthropic&#x27;s lattice papers, and do not affect NIST&#x27;s post-quantum standards. Both have restricted access to the findings, tightened security on their most capable models and will not publish methods or dates. On 6 Dec Reuters reported, citing two sources, that Google, OpenAI and Anthropic have paused AI cryptography research at the NSA&#x27;s request, Anthropic since October and Google since November. The NSA is said to be weighing security clearances for such work and a first look at code-breaking findings. The companies did not comment.</p>
+        <p class="cw-k">Latest reading</p><p>On 5 Dec 2026 OpenAI and Anthropic said their researchers separately found weaknesses in some of the cryptography that protects the internet while testing unreleased models. They say the flaws are in the underlying mathematics, are unrelated to Anthropic&#x27;s lattice papers, and do not affect NIST&#x27;s post-quantum standards. Both have restricted access to the findings and will not publish methods or dates. On 6 Dec Reuters reported that Google, OpenAI and Anthropic have paused AI cryptography research at the NSA&#x27;s request. On 8 Dec Anthropic changed its usage policy to ban using Claude to develop new attacks on widely used cryptography, or to solve the maths it rests on, including post-quantum schemes. The block covers Opus 5.5, Fable 5.2 and Mythos 5.2 and applies to all customers, vetted security researchers included. OpenAI says it is strengthening similar safeguards.</p>
         <p class="cw-k">What it means</p><p>This is the exact channel the board watches: labs withholding mathematics found by AI and locking down models over cryptography. They say it is not an immediate threat, but they will not say what broke.</p>
         <p class="cw-k">It would be alarming if</p><p>Already met. Worse would be a named algorithm, a model release cancelled for cryptographic reasons, labs outside the US making similar statements, or formal NSA rules on AI cryptography research.</p>
-        <p class="cw-src"><a href="https://www.cnbc.com/2026/12/06/nsa-ai-restrictions-cryptography.html" target="_blank" rel="noopener">CNBC on Reuters: NSA weighs restrictions on AI cryptography work</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://claude.com/changelog/cyber-safeguards-cryptanalysis" target="_blank" rel="noopener">Anthropic changelog: cyber safeguards for cryptanalysis</a> · checked 9 Dec 2026</p>
       </article>
       <article class="cw-card" id="sig-gov">
         <div class="cw-card-top"><span class="cw-chip alarm">Alarm</span><span class="cw-cat">Government</span></div>
@@ -316,7 +316,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
         <p class="cw-k">Latest reading</p><p>On 2 Dec 2026 ONCD, NSA and CISA said American AI companies had disclosed discoveries that affect some cryptography in use, while judging them no immediate and widespread threat. The same day NSA told national security system owners to immediately accelerate the move to post-quantum, and to inventory and remove elliptic curves other than P-384 and P-521, and EdDSA. RSA of 3072 bits or more stays acceptable as a stopgap. Executive Order 14412&#x27;s 2030 and 2031 deadlines are unchanged.</p>
         <p class="cw-k">What it means</p><p>A government that knew of a working break would act in days, and it has. The advisory singles out the smaller elliptic curves, including those under Ed25519 and most TLS, while still accepting RSA.</p>
         <p class="cw-k">It would be alarming if</p><p>Already met in part. Worse would be a CISA emergency directive naming P-256, Ed25519 or secp256k1, or the 2030 deadlines pulled forward to months.</p>
-        <p class="cw-src"><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" target="_blank" rel="noopener">CISA: joint statement on recent cryptographic advances</a> · checked 8 Dec 2026</p>
+        <p class="cw-src"><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" target="_blank" rel="noopener">CISA: joint statement on recent cryptographic advances</a> · checked 9 Dec 2026</p>
       </article>
     </div>
   </section>
@@ -324,10 +324,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
   <section class="cw-chartbox" id="timeline">
     <h3>Actions this year, newest first</h3>
     <ul class="cw-tl">
+      <li><time datetime="2026-12-08">8 Dec</time><div class="cw-ev"><i class="cw-dot watch" role="img" aria-label="Watch"></i><span>Anthropic bans using Claude to develop new attacks on widely used cryptography, for all customers including vetted researchers</span><span class="cw-grp">Any family</span></div></li>
       <li><time datetime="2026-12-07">7 Dec</time><div class="cw-ev"><i class="cw-dot watch" role="img" aria-label="Watch"></i><span>About 18,000 BTC of 2009 exposed-key coins moved to new addresses over four days, judged an early miner, not Satoshi</span><span class="cw-grp">Elliptic curves</span></div></li>
       <li><time datetime="2026-12-06">6 Dec</time><div class="cw-ev"><i class="cw-dot watch" role="img" aria-label="Watch"></i><span>Reuters reports Google, OpenAI and Anthropic paused AI cryptography research at the NSA&#x27;s request</span><span class="cw-grp">Any family</span></div></li>
       <li><time datetime="2026-12-05">5 Dec</time><div class="cw-ev"><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><span>OpenAI and Anthropic confirm models found maths flaws in deployed cryptography, restrict findings and lock down models</span><span class="cw-grp">Any family</span></div></li>
       <li><time datetime="2026-12-04">4 Dec</time><div class="cw-ev"><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><span>Microsoft Edge to distrust P-256 CA keys by 15 Mar 2027, matching Chrome</span><span class="cw-grp">Elliptic curves</span></div></li>
+      <li><time datetime="2026-12-04">4 Dec</time><div class="cw-ev"><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><span>Microsoft says Windows will drop trust in P-256 root certificates on 23 Feb 2027, three weeks before Chrome and Edge</span><span class="cw-grp">Elliptic curves</span></div></li>
       <li><time datetime="2026-12-03">3 Dec</time><div class="cw-ev"><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><span>Chrome to distrust all P-256 CA keys from 15 Mar 2027; Firefox to prefer P-384 over X25519</span><span class="cw-grp">Elliptic curves</span></div></li>
       <li><time datetime="2026-12-03">3 Dec</time><div class="cw-ev"><i class="cw-dot watch" role="img" aria-label="Watch"></i><span>Let&#x27;s Encrypt advises P-384 and RSA-3072 defaults and speeds up post-quantum certificates</span><span class="cw-grp">Elliptic curves</span></div></li>
       <li><time datetime="2026-12-03">3 Dec</time><div class="cw-ev"><i class="cw-dot watch" role="img" aria-label="Watch"></i><span>Record 800 BTC of 2009-10 exposed-key mining rewards moved to new addresses, none Satoshi-pattern</span><span class="cw-grp">Elliptic curves</span></div></li>
