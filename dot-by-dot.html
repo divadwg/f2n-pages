@@ -4,172 +4,196 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dot by Dot</title>
-<meta name="description" content="Dot by Dot is a maths practice game for people with dyscalculia (number dyslexia). Players work through nine untimed mini-games on number sense, adding and taking away, multiplication, money, clock reading, unit conversion and simple equations. Every number is shown as countable dots in ten frames, wrong answers bring a hint, and progress is saved on the device.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<meta name="description" content="Dot by Dot is a maths practice game for people who see numbers as patterns and for people with dyscalculia (number dyslexia). Players work through nine untimed mini-games on number sense, adding and taking away, multiplication, money, clock reading, unit conversion and simple equations. Every number is shown as countable dots in ten frames, wrong answers bring a hint, and progress is saved on the device.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: one narrow column. Home lists games by skill; play screen is prompt, picture, answers, feedback, always in that order. */
+/* Layout: grey desk, one rounded shell holding a lighter tray. Cards sit raised on the tray and pictures sit in sunken wells. Every play screen runs prompt, picture, answers, feedback. Same look as rewritinghistory.f2n.co, light only. */
 :root{
-  --bg:#EDF1F6; --surface:#FFFFFF; --ink:#17233B; --muted:#56627A; --line:#C9D2DF;
-  --a:#2360C5; --on-a:#FFFFFF; --b:#EBA42C; --on-b:#221600; --ok:#1B8558; --soft:#FFF1CF;
-  --font:"Barlow","Helvetica Neue",Arial,sans-serif; --cell:30px;
+  --desk:#dfe0e3; --shell:#e8e9eb; --tray:#f1f2f3; --card:#fbfbfc; --white:#fff; --well:#e9eaec; --line:#e2e3e6;
+  --ink:#1c1d1f; --body:#45484d; --muted:#6b6f76; --faint:#a4a8ae;
+  --key:#27282a; --key-top:#3a3b3e; --on-key:#fff;
+  --lime:#c8f04a; --lime-deep:#4d6b00; --alert:#f0502e;
+  --surface:#fff; --a:#27282a; --on-a:#fff; --b:#c8f04a; --on-b:#1c1d1f; --ok:#4d6b00; --hand:#f0502e;
+  --sh-card:0 1px 0 #fff inset,0 1px 2px #14161a0a,0 10px 24px -8px #14161a1a;
+  --sh-raised:0 1px 0 #fff inset,0 1px 2px #14161a0f,0 4px 10px -2px #14161a1a;
+  --sh-shell:0 1px 0 #fff inset,0 30px 60px -20px #14161a40;
+  --sh-well:inset 0 1px 2px #14161a14,inset 0 0 0 1px #14161a08;
+  --sh-key:inset 0 1px 0 #ffffff2e,inset 0 -2px 4px #00000059,0 1px 2px #14161a40,0 8px 16px -6px #14161a59;
+  --r-shell:32px; --r-tray:24px; --r-card:20px; --r-item:12px; --r-pill:999px; --gap:12px;
+  --font:"Barlow","Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,"SF Mono",monospace; --cell:30px;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#111724; --surface:#1A2233; --ink:#E9EDF5; --muted:#9BA7BE; --line:#36425C;
-  --a:#74A6F7; --on-a:#0C1424; --b:#F2B552; --on-b:#221600; --ok:#52C790; --soft:#3A2F14; color-scheme:dark } }
-:root[data-theme="dark"]{
-  --bg:#111724; --surface:#1A2233; --ink:#E9EDF5; --muted:#9BA7BE; --line:#36425C;
-  --a:#74A6F7; --on-a:#0C1424; --b:#F2B552; --on-b:#221600; --ok:#52C790; --soft:#3A2F14; color-scheme:dark }
+@media (max-width:767px){:root{--r-shell:24px;--r-tray:20px;--r-card:16px;--gap:8px}}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;
-  font-variant-numeric:tabular-nums;padding-block:20px 40px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+body{margin:0;background:linear-gradient(180deg,#e9eaec,var(--desk)) fixed;color:var(--body);font-family:var(--font);font-size:17px;line-height:1.45;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding-block:8px 28px;
+  padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+.shell{max-width:620px;margin:0 auto;background:var(--shell);border-radius:var(--r-shell);box-shadow:var(--sh-shell);padding:var(--gap)}
+.inner{background:var(--tray);border-radius:var(--r-tray);box-shadow:inset 0 1px #fff;padding:14px 12px 22px;display:flex;flex-direction:column;gap:20px}
+.app-head{display:flex;align-items:center;gap:10px;padding:2px 4px 0}
+.label{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 section.view{display:flex;flex-direction:column;gap:16px}
-h1{font-size:2.3rem;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
-h2{font-size:1.15rem;margin:0;font-weight:700}
-h3{font-size:1.1rem;margin:0;font-weight:600}
+h1{font-size:clamp(2.3rem,10vw,3.2rem);line-height:1.05;margin:0;font-weight:300;letter-spacing:-.02em;color:var(--ink)}
+h2{font-size:1.5rem;margin:0;font-weight:300;letter-spacing:-.02em;color:var(--ink)}
+h3{font-size:1.1rem;margin:0;font-weight:500;color:var(--ink)}
 p{margin:0}
+b,strong{font-weight:600;color:var(--ink)}
 .muted{color:var(--muted)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:16px}
 
 /* ten frames */
 .frames{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.frame{display:grid;grid-template-columns:repeat(5,var(--cell));gap:3px;padding:4px;border:2px solid var(--ink);border-radius:6px;background:var(--surface)}
-.cell{width:var(--cell);height:var(--cell);border:1px solid var(--line);border-radius:4px;display:grid;place-items:center}
-.cell i{width:78%;height:78%;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:700}
-.cell i.a{background:var(--a);color:var(--on-a)}
-.cell i.b{background:var(--b);color:var(--on-b)}
+.frame{display:grid;grid-template-columns:repeat(5,var(--cell));gap:3px;padding:5px;border-radius:10px;background:var(--white);box-shadow:var(--sh-raised)}
+.cell{width:var(--cell);height:var(--cell);border-radius:6px;background:var(--well);box-shadow:var(--sh-well);display:grid;place-items:center}
+.cell i{width:78%;height:78%;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:600}
+.cell i.a{background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-a)}
+.cell i.b{background:var(--lime);box-shadow:0 0 0 1.5px var(--lime-deep) inset;color:var(--on-b)}
 .cell i.gone{border:2px dashed var(--muted);background:linear-gradient(to top right,transparent 44%,var(--muted) 44%,var(--muted) 56%,transparent 56%)}
 
 /* home */
-.top{display:flex;flex-direction:column;gap:8px}
-.tally{display:flex;flex-direction:column;gap:10px;--cell:20px}
+.top{display:flex;flex-direction:column;gap:10px;padding:10px 4px 0}
+.lead{font-size:1.08rem;line-height:1.5;max-width:34rem}
+.tally{display:flex;flex-direction:column;gap:12px;--cell:20px}
 .tally .frames{justify-content:flex-start}
+#areas{display:flex;flex-direction:column;gap:24px}
 .area{display:flex;flex-direction:column;gap:10px}
-.area>h2{text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;color:var(--muted)}
-.game{display:flex;flex-direction:column;gap:10px}
+.area>h2{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+.game{display:flex;flex-direction:column;gap:12px}
+.game p{font-size:.95rem;margin-top:2px}
 .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lv{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 6px;min-height:68px;
+.lv{background:var(--white);border:0;border-radius:var(--r-item);box-shadow:var(--sh-raised);padding:8px 6px;min-height:70px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.15}
-.lv b{font-size:1.25rem}
+.lv:active{box-shadow:var(--sh-well)}
+.lv b{font-size:1.4rem;font-weight:300}
 .lv span{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
-.lv.done{border-color:var(--ok)}
-.lv.done span::after{content:" ✓";color:var(--ok);font-weight:700}
-details summary{cursor:pointer;font-weight:600}
-details ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.lv.done span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 1px var(--lime-deep) inset;margin-right:5px;vertical-align:middle}
+details summary{cursor:pointer;font-weight:500;color:var(--ink)}
+details ul{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .settings{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .settings label{display:flex;gap:8px;align-items:center}
-select{font:inherit;padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
-.plain{background:none;border:2px solid var(--line);border-radius:8px;padding:8px 12px}
+select{font:inherit;padding:8px 10px;border-radius:var(--r-item);border:0;background:var(--well);box-shadow:var(--sh-well);color:var(--ink)}
+.plain{background:var(--white);color:var(--ink);border:0;border-radius:var(--r-pill);box-shadow:var(--sh-raised);padding:10px 16px;font-weight:500}
+.plain:active{box-shadow:var(--sh-well)}
 
 /* play */
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.steps{display:flex;gap:6px}
-.steps i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}
-.steps i.now{border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
-.steps i.first{background:var(--ok);border-color:var(--ok)}
-.steps i.helped{background:var(--b);border-color:var(--b)}
-#prompt{font-size:1.5rem;font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
-#prompt .sum{font-size:clamp(1.7rem,8vw,2.4rem);font-weight:700;display:block}
+.steps{display:flex;gap:6px;padding-right:4px}
+.steps i{width:12px;height:12px;border-radius:50%;background:var(--well);box-shadow:var(--sh-well)}
+.steps i.now{background:var(--ink);box-shadow:none}
+.steps i.first{background:var(--lime);box-shadow:0 0 0 1px var(--lime-deep) inset}
+.steps i.helped{background:var(--faint);box-shadow:none}
+#kicker{font:500 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+#prompt{font-size:1.5rem;font-weight:400;line-height:1.2;margin:0;text-wrap:balance;color:var(--ink);padding-left:4px}
+#prompt .sum{font-size:clamp(1.7rem,8vw,2.6rem);font-weight:400;letter-spacing:-.02em;display:block}
 #stage{display:flex;flex-direction:column;gap:14px;align-items:stretch}
-.pic{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pic{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 10px;background:var(--well);border-radius:var(--r-card);box-shadow:var(--sh-well)}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.choices button{min-height:68px;border-radius:12px;border:2px solid var(--ink);background:var(--surface);font-size:1.8rem;font-weight:700;
+.choices button{min-height:70px;border-radius:16px;border:0;background:var(--white);box-shadow:var(--sh-raised);color:var(--ink);font-size:1.8rem;font-weight:500;
   padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow-wrap:anywhere}
-.choices.words button{font-size:1.05rem;font-weight:600}
-.choices small{font-size:.9rem;font-weight:500;color:var(--muted)}
-.choices button:disabled{opacity:.35;border-style:dashed;cursor:default}
-.choices button.right{background:var(--ok);border-color:var(--ok);color:var(--surface)}
-.choices button.right small{color:inherit}
-.primary{background:var(--ink);color:var(--bg);border:0;border-radius:12px;min-height:56px;font-size:1.15rem;font-weight:600;padding:10px 16px;width:100%}
-.primary:disabled{opacity:.4;cursor:default}
-.fb{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
-.fb.hint{background:var(--soft)}
-.fb strong{font-weight:700}
+.choices button:active{box-shadow:var(--sh-well)}
+.choices.words button{font-size:1.05rem}
+.choices small{font-size:.9rem;font-weight:400;color:var(--muted)}
+.choices button:disabled{background:var(--well);box-shadow:var(--sh-well);color:var(--faint);cursor:default}
+.choices button:disabled small{color:var(--faint)}
+.choices button.right{background:var(--lime);box-shadow:0 0 0 2px var(--lime-deep) inset,var(--sh-raised);color:var(--ink)}
+.choices button.right small{color:var(--ink)}
+.primary{background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-key);box-shadow:var(--sh-key);border:0;border-radius:var(--r-pill);min-height:56px;font-size:1.1rem;font-weight:500;padding:10px 20px;width:100%}
+.primary:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #00000080}
+.primary:disabled{opacity:.45;cursor:default}
+.fb{border-radius:var(--r-item);padding:12px 14px}
+.fb.ok{background:var(--white);box-shadow:var(--sh-raised)}
+.fb.hint{border:1px dotted #b9bcc2}
+.fb strong::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--ink)}
+.fb.ok strong::before{background:var(--lime);box-shadow:0 0 0 1px var(--lime-deep) inset}
 
 /* which has more */
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;--cell:15px}
-.box{background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.box{background:var(--white);border:0;border-radius:var(--r-card);box-shadow:var(--sh-raised);padding:8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .box svg{width:100%;height:auto;max-width:190px;display:block}
 .box .frames{gap:5px;flex-direction:column;align-items:center}
-.box .frame{gap:2px;padding:3px}
-.box .count{font-size:1.6rem;font-weight:700}
-.box.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+.box .frame{gap:2px;padding:3px;box-shadow:0 0 0 1px var(--line)}
+.box .count{font-size:1.7rem;font-weight:300;color:var(--ink)}
+.box.right{background:var(--lime);box-shadow:0 0 0 2px var(--lime-deep) inset,var(--sh-raised)}
 
 /* number line */
-.nline{padding:0 20px;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer;touch-action:manipulation}
+.nline{padding:0 22px;background:var(--white);border-radius:var(--r-card);box-shadow:var(--sh-raised);cursor:pointer;touch-action:manipulation}
 .track{position:relative;height:104px}
-.track::before{content:"";position:absolute;left:-10px;right:-10px;top:52px;height:3px;background:var(--ink)}
+.track::before{content:"";position:absolute;left:-10px;right:-10px;top:52px;height:3px;border-radius:2px;background:var(--ink)}
 .tick{position:absolute;top:46px;width:2px;height:15px;background:var(--ink);transform:translateX(-50%)}
 .tick.big{top:42px;height:23px}
-.tick em{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:600;font-size:.95rem}
-.pin{position:absolute;top:22px;width:4px;height:32px;background:var(--a);transform:translateX(-50%);border-radius:2px}
+.tick em{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:500;font-size:.95rem;color:var(--ink)}
+.pin{position:absolute;top:22px;width:4px;height:32px;background:var(--alert);transform:translateX(-50%);border-radius:2px}
 .pin::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:inherit}
-.pin[data-v]::after{content:attr(data-v);position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-weight:700;font-size:1rem;color:var(--ink)}
+.pin[data-v]::after{content:attr(data-v);position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-weight:600;font-size:1rem;color:var(--ink)}
 .pin.true{background:var(--ok)}
-.nudge{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;text-align:center;color:var(--muted)}
-.nudge button{height:48px;border-radius:10px;border:2px solid var(--line);background:var(--surface)}
+.nudge{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center;text-align:center;color:var(--muted);font-size:.95rem}
+.nudge button{height:52px;border-radius:50%;border:0;background:var(--white);box-shadow:var(--sh-raised);color:var(--ink)}
+.nudge button:active{box-shadow:var(--sh-well)}
 
 /* arrays */
 .grid{display:flex;flex-direction:column;gap:4px;--cell:28px}
 .grid.tight{--cell:21px}
 .row{display:flex;gap:4px;align-items:center}
-.row i{width:var(--cell);height:var(--cell);border-radius:50%;background:var(--a);flex:none}
-.row i.off{background:none;border:1.5px dashed var(--line)}
-.row em{font-style:normal;font-weight:700;min-width:2.4em;text-align:right;color:var(--ink);padding-left:6px}
+.row i{width:var(--cell);height:var(--cell);border-radius:50%;background:linear-gradient(180deg,var(--key-top),var(--key));flex:none}
+.row i.off{background:none;border:1.5px dashed #b9bcc2}
+.row i.b{background:var(--lime);box-shadow:0 0 0 1.5px var(--lime-deep) inset}
+.row em{font-style:normal;font-weight:600;min-width:2.4em;text-align:right;color:var(--ink);padding-left:6px}
 
 /* units */
-.fact{font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.fact{font-weight:500;color:var(--ink);background:var(--white);box-shadow:0 0 0 1px var(--line);border-radius:var(--r-pill);padding:6px 14px}
 .blocks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.blk{border:2px solid var(--ink);border-radius:8px;min-width:66px;display:flex;flex-direction:column;text-align:center;overflow:hidden;background:var(--surface)}
-.blk b{background:var(--a);color:var(--on-a);font-size:.85rem;font-weight:600;padding:3px 8px}
-.blk em{font-style:normal;font-weight:700;font-size:1.1rem;padding:4px 8px}
+.blk{border-radius:10px;min-width:66px;display:flex;flex-direction:column;text-align:center;overflow:hidden;background:var(--white);box-shadow:var(--sh-raised)}
+.blk b{background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-key);font-size:.85rem;font-weight:500;padding:3px 8px}
+.blk em{font-style:normal;font-weight:600;font-size:1.1rem;padding:4px 8px;color:var(--ink)}
+
 /* equations */
 .bal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%;--cell:15px}
-.pan{border:2px solid var(--ink);border-radius:10px;background:var(--surface);padding:8px;min-height:96px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
+.pan{border-radius:var(--r-item);background:var(--white);box-shadow:var(--sh-raised);padding:8px;min-height:96px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
 .pan .frames{gap:5px;flex-direction:column;align-items:center}
-.pan .frame{gap:2px;padding:3px}
+.pan .frame{gap:2px;padding:3px;box-shadow:0 0 0 1px var(--line)}
 .boxes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.bx{width:36px;height:36px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-weight:700;font-size:1.1rem;background:var(--soft)}
+.bx{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:600;font-size:1.1rem;color:var(--ink);background:var(--well);box-shadow:var(--sh-well)}
 .row.dots{flex-wrap:wrap;justify-content:center}
-.row i.b{background:var(--b)}
-.eqs{font-size:1.8rem}
+.eqs{font-size:1.8rem;font-weight:300}
+
 /* coins */
-.price{font-size:1.2rem;text-align:center}
-.price b{font-size:2rem;display:block}
-.tray{min-height:76px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.tray{min-height:76px;background:var(--well);box-shadow:var(--sh-well);border-radius:var(--r-card);padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 .tray:empty::before{content:"Tap coins below to put them here";color:var(--muted)}
 .purse{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-.coin{border:2px solid var(--ink);border-radius:50%;font-weight:700;font-size:1.1rem;display:grid;place-items:center;padding:0;flex:none;
-  background:color-mix(in srgb,var(--b) 38%,var(--surface));width:50px;height:50px}
-.coin.v5,.coin.v10{background:color-mix(in srgb,var(--muted) 22%,var(--surface));width:56px;height:56px}
-.coin.v20{border-radius:8px;width:86px;height:50px;background:color-mix(in srgb,var(--ok) 26%,var(--surface))}
+.coin{border:0;border-radius:50%;font-weight:600;font-size:1.1rem;display:grid;place-items:center;padding:0;flex:none;color:var(--ink);
+  background:var(--white);box-shadow:var(--sh-raised),0 0 0 1px var(--line);width:48px;height:48px}
+.coin.v5,.coin.v10{width:56px;height:56px}
+.coin.v20{border-radius:10px;width:86px;height:50px;background:linear-gradient(180deg,var(--key-top),var(--key));color:var(--on-key);box-shadow:var(--sh-key)}
 .total{text-align:center}
 .total b{font-size:1.3rem}
 
 /* clock */
-.clock{width:min(230px,70vw);height:auto}
-.clock text{font-family:var(--font);font-weight:600;font-size:13px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.clock{width:min(230px,70vw);height:auto;filter:drop-shadow(0 8px 12px #14161a1f)}
+.clock text{font-family:var(--font);font-weight:500;font-size:13px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.9rem;color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
 
 .endbtns{display:flex;flex-direction:column;gap:10px}
-.endbtns .plain{min-height:52px;font-weight:600}
+.endbtns .plain{min-height:52px}
 @media (prefers-reduced-motion:no-preference){ .cell i,.row i{animation:pop .18s ease-out} @keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}} }
 </style>
 
 </head>
 <body>
-<main>
+<main class="shell"><div class="inner">
+<header class="app-head">
+  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="7" fill="#fff" stroke="#e2e3e6"/><circle cx="9" cy="9" r="3" fill="#27282a"/><circle cx="19" cy="9" r="3" fill="#27282a"/><circle cx="9" cy="19" r="3" fill="#27282a"/><circle cx="19" cy="19" r="3" fill="#c8f04a" stroke="#4d6b00"/></svg>
+  <span class="label" style="color:var(--ink)">Dot by Dot</span>
+</header>
 <section class="view" id="home">
   <div class="top">
+    <span class="label">Maths you can see and count</span>
     <h1>Dot by Dot</h1>
-    <p class="muted">Maths practice where every number is something you can see and count. No timer.</p>
+    <p class="lead">Made for people who see numbers as patterns, and for people with dyscalculia. Every number here is shown as something you can count, and there is no timer.</p>
   </div>
   <div class="card tally">
     <p><strong id="roundsN">0</strong> <span id="roundsWord">rounds</span> finished. Each finished round adds one counter.</p>
@@ -182,7 +206,7 @@ select{font:inherit;padding:8px 10px;border-radius:8px;border:2px solid var(--li
       <li>There is no clock. Take as long as you need on every question.</li>
       <li>A round is six questions. Pick any level you like, in any order.</li>
       <li>If an answer is wrong, you get a hint and another go.</li>
-      <li>Blue counters are the first number. Yellow counters are the second number.</li>
+      <li>Dark counters are the first number. Green counters are the second number.</li>
       <li>Frames hold ten counters, five on each row, so you can see amounts without counting from one.</li>
     </ul>
   </details>
@@ -213,7 +237,7 @@ select{font:inherit;padding:8px 10px;border-radius:8px;border:2px solid var(--li
     <button class="plain" id="toHome">Back to games</button>
   </div>
 </section>
-</main>
+</div></main>
 
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -267,8 +291,8 @@ function clock(h,m){
   for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;s+=`<text x="${(100+72*Math.sin(a)).toFixed(1)}" y="${(100-72*Math.cos(a)).toFixed(1)}">${i}</text>`}
   for(let i=0;i<60;i+=5){s+=`<line x1="100" y1="10" x2="100" y2="16" stroke="var(--ink)" stroke-width="2" transform="rotate(${i*6} 100 100)"/>`}
   return `<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="clock face">
-  <circle cx="100" cy="100" r="94" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>${s}
-  <line x1="100" y1="100" x2="100" y2="24" stroke="var(--b)" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
+  <circle cx="100" cy="100" r="94" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>${s}
+  <line x1="100" y1="100" x2="100" y2="24" stroke="var(--hand)" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
   <line x1="100" y1="100" x2="100" y2="56" stroke="var(--a)" stroke-width="8" stroke-linecap="round" transform="rotate(${ha} 100 100)"/>
   <circle cx="100" cy="100" r="6" fill="var(--ink)"/></svg>`;
 }
@@ -352,7 +376,7 @@ const G={
     const T=[5,10,20][lv], n=lv===2?ri(3,19):ri(1,T-1), need=T-n, o={size:T===5?5:10,min:T};
     return {key:'t'+T+n,prompt:`How many more to make <b>${T}</b>?`,
       mount(st){pic(st,frames(n,0,o));choices(st,options(need,1),need)},
-      hint(st){pic(st,frames(n,need,o));return 'The empty spaces are now filled with yellow counters. Count the yellow ones.'},
+      hint(st){pic(st,frames(n,need,o));return 'The empty spaces are now filled with green counters. Count the green ones.'},
       reveal(){return `${n} and ${need} make ${T}.`}, yes:`${n} and ${need} make ${T}.`,
       after(st){pic(st,frames(n,need,o))}
     };
@@ -363,7 +387,7 @@ const G={
       const a=ri(11,18), b=ri(3,9), ans=a-b;
       return {key:a+'-'+b,prompt:`<span class="sum">${a} − ${b}</span>Take ${b} away from ${a}.`,
         mount(st){pic(st,frames(a));choices(st,options(ans,0),ans)},
-        hint(st){pic(st,frames(a,0,{gone:b}));return `${b} counters are crossed out. Count the blue ones that are left.`},
+        hint(st){pic(st,frames(a,0,{gone:b}));return `${b} counters are crossed out. Count the dark ones that are left.`},
         reveal(){return `${a} − ${b} = ${ans}.`}, yes:`${a} − ${b} = ${ans}.`,
         after(st){pic(st,frames(a,0,{gone:b}))}
       };
@@ -373,8 +397,8 @@ const G={
     return {key:a+'+'+b,prompt:`<span class="sum">${a} + ${b}</span>How many counters in all?`,
       mount(st){pic(st,lv===0?frames(a,b):frames(a)+frames(0,b));choices(st,options(ans,1),ans)},
       hint(st){
-        if(lv===0){pic(st,frames(a,b,{num:true}));return `Blue shows ${a}. Yellow shows ${b}. The counters are numbered now. Find the last one.`}
-        pic(st,frames(a,b));return `Yellow counters moved up to fill the first frame. That frame holds 10. Count the ones left over and add them to 10.`;
+        if(lv===0){pic(st,frames(a,b,{num:true}));return `Dark shows ${a}. Green shows ${b}. The counters are numbered now. Find the last one.`}
+        pic(st,frames(a,b));return `Green counters moved up to fill the first frame. That frame holds 10. Count the ones left over and add them to 10.`;
       },
       reveal(){return lv===0?`${a} + ${b} = ${ans}.`:`${a} + ${b} is the same as 10 + ${left}. That makes ${ans}.`},
       yes:lv===0?`${a} + ${b} = ${ans}.`:`${a} + ${b} = ${ans}. That is 10 and ${left} more.`,
@@ -398,7 +422,7 @@ const G={
       const pay=pick([10,20]), price=ri(2,pay-1), ans=pay-price;
       return {key:'c'+pay+price,prompt:`The price is <b>${money(price)}</b>. You pay with <b>${money(pay)}</b>. How much change?`,
         mount(st){pic(st,frames(pay,0,{min:pay}));choices(st,options(ans,1),ans,money)},
-        hint(st){pic(st,frames(price,ans));return `Blue counters are the price. Yellow counters are what is left of your ${money(pay)}. Count the yellow ones.`},
+        hint(st){pic(st,frames(price,ans));return `Dark counters are the price. Green counters are what is left of your ${money(pay)}. Count the green ones.`},
         reveal(){return `${money(price)} and ${money(ans)} make ${money(pay)}. The change is ${money(ans)}.`}, yes:`${money(price)} and ${money(ans)} make ${money(pay)}.`,
         after(st){pic(st,frames(price,ans))}
       };
@@ -426,19 +450,19 @@ const G={
       after(st){show=true;draw();$('.check',st).disabled=true}
     };
   }},
- clock:{name:'Read the clock',blurb:'Match a clock face to its time. The short blue hand is the hour.',levels:["O'clock",'Half past','Quarters'],
+ clock:{name:'Read the clock',blurb:'Match a clock face to its time. The short dark hand is the hour.',levels:["O'clock",'Half past','Quarters'],
   make(lv){
     const h=ri(1,12), m=lv===0?0:lv===1?pick([0,30,30]):pick([15,45,15,45,30]), n=h%12+1;
     const other={0:[[h,30],[n,0]],30:[[n,30],[h,0]],15:[[h,45],[n,15]],45:[[h,15],[n,45]]}[m];
     const list=lv===0?[[h,0],[n,0],[(h+ri(2,9))%12+1,0]]:[[h,m],...other];
     const keys=list.sort((x,y)=>x[0]*60+x[1]-y[0]*60-y[1]).map(x=>x.join(':'));
     const fmt=k=>{const [a,b]=k.split(':').map(Number);return `${timeWords(a,b)}<small>${timeDigits(a,b)}</small>`};
-    const tip={0:'The long yellow hand points straight up at 12. That means an exact hour. Look at which number the short blue hand points to.',
-      30:'The long yellow hand points down at 6. That means half past. The short blue hand sits halfway between two numbers. The hour is the smaller one.',
-      15:'The long yellow hand points at 3. That is a quarter of the way round, so it is quarter past. The short blue hand has just passed its hour.',
-      45:'The long yellow hand points at 9. There is a quarter still to go, so it is quarter to. The short blue hand is nearly at the next hour.'}[m];
+    const tip={0:'The long orange hand points straight up at 12. That means an exact hour. Look at which number the short dark hand points to.',
+      30:'The long orange hand points down at 6. That means half past. The short dark hand sits halfway between two numbers. The hour is the smaller one.',
+      15:'The long orange hand points at 3. That is a quarter of the way round, so it is quarter past. The short dark hand has just passed its hour.',
+      45:'The long orange hand points at 9. There is a quarter still to go, so it is quarter to. The short dark hand is nearly at the next hour.'}[m];
     return {key:h+':'+m,prompt:'What time does the clock show?',
-      mount(st){pic(st,clock(h,m)+'<div class="legend"><span><i style="background:var(--a)"></i>short hand: hour</span><span><i style="background:var(--b)"></i>long hand: minutes</span></div>');choices(st,keys,h+':'+m,fmt,true)},
+      mount(st){pic(st,clock(h,m)+'<div class="legend"><span><i style="background:var(--a)"></i>short hand: hour</span><span><i style="background:var(--hand)"></i>long hand: minutes</span></div>');choices(st,keys,h+':'+m,fmt,true)},
       hint(){return tip}, reveal(){return `This clock shows ${timeWords(h,m)}, also written ${timeDigits(h,m)}.`},
       yes:`It is ${timeWords(h,m)}, also written ${timeDigits(h,m)}.`
     };
@@ -467,7 +491,7 @@ const G={
     const yes=lv===0?`${c} + ${x} = ${tot}.`:`${k} lots of ${x} is ${k*x}${c?`, and ${c} more makes ${tot}`:''}.${lv===2?` So x = ${x}.`:''}`;
     return {key:eq,prompt:`<span class="sum">${eq}</span>${sub}`,
       mount(st){draw(st,lv===2?'x':'?',false);choices(st,options(x,1),x)},
-      hint(st){draw(st,lv===2?'x':'?',true);return (c?`On the right, the blue counters match the ${c===1?'loose one':c+' loose ones'} on the left. `:'')+(k>1?`The yellow counters are shared into ${k} equal rows, one row for each box. Count one row.`:'The yellow counters are what the box must hold. Count them.')},
+      hint(st){draw(st,lv===2?'x':'?',true);return (c?`On the right, the dark counters match the ${c===1?'loose one':c+' loose ones'} on the left. `:'')+(k>1?`The green counters are shared into ${k} equal rows, one row for each box. Count one row.`:'The green counters are what the box must hold. Count them.')},
       reveal(){return yes}, yes, after(st){draw(st,x,true)}};
   }}
 };
@@ -519,7 +543,6 @@ function home(){
   $('#cur').value=S.cur||'';
   show('home');
 }
-$('#areas').style.cssText='display:flex;flex-direction:column;gap:22px';
 $('#areas').onclick=e=>{const b=e.target.closest('.lv');if(b)start(b.dataset.g,+b.dataset.l)};
 $('#next').onclick=()=>{R.i++;nextQ()};
 $('#quit').onclick=home;$('#toHome').onclick=home;
