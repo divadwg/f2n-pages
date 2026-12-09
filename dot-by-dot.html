@@ -65,16 +65,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .area>h2{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-left:4px}
 .game{display:flex;flex-direction:column;gap:12px}
 .game p{font-size:.95rem;margin-top:2px}
-.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lv{background:var(--white);border:0;border-radius:var(--r-item);box-shadow:var(--sh-btn);padding:12px 4px 10px;min-height:88px;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;line-height:1.15}
+.levels{display:flex;flex-direction:column;gap:8px}
+.lv{background:var(--white);border:0;border-radius:var(--r-pill);box-shadow:var(--sh-btn);padding:8px 18px 8px 10px;min-height:54px;
+  display:flex;align-items:center;gap:12px;text-align:left;line-height:1.2}
 .lv:active{box-shadow:var(--sh-well)}
-.lv b{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.lv .pl{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,var(--key-top),var(--key));box-shadow:var(--sh-key)}
-.lv .pl svg{width:8px;height:8px;fill:#fff;margin-left:1px}
+.lv b{font-size:1.05rem;font-weight:600;white-space:nowrap;flex:none}
+.lv .pl{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,var(--key-top),var(--key));box-shadow:var(--sh-key)}
+.lv .pl svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+.lv span{flex:1;min-width:0;color:var(--muted);font-size:1rem}
+.lv.done::after{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 1px var(--lime-deep) inset}
 .how{padding-left:4px}
 .lv span{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
-.lv.done span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 1px var(--lime-deep) inset;margin-right:5px;vertical-align:middle}
 details summary{cursor:pointer;font-weight:500;color:var(--ink)}
 details ul{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .settings{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -570,7 +571,7 @@ function home(){
   $('#roundsN').textContent=S.counters;$('#roundsWord').textContent=S.counters===1?'round':'rounds';
   $('#tally').innerHTML=frames(Math.min(S.counters,100),0,{min:10,label:S.counters+' counters'});
   $('#areas').innerHTML=AREAS.map(a=>`<div class="area"><h2>${a.name}</h2>${a.games.map(id=>{const g=G[id];return `<div class="card game"><div><h3>${g.name}</h3><p class="muted">${g.blurb}</p></div>
-    <div class="levels">${g.levels.map((l,i)=>`<button class="lv${S.done[id+i]?' done':''}" data-g="${id}" data-l="${i}" aria-label="Play ${g.name}, level ${i+1}, ${l}${S.done[id+i]?', finished before':''}"><b><i class="pl"><svg viewBox="0 0 10 10"><path d="M1.5 0.5l8 4.5-8 4.5z"/></svg></i>Level ${i+1}</b><span>${l}</span></button>`).join('')}</div></div>`}).join('')}</div>`).join('');
+    <div class="levels">${g.levels.map((l,i)=>`<button class="lv${S.done[id+i]?' done':''}" data-g="${id}" data-l="${i}" aria-label="Play ${g.name}, level ${i+1}, ${l}${S.done[id+i]?', finished before':''}"><i class="pl"><svg viewBox="0 0 10 10"><path d="M1.5 0.5l8 4.5-8 4.5z"/></svg></i><b>Level ${i+1}</b><span>${l}</span></button>`).join('')}</div></div>`}).join('')}</div>`).join('');
   $('#cur').value=S.cur||'';
   show('home');
 }
