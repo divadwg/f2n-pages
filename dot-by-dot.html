@@ -66,10 +66,10 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .game{display:flex;flex-direction:column;gap:12px}
 .game p{font-size:.95rem;margin-top:2px}
 .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lv{background:var(--white);border:0;border-radius:var(--r-item);box-shadow:var(--sh-btn);padding:10px 4px;min-height:74px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.15}
+.lv{background:var(--white);border:0;border-radius:var(--r-item);box-shadow:var(--sh-btn);padding:12px 4px 10px;min-height:88px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;line-height:1.15}
 .lv:active{box-shadow:var(--sh-well)}
-.lv b{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:6px}
+.lv b{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .lv .pl{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,var(--key-top),var(--key));box-shadow:var(--sh-key)}
 .lv .pl svg{width:8px;height:8px;fill:#fff;margin-left:1px}
 .how{padding-left:4px}
