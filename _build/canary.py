@@ -133,11 +133,10 @@ assert 'data-' not in body and '—' not in body, re.findall(r'.{40}(?:data-|—
 css = ''':root {
   --desk: #dfe0e3; --card: #fbfbfc; --white: #fff; --well: #e9eaec; --line: #e2e3e6;
   --ink: #1c1d1f; --body: #45484d; --muted: #6b6f76; --faint: #a4a8ae; --key: #27282a; --key-top: #3a3b3e;
-  --lime: #c8f04a; --lime-deep: #4d6b00; --alert: #f0502e; --alert-deep: #c23a1c;
+  --lime: #c8f04a; --alert: #f0502e;
   --sh-card: 0 1px 0 #fff inset, 0 1px 2px rgba(20,22,26,.04), 0 10px 24px -8px rgba(20,22,26,.10);
   --sh-key: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.35), 0 1px 2px rgba(20,22,26,.25), 0 8px 16px -6px rgba(20,22,26,.35);
   --font-body: "Barlow", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --font-label: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 /* Atlas 3D Simple: two layers only. Desk (body) and the cards on it. No shell, no trays. */
@@ -162,15 +161,15 @@ a:hover { text-decoration-color: var(--ink); }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .cw-intro { display: flex; flex-direction: column; gap: 0.8rem; max-width: 44rem; padding-top: 1rem; }
 .cw-eyebrow, .cw-cat, .cw-k, .cw-k2, .cw-grp, .cw-tl time, .cw summary {
-  font-family: var(--font-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.66rem; color: var(--muted);
+  font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.76rem; color: var(--muted);
 }
 .cw-eyebrow { line-height: 1.7; }
-.cw-eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px rgba(200,240,74,.35); }
+.cw-eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--lime); box-shadow: inset 0 0 0 1px rgba(77,107,0,.45); }
 .cw-take { font-size: 1.3rem; line-height: 1.4; font-weight: 300; color: var(--ink); }
 .cw-take b { font-weight: 500; }
 .cw-take b, .cw-num, time { font-variant-numeric: tabular-nums; }
 .cw-verdict { font-size: 1rem; }
-.cw-verdict.cw-err, .cw-err { color: var(--alert-deep); }
+.cw-verdict strong { font-weight: 500; color: var(--ink); }
 .cw-muted { color: var(--muted); }
 /* sections sit straight on the desk */
 .cw-section, .cw-tiles, .cw-chartbox, .cw > details { min-width: 0; scroll-margin-top: 1rem; }
@@ -185,20 +184,18 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-
 .cw-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; }
 .cw-tile { padding: 1rem 1.15rem 1.1rem; gap: 0.35rem; }
 .cw-num { font-size: 3.4rem; font-weight: 300; letter-spacing: -0.02em; line-height: 1; color: var(--ink); }
-.cw-lbl { font-family: var(--font-label); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; color: var(--ink); }
+.cw-lbl { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; color: var(--ink); }
 .cw-sub { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
-/* signals: lime is calm, a hollow ring is watch, red-orange is alarm */
+/* colour only in small status dots: lime is calm, a hollow ring is watch, red-orange is alarm */
 .cw-dot { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
 .cw-dot.calm { background: var(--lime); box-shadow: inset 0 0 0 1px rgba(77,107,0,.45); }
 .cw-dot.watch { border: 2px solid var(--ink); }
 .cw-dot.alarm { background: var(--alert); }
-.cw-chip { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-label); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500;
+.cw-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500;
   padding: 4px 11px; border-radius: 999px; background: var(--white); color: var(--ink); box-shadow: var(--sh-card); white-space: nowrap; }
 .cw-chip::before { content: ""; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; }
-.cw-chip.calm { background: var(--lime); }
-.cw-chip.calm::before { background: var(--ink); }
+.cw-chip.calm::before { background: var(--lime); box-shadow: inset 0 0 0 1px rgba(77,107,0,.45); }
 .cw-chip.watch::before { border: 2px solid var(--ink); }
-.cw-chip.alarm { color: var(--alert-deep); }
 .cw-chip.alarm::before { background: var(--alert); }
 .cw-fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; }
 .cw-famcard { padding: 1rem 1.15rem; gap: 0.5rem; color: inherit; text-decoration: none; transition: transform .15s ease; }
@@ -211,7 +208,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-
 .cw-card { padding: 1.1rem 1.15rem; gap: 0.5rem; }
 .cw-card p { font-size: 0.95rem; line-height: 1.5; overflow-wrap: break-word; }
 .cw-card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.2rem; }
-.cw-card p.cw-k { font-size: 0.66rem; margin-top: 0.4rem; }
+.cw-card p.cw-k { font-size: 0.74rem; margin-top: 0.4rem; }
 .cw-card p.cw-src { font-size: 0.85rem; color: var(--muted); margin-top: auto; padding-top: 0.75rem; border-top: 1px dotted var(--faint); }
 .cw-src a { color: inherit; }
 .cw-tl { list-style: none; margin: 0; padding: 4px 16px; }
@@ -249,7 +246,7 @@ page = '''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Action-only warning signs of a quiet AI-led break in RSA, elliptic curves, lattices or hashes and ciphers, as read on %s.">
 <title>Crypto Break Canary Watch</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). */
 %s</style>
