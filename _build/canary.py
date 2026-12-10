@@ -131,38 +131,36 @@ body = body.replace('The ratings are judgement, not measurement.</p>', 'The rati
 assert 'data-' not in body and '—' not in body, re.findall(r'.{40}(?:data-|—).{40}', body)[:5]
 
 css = ''':root {
-  --desk: #dfe0e3; --shell: #e8e9eb; --tray: #f1f2f3; --card: #fbfbfc; --white: #fff; --well: #e9eaec; --line: #e2e3e6;
+  --desk: #dfe0e3; --card: #fbfbfc; --white: #fff; --well: #e9eaec; --line: #e2e3e6;
   --ink: #1c1d1f; --body: #45484d; --muted: #6b6f76; --faint: #a4a8ae; --key: #27282a; --key-top: #3a3b3e;
   --lime: #c8f04a; --lime-deep: #4d6b00; --alert: #f0502e; --alert-deep: #c23a1c;
   --sh-card: 0 1px 0 #fff inset, 0 1px 2px rgba(20,22,26,.04), 0 10px 24px -8px rgba(20,22,26,.10);
-  --sh-shell: 0 1px 0 #fff inset, 0 30px 60px -20px rgba(20,22,26,.25);
   --sh-key: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.35), 0 1px 2px rgba(20,22,26,.25), 0 8px 16px -6px rgba(20,22,26,.35);
-  --font-body: "Outfit", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Barlow", system-ui, "Helvetica Neue", Arial, sans-serif;
   --font-label: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
-/* Atlas 3D: four layers back to front. Desk (body), shell (.cw), tray (each section), card. */
+/* Atlas 3D Simple: two layers only. Desk (body) and the cards on it. No shell, no trays. */
 body {
   margin: 0;
-  background: linear-gradient(180deg, #e9eaec, var(--desk)) fixed;
+  background: #e4e5e8;
   color: var(--body);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.5;
-  padding-block: 14px 3rem;
-  padding-left: max(14px, env(safe-area-inset-left, 0px));
-  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  padding-block: 1.5rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.cw { max-width: 70rem; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
-  background: var(--shell); border-radius: 28px; box-shadow: var(--sh-shell); padding: 10px; }
-.cw h1 { font-size: clamp(2.1rem, 6.5vw, 3.4rem); line-height: 1.05; font-weight: 300; letter-spacing: -0.035em; color: var(--ink); margin: 0; text-wrap: balance; }
+.cw { max-width: 70rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.75rem; }
+.cw h1 { font-size: clamp(2.1rem, 6.5vw, 3.4rem); line-height: 1.05; font-weight: 300; letter-spacing: -0.02em; color: var(--ink); margin: 0; text-wrap: balance; }
 .cw h2 { font-size: 1.35rem; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); margin: 0; text-wrap: balance; }
 .cw h3 { font-size: 1.05rem; line-height: 1.3; font-weight: 500; color: var(--ink); margin: 0; text-wrap: balance; }
 .cw p { margin: 0; }
 a { color: var(--ink); text-decoration-color: var(--faint); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--ink); }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.cw-intro { display: flex; flex-direction: column; gap: 0.8rem; max-width: 44rem; padding: 1.4rem 1rem 1.2rem; }
+.cw-intro { display: flex; flex-direction: column; gap: 0.8rem; max-width: 44rem; padding-top: 1rem; }
 .cw-eyebrow, .cw-cat, .cw-k, .cw-k2, .cw-grp, .cw-tl time, .cw summary {
   font-family: var(--font-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.66rem; color: var(--muted);
 }
@@ -174,13 +172,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-
 .cw-verdict { font-size: 1rem; }
 .cw-verdict.cw-err, .cw-err { color: var(--alert-deep); }
 .cw-muted { color: var(--muted); }
-/* trays */
-.cw-section, .cw-tiles, .cw-chartbox, .cw > details {
-  background: var(--tray); border-radius: 22px; padding: 14px; min-width: 0; scroll-margin-top: 1rem;
-}
+/* sections sit straight on the desk */
+.cw-section, .cw-tiles, .cw-chartbox, .cw > details { min-width: 0; scroll-margin-top: 1rem; }
 .cw-section, .cw-chartbox { display: flex; flex-direction: column; gap: 12px; }
-.cw-section > h2, .cw-chartbox > h2, .cw-chartbox > h3 { padding: 6px 6px 0; }
-.cw-section > p, .cw-chartbox > p { padding: 0 6px; max-width: 44rem; font-size: 0.95rem; }
+.cw-chartbox > h3 { font-size: 1.35rem; }
+.cw-section > p, .cw-chartbox > p { max-width: 44rem; }
 /* cards */
 .cw-tile, .cw-card, .cw-famcard, .cw-explain > div, .cw-tl {
   background: var(--card); border-radius: 18px; box-shadow: var(--sh-card);
@@ -188,7 +184,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-
 }
 .cw-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; }
 .cw-tile { padding: 1rem 1.15rem 1.1rem; gap: 0.35rem; }
-.cw-num { font-size: 3.4rem; font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--ink); }
+.cw-num { font-size: 3.4rem; font-weight: 300; letter-spacing: -0.02em; line-height: 1; color: var(--ink); }
 .cw-lbl { font-family: var(--font-label); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; color: var(--ink); }
 .cw-sub { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
 /* signals: lime is calm, a hollow ring is watch, red-orange is alarm */
@@ -239,12 +235,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-
 .cw details.cw-more > summary { margin-left: 2px; }
 .cw details.cw-more > .cw-tl { margin-top: 12px; width: 100%; box-sizing: border-box; }
 .cw > details > summary { background: linear-gradient(180deg, var(--key-top), var(--key)); color: #fff; box-shadow: var(--sh-key); }
-.cw > details p { margin: 0.9rem 6px 4px; line-height: 1.55; max-width: 44rem; font-size: 0.95rem; }
+.cw > details p { margin: 0.9rem 0 0; line-height: 1.55; max-width: 44rem; font-size: 0.95rem; }
 @media (max-width: 520px) {
-  .cw { border-radius: 22px; padding: 8px; }
-  .cw-section, .cw-tiles, .cw-chartbox, .cw > details { border-radius: 18px; padding: 10px; }
   .cw-tile, .cw-card, .cw-famcard, .cw-explain > div, .cw-tl { border-radius: 14px; }
-  .cw-intro { padding: 1.1rem 0.6rem 1rem; }
   .cw-tl { padding: 2px 12px; }
   .cw-tl > li { grid-template-columns: 1fr; gap: 0.3rem; }
 }
@@ -256,9 +249,9 @@ page = '''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Action-only warning signs of a quiet AI-led break in RSA, elliptic curves, lattices or hashes and ciphers, as read on %s.">
 <title>Crypto Break Canary Watch</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Style: Atlas 3D (Oxano). */
+/* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). */
 %s</style>
 </head>
 <body>
