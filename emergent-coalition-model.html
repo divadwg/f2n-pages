@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emergent Coalition Model</title>
+<meta name="description" content="An evolutionary simulation in which males and females start with identical behaviour, biology is fixed to published figures, and sex differences in leaving home, fighting, competition and captive-taking emerge or fail to.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
+<style>
+/* Atlas 3D Simple: two layers only, a warm off-white desk and white raised cards. One typeface. Colour only as small status dots. Light only. */
+:root{color-scheme:light;
+  --desk:#f7f6f3;--card:#ffffff;--well:#e9eaec;--line:#e2e3e6;
+  --ink:#1c1d1f;--body:#45484d;--muted:#6b6f76;--faint:#a4a8ae;--key:#27282a;--key-top:#3a3b3e;--lime:#c8f04a;--alert:#f0502e;
+  --sh-card:0 1px 0 #fff inset,0 1px 2px rgba(20,22,26,.04),0 10px 24px -8px rgba(20,22,26,.10);
+  --sh-well:inset 0 1px 2px rgba(20,22,26,.08),inset 0 0 0 1px rgba(20,22,26,.03);
+  --sh-key:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.35),0 1px 2px rgba(20,22,26,.25),0 8px 16px -6px rgba(20,22,26,.35);
+  --font:'Barlow',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--desk);color:var(--body);font:400 17px/1.5 var(--font)}
+.page{max-width:70rem;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:2.75rem}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1{font-weight:300;letter-spacing:-.02em;color:var(--ink);font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:500;color:var(--ink);font-size:1.3rem;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0;max-width:66ch}
+.small{font-size:.9rem;color:var(--muted)}
+a{color:var(--ink);text-decoration-color:var(--faint);text-underline-offset:3px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh-card);padding:16px 18px;min-width:0}
+.label,th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.btn{font:500 15px var(--font);border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:var(--sh-card);padding:8px 16px;cursor:pointer}
+.btn.p{background:linear-gradient(180deg,var(--key-top),var(--key));color:#fff;box-shadow:var(--sh-key);min-width:5.5em}
+.btn[aria-pressed="true"]{box-shadow:var(--sh-well);background:var(--well)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#status{color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+canvas{display:block;width:100%}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.88rem;align-items:center}
+.mk{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.sx{color:var(--ink);font-size:1.15em;margin-right:5px;font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2","DejaVu Sans",sans-serif}
+.mk.m{background:var(--ink)} .mk.f{border:2px solid var(--ink)}
+.mk.ok{background:var(--lime);box-shadow:inset 0 0 0 1px rgba(77,107,0,.45)} .mk.bad{background:var(--alert)}
+.env{display:flex;flex-direction:column;gap:16px}
+.ctl label{display:flex;justify-content:space-between;gap:12px;color:var(--ink);font-weight:500;font-size:.98rem}
+.ctl output{font-variant-numeric:tabular-nums}
+.ctl input{width:100%;accent-color:var(--key);margin:6px 0 2px}
+.ctl .hint{color:var(--muted);font-size:.85rem;line-height:1.35}
+.traits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.trait{display:flex;flex-direction:column;gap:8px}
+.trait .desc{font-size:.88rem;color:var(--muted);line-height:1.35;min-height:3.6em}
+.pair{display:flex;gap:18px}
+.stat{font-weight:300;font-size:40px;line-height:1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.who{font-size:.82rem;color:var(--muted);margin-top:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.95rem}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px dotted var(--faint);vertical-align:top;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+.wide{min-width:680px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.75rem 28px}
+ol,ul{margin:0;padding-left:1.2em;max-width:66ch;display:flex;flex-direction:column;gap:8px}
+@media (max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.traits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.traits{grid-template-columns:minmax(0,1fr)}.trait .desc{min-height:0}}
+</style>
+</head>
+<body>
+
+<div class="page">
+<header>
+  <h1>Emergent Coalition Model</h1>
+  <p>Males and females start with identical behaviour. Four behaviours are carried as genes, each with one version used by males and one used by females. They change only through who leaves more surviving offspring. The biology is fixed to published figures, and the sliders change the environment.</p>
+</header>
+
+<section>
+  <div class="bar">
+    <button class="btn p" id="run">Run</button>
+    <button class="btn" id="step">Step</button>
+    <button class="btn" id="ff">Add 200 generations</button>
+    <button class="btn" id="reset">Reset</button>
+    <span id="status"></span>
+  </div>
+  <div class="top">
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <canvas id="map" aria-label="A map of land divided between groups, each labelled with its count of adult males and females"></canvas>
+      <div class="key">
+        <span><span class="sx">♂︎</span>adult males</span>
+        <span><span class="sx">♀︎</span>adult females</span>
+        <span><span class="mk ok"></span>land won in a fight last generation</span>
+        <span><span class="mk bad"></span>land left empty when a group dissolved</span>
+      </div>
+      <p class="small" id="fights"></p>
+      <p class="small">The map is the land. Each raised white area is the land one group holds, labelled with its adult males and females, and a group’s food is in proportion to its land. Groups fight the groups whose land touches theirs. The map has edges, so a group at the edge has fewer neighbours.</p>
+    </div>
+    <div class="card env">
+      <div class="bar">
+        <span class="label">Environment</span>
+        <button class="btn" id="pre-0" aria-pressed="true">Baseline</button>
+        <button class="btn" id="pre-1" aria-pressed="false">High stakes</button>
+      </div>
+      <div id="sliders" class="env"></div>
+      <div class="ctl"><label>Pregnancy and nursing keep a female out of fights</label><div class="bar" style="margin:8px 0 6px"><button class="btn" id="pg-1" aria-pressed="true">From her own births</button><button class="btn" id="pg-2" aria-pressed="false">94% of adult life</button><button class="btn" id="pg-0" aria-pressed="false">Off</button></div><div class="hint">The first option counts 39 months for each birth she has. The second treats every female as bearing throughout adult life.</div></div>
+      <div class="ctl"><label>Extra ingredients</label><div class="bar" style="margin:8px 0 6px"><button class="btn" id="ing-home" aria-pressed="false">Home advantage</button><button class="btn" id="ing-spoils" aria-pressed="false">Spoils go to fighters</button><button class="btn" id="ing-overlap" aria-pressed="false">Generations overlap</button></div><div class="hint">All off by default. Each applies the same rule to both sexes. Turn one on and add generations to see what it changes.</div></div>
+      <p class="small">Changing a slider keeps the current population, so you can watch behaviour respond. Reset returns both sexes to identical behaviour.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Behaviour that has evolved</h2>
+  <p class="small">Each value runs from 0 to 1 and both sexes start at 0.25. Charts show every generation so far.</p>
+  <div class="traits" id="traits"></div>
+</section>
+
+<section>
+  <h2>Competition inside the group</h2>
+  <p>Adults of the same sex compete for a share of their group’s births. For males that share is paternity, so this is the competition for females. The model does not stage individual contests. It shows the result: who ended up with how many offspring in the last generation.</p>
+  <div class="card"><canvas id="kids" aria-label="How many adults of each sex had each number of offspring last generation"></canvas></div>
+  <p class="small">Each dot is 3% of the adults of that sex. Offspring are counted if they reached adulthood.</p>
+</section>
+
+<section>
+  <h2>What the population looks like, beside published figures</h2>
+  <div class="card tw"><table class="wide">
+    <colgroup><col style="width:30%"><col style="width:13%"><col style="width:13%"><col style="width:44%"></colgroup>
+    <thead><tr><th>Measure, last 50 generations</th><th>♂︎ Males</th><th>♀︎ Females</th><th>Published comparison</th></tr></thead>
+    <tbody>
+      <tr><td>Groups on the map</td><td class="n" id="o-ng" colspan="2"></td><td></td></tr>
+      <tr><td>Land held by the largest group</td><td class="n" id="o-top" colspan="2"></td><td>An equal split between 25 groups would be 4%.</td></tr>
+      <tr><td>Fights won by the side with more land</td><td class="n" id="o-bw" colspan="2"></td><td>50% would mean size gives no advantage.</td></tr>
+      <tr><td>Link between a group’s land and relatedness inside it</td><td class="n" id="o-clr" colspan="2"></td><td>A correlation. Below zero would mean larger groups are less related inside.</td></tr>
+      <tr><td>Variation in number of offspring, male to female ratio</td><td class="n" id="o-vr" colspan="2"></td><td>0.81 to 5.16 across 18 human populations (Brown, Laland and Borgerhoff Mulder 2009)</td></tr>
+      <tr><td>Adults who leave no offspring</td><td class="n" id="o-zm"></td><td class="n" id="o-zf"></td><td></td></tr>
+      <tr><td>Largest share of a group’s births going to one adult</td><td class="n" id="o-tm"></td><td class="n" id="o-tf"></td><td>No published figure used. With ten adults of a sex and equal shares it would be 10%.</td></tr>
+      <tr><td>New adults who leave their birth group</td><td class="n" id="o-dm"></td><td class="n" id="o-df"></td><td>Either sex may stay or leave in 32 recent forager societies (Hill et al. 2011). Females leave in chimpanzees and bonobos. Males leave in most mammals (Greenwood 1980).</td></tr>
+      <tr><td>Relatedness to same-sex adults in the group</td><td class="n" id="o-rm"></td><td class="n" id="o-rf"></td><td>Most adults in forager bands are genetically unrelated (Hill et al. 2011). For scale, cousins are 0.125.</td></tr>
+      <tr><td>Share of adult life females spend pregnant or nursing</td><td class="n" id="o-uf" colspan="2"></td><td>94% between first and last birth at 41.3-month spacing. About 50% of the whole of adult life for six births (figures from Kaplan et al. 2000).</td></tr>
+      <tr><td>Adults killed in fights each generation</td><td class="n" id="o-fm"></td><td class="n" id="o-ff"></td><td></td></tr>
+      <tr><td>Women's moves between groups that were captures</td><td class="n" id="o-cap" colspan="2"></td><td>Not known for the deep past. Isotopes and DNA record that women moved and do not record how.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>What evolved in test runs</h2>
+  <p>Ten runs of 1,200 generations for each environment, with time out of fights counted from each female's own births. Cells give the middle run, males then females, averaged over the last 200 generations.</p>
+  <div class="card tw"><table class="wide">
+    <colgroup><col style="width:25%"><col style="width:10%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:13%"></colgroup>
+    <thead><tr><th>Environment</th><th>Runs that lasted</th><th>Leaving home</th><th>Fighting neighbours</th><th>Contesting a share</th><th>Taking captives</th><th>Variation ratio</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline</td><td class="n">10 of 10</td><td class="n">0.36 / 0.28</td><td class="n">0.10 / 0.08</td><td class="n">0.77 / 0.59</td><td class="n">0.72 / 0.23</td><td class="n">3.2</td></tr>
+      <tr><td>A win takes 30% of the loser's land</td><td class="n">10 of 10</td><td class="n">0.31 / 0.21</td><td class="n">0.11 / 0.09</td><td class="n">0.77 / 0.57</td><td class="n">0.52 / 0.33</td><td class="n">3.6</td></tr>
+      <tr><td>Fighting a third as deadly</td><td class="n">10 of 10</td><td class="n">0.53 / 0.23</td><td class="n">0.16 / 0.12</td><td class="n">0.77 / 0.59</td><td class="n">0.66 / 0.39</td><td class="n">3.3</td></tr>
+      <tr><td>Moving kills 30%</td><td class="n">10 of 10</td><td class="n">0.17 / 0.15</td><td class="n">0.11 / 0.09</td><td class="n">0.76 / 0.56</td><td class="n">0.50 / 0.34</td><td class="n">3.5</td></tr>
+      <tr><td>High stakes: all three changes together</td><td class="n">10 of 10</td><td class="n">0.17 / 0.12</td><td class="n">0.29 / 0.20</td><td class="n">0.77 / 0.56</td><td class="n">0.47 / 0.24</td><td class="n">3.6</td></tr>
+    </tbody>
+  </table></div>
+  <p>Three ingredients that are off by default, each tested alone and then together in the baseline environment. In each cell males come first.</p>
+  <div class="card tw"><table class="wide">
+    <colgroup><col style="width:25%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup>
+    <thead><tr><th>Ingredient</th><th>Leaving home</th><th>Runs where females left more</th><th>Fighting effort</th><th>Relatedness to same-sex adults in the group</th><th>Runs where males were the more related sex</th></tr></thead>
+    <tbody>
+      <tr><td>None</td><td class="n">0.38 / 0.24</td><td class="n">2 of 10</td><td class="n">0.10 / 0.08</td><td class="n">0.10 / 0.14</td><td class="n">2 of 10</td></tr>
+      <tr><td>Home advantage</td><td class="n">0.14 / 0.14</td><td class="n">4 of 10</td><td class="n">0.11 / 0.09</td><td class="n">0.27 / 0.28</td><td class="n">4 of 10</td></tr>
+      <tr><td>Spoils go to fighters</td><td class="n">0.17 / 0.12</td><td class="n">5 of 10</td><td class="n">0.86 / 0.28</td><td class="n">0.32 / 0.32</td><td class="n">5 of 10</td></tr>
+      <tr><td>Generations overlap</td><td class="n">0.21 / 0.23</td><td class="n">6 of 10</td><td class="n">0.08 / 0.08</td><td class="n">0.09 / 0.08</td><td class="n">7 of 10</td></tr>
+      <tr><td>All three</td><td class="n">0.11 / 0.13</td><td class="n">6 of 10</td><td class="n">0.82 / 0.13</td><td class="n">0.33 / 0.28</td><td class="n">10 of 10</td></tr>
+    </tbody>
+  </table></div>
+  <p>How pregnancy and nursing are counted decides whether fighting is male. The same runs under each rule, with the three ingredients off:</p>
+  <div class="card tw"><table class="wide">
+    <colgroup><col style="width:28%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
+    <thead><tr><th>Rule</th><th>Fighting effort, baseline</th><th>Fighting effort, high stakes</th><th>Killed in fights each generation, baseline</th><th>Baseline runs where males left home more</th></tr></thead>
+    <tbody>
+      <tr><td>Off</td><td class="n">0.10 / 0.09</td><td class="n">0.25 / 0.22</td><td class="n">5% / 5%</td><td class="n">8 of 10</td></tr>
+      <tr><td>From her own births, about 19% of adult life</td><td class="n">0.10 / 0.08</td><td class="n">0.29 / 0.20</td><td class="n">5% / 4%</td><td class="n">6 of 10</td></tr>
+      <tr><td>94% of adult life</td><td class="n">0.10 / 0.03</td><td class="n">0.48 / 0.03</td><td class="n">5% / 1%</td><td class="n">9 of 10</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<div class="two">
+  <section>
+    <h2>What the runs show</h2>
+    <ul>
+      <li><strong>Size helps.</strong> The side with more land wins about 65% of fights. With the limit at three times a starting territory, the map holds about 19 groups and the largest holds about 10% of the land.</li>
+      <li><strong>Without a limit, one group takes everything.</strong> In ten runs with no splitting, the typical run ended with a single group holding all the land. So something outside this model has to break large groups up, or hold them together.</li>
+      <li><strong>Larger groups are slightly less related inside.</strong> The link between a group’s land and the relatedness of its members is weakly negative, about −0.13.</li>
+      <li><strong>Males compete harder inside the group.</strong> This happened in every run in every environment. The rule for contesting a share is the same for both sexes, and the difference comes from the limit of six births: a larger share is worth nothing to a female beyond that limit and has no ceiling for a male.</li>
+      <li><strong>Male offspring numbers are more unequal.</strong> The ratio is about 3.2 at baseline, inside the published range. About 61% of males and 41% of females leave no offspring.</li>
+      <li><strong>Whether fighting is male depends on how childbearing time is counted.</strong> Counted from each female’s own births, she is tied up for about 19% of adult life, and the sexes fight about equally. Counted as 94% of adult life, fighting is nearly all male. Under every rule, effort is low at baseline and higher when a win takes more, fighting is less deadly and moving is risky.</li>
+      <li><strong>Males are readier to take captives.</strong> Male readiness was higher in nine of ten baseline runs. About 41% of the moves women make between groups are captures at baseline, and about 57% under high stakes.</li>
+      <li><strong>With the three extra ingredients off, males leave home more than females.</strong> It happened in eight of ten baseline runs. It matches most mammals, and it is the reverse of chimpanzees, where females are the ones who leave. The likely reason is that brothers compete with each other for paternity, so leaving pays more for a male.</li>
+      <li><strong>Each ingredient removes that male bias, and none reverses it strongly.</strong> A home advantage makes both sexes stay. Overlapping generations make daughters leave about as often as sons, because the male who fathered most of them is still breeding when they mature.</li>
+      <li><strong>Spoils going to fighters turns fighting male.</strong> With a reward for the fighter, male effort rises from 0.10 to 0.86 and female effort to 0.28. A third of males die in fights each generation. This holds even with females free to fight four fifths of the time, because the reward is a larger share of births and that share has no ceiling for a male.</li>
+      <li><strong>With all three on, related males fight together.</strong> Males do the fighting, and males were more related to the other males in their group than females were to each other in all ten runs. The difference in who leaves stays small.</li>
+    </ul>
+    <p>In short: the limit on female births is enough to produce harder male competition and more unequal male outcomes. Fighting becomes a male activity only if childbearing takes up most of a female’s adult life. Fighting over land makes bigger groups win more often, and nothing in the model stops the biggest from taking everything. Related males who fight together do not appear from the birth limit alone. They appear when fighters keep a reward, a home advantage exists and fathers are still breeding when their daughters mature. Those three ingredients are assumptions about the world, and the model shows what follows if they hold.</p>
+  </section>
+  <section>
+    <h2>Fixed by nature</h2>
+    <div class="card tw"><table>
+      <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+      <tbody>
+        <tr><td>Births per female</td><td>At most six. Forager mothers average 41.3 months between births (Kaplan et al. 2000). Two decades of childbearing at that spacing gives about six. The two decades is my assumption.</td></tr>
+        <tr><td>Offspring per male</td><td>No limit.</td></tr>
+        <tr><td>Pregnancy and nursing</td><td>Each birth keeps a female out of fights for 39 months: nine of pregnancy and about 30 to weaning. A child lost at birth costs nine. Her time out is that total divided by an adult life of 469 months, from age 15 to an expected death at 54.1. Six births tie up half of adult life. All figures are from Kaplan et al. (2000). Females in the model average about 2.3 births, because food limits births directly, so they are tied up about 19% of the time. Real forager mothers bear closer to six and lose many children young, so the model probably understates it.</td></tr>
+        <tr><td>Cost of inbreeding</td><td>Included. A child's chance of dying rises with how related its parents are: 3.5% for first cousins, about 7% for half-siblings and about 13% for full siblings. The cousin figure is the published one, from 69 populations and 2.14 million people (Bittles and Black 2010). The authors call it an upper estimate. The two closer figures extend the same curve and were not checked against data.</td></tr>
+        <tr><td>Build-up over generations</td><td>Included. Relatedness is traced through the whole family tree, so in a group that takes in few outsiders it rises every generation and the loss of children rises with it, up to 43% in a fully closed group.</td></tr>
+        <tr><td>Inheritance</td><td>Each gene comes from the mother or the father with equal chance, plus a small random change.</td></tr>
+        <tr><td>Sex of a child</td><td>Even odds.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<div class="two">
+  <section>
+    <h2>Rules of the world, which are assumptions</h2>
+    <ul>
+      <li><strong>Food.</strong> Births in a territory rise with the number of females and level off at what the food supports.</li>
+      <li><strong>Fights.</strong> Each generation a group meets one group whose land touches its own. Either sex can fight when able. A side's chance of winning is its share of the total effort, counting both sexes equally. If nobody makes an effort, nothing happens. A fighter's risk of death rises with their own effort and the other side's, and is three times higher on the losing side. The winner takes the part of the loser's land nearest their shared border, for good.</li>
+      <li><strong>Territory.</strong> A group left with less than a quarter of a starting territory is dissolved. Its land falls empty and its survivors flee to neighbouring groups at the usual risk of moving. Groups spread into empty land beside them. A group holding more than the limit splits in two across its length, and its members are divided at random in proportion to the land.</li>
+      <li><strong>Captives.</strong> Winners may bring home up to half of the loser's surviving adults of the opposite sex. The number depends on their readiness and on how much of the winning effort their sex supplied.</li>
+      <li><strong>Contest inside the group.</strong> Effort multiplies the advantage of being in good condition, which is random, and costs a risk of death before breeding. The rule is identical for both sexes.</li>
+      <li><strong>Home advantage, when on.</strong> An adult living in the group where it was born gets a fixed boost to its condition.</li>
+      <li><strong>Spoils go to fighters, when on.</strong> Each surviving fighter on the winning side gets a boost to condition in proportion to the effort they made.</li>
+      <li><strong>Generations overlap, when on.</strong> Half of the adults who survive a generation live on to breed in the next and keep their condition. The limit of six births then applies across a female’s life.</li>
+      <li><strong>Moving.</strong> A leaver goes to a group whose land touches their own group's and faces the risk you set.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Left out</h2>
+    <ul>
+      <li>Fathers provide no food or care, and there are no pair bonds or mate choice.</li>
+      <li>There is no learning, memory, reciprocity or culture. Behaviour is inherited and fixed for life.</li>
+      <li>Strength in a fight is equal for both sexes. Body size differences are themselves a product of competition, so building them in would assume part of the answer.</li>
+      <li>The upper limit on group size is assumed. What holds a large group together or breaks it up is left open. The model also cannot say whether ranked groups coordinate better than flat ones.</li>
+      <li>Behaviour does not respond to who is related to whom. Kin effects arise only because relatives carry the same genes.</li>
+      <li>Inbreeding lowers a child's survival only. Lasting harm to the adults who survive, and the gradual weeding out of harmful genes, are not modelled.</li>
+      <li>Harsh settings can drive the population extinct, because competition that pays for an individual can sink the group.</li>
+    </ul>
+  </section>
+</div>
+
+<section>
+  <h2>Sources</h2>
+  <p class="small">Kaplan, Hill, Lancaster and Hurtado, <a href="https://www.unm.edu/~jlancas/KaplanHillLancasterHurtado_2000_LHEvolution.pdf">A theory of human life history evolution</a>, 2000, Table 1. Bittles and Black, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2868287">Consanguinity, human evolution, and complex diseases</a>, PNAS 2010. Brown, Laland and Borgerhoff Mulder, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3096780">Bateman's principles and human sex roles</a>, 2009, Table 1. Hill et al., <a href="https://www.pubmed.gov/21393537/">Co-residence patterns in hunter-gatherer societies show unique human social structure</a>, Science 2011. Greenwood 1980 on dispersal in mammals is cited from general knowledge and was not checked for this page.</p>
+</section>
+</div>
+
+<script>
+var Sim=(function(){
+  // Land is a 20 x 20 grid of cells. A group holds a set of cells and its food is proportional to how many.
+  // Genes, each 0..1. Even index is expressed in males, odd in females.
+  // 0,1 leave home | 2,3 fight neighbours | 4,5 contest share inside group | 6,7 take captives
+  const GW=20,NC=GW*GW,MAXG=120,NG=8,CPG=16;
+  const BIO={F:6,b:0.57,beta:5,kappa:0.8,cap:0.5,mut:0.02,start:0.25,mBirth:39,mLost:9,adult:469,floorCells:4};
+  const CN=[];for(let c=0;c<NC;c++){const x=c%GW,y=(c/GW)|0,o=[];if(x>0)o.push(c-1);if(x<GW-1)o.push(c+1);if(y>0)o.push(c-GW);if(y<GW-1)o.push(c+GW);CN.push(o);}
+  function adjacency(owner){const sets=[];for(let g=0;g<MAXG;g++)sets.push(new Set());
+    for(let c=0;c<NC;c++){const a=owner[c];if(a<0)continue;for(const d of CN[c]){const b=owner[d];if(b>=0&&b!==a)sets[a].add(b);}}
+    return sets.map(x=>Array.from(x));}
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*Math.random());}
+  function corr(a,b){const n=a.length;if(n<5)return null;let ma=0,mb=0;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i];}ma/=n;mb/=n;let sa=0,sb=0,sab=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;sa+=x*x;sb+=y*y;sab+=x*y;}return sa>1e-9&&sb>1e-9?sab/Math.sqrt(sa*sb):null;}
+
+  function census(s){
+    const n=s.n,f=s.f,males=[],females=[];
+    for(let g=0;g<MAXG;g++){males.push([]);females.push([]);}
+    for(let i=0;i<n;i++)(s.sex[i]?males:females)[s.grp[i]].push(i);
+    let tot=0;for(let i=0;i<n;i++){const o=i*n;for(let j=0;j<i;j++)tot+=f[o+j];}
+    const fbar=n>1?tot/(n*(n-1)/2):0;
+    function within(lists){let S=0,C=0;for(const a of lists){for(let x=0;x<a.length;x++){const o=a[x]*n;for(let y=0;y<x;y++){S+=f[o+a[y]];C++;}}}return C?2*(S/C-fbar)/(1-fbar):0;}
+    s.males=males;s.females=females;s.fbar=fbar;
+    const gm=new Float64Array(NG);for(let i=0;i<n;i++)for(let k=0;k<NG;k++)gm[k]+=s.gene[i*NG+k];
+    for(let k=0;k<NG;k++)gm[k]/=n;
+    let nm=0;for(let i=0;i<n;i++)nm+=s.sex[i];
+    s.now={rM:within(males),rF:within(females),gene:gm,n:n,nm:nm,nf:n-nm};
+    for(let k=0;k<NG;k++)s.hist.gene[k].push(gm[k]);
+    s.hist.rM.push(s.now.rM);s.hist.rF.push(s.now.rF);
+    const gl=[],gr2=[],ge=[];let ng=0,mx=0,held=0;
+    for(let g=0;g<MAXG;g++){const a=males[g].concat(females[g]),ld=s.cells[g];held+=ld;if(ld>mx)mx=ld;if(ld>0&&a.length)ng++;if(a.length<4||ld<=0)continue;
+      let S=0,C=0,e=0;for(let x=0;x<a.length;x++){const o=a[x]*n;e+=s.gene[a[x]*NG+2+(s.sex[a[x]]?0:1)];for(let y=0;y<x;y++){S+=f[o+a[y]];C++;}}
+      gl.push(ld);gr2.push(2*(S/C-fbar)/(1-fbar));ge.push(e/a.length);}
+    s.now.groups=ng;s.now.top=mx/NC;s.now.empty=1-held/NC;
+    s.hist.ng.push(ng);s.hist.top.push(s.now.top);s.hist.empty.push(s.now.empty);
+    const c1=corr(gl,gr2),c2=corr(gl,ge);if(c1!==null)s.hist.cLR.push(c1);if(c2!==null)s.hist.cLE.push(c2);
+  }
+
+  function create(E){
+    const G0=25,per=Math.max(4,Math.round(E.K*0.8)),n=per*G0;
+    const s={n,sex:new Uint8Array(n),grp:new Uint8Array(n),y:new Int32Array(n),mt:new Int32Array(n),q:new Float32Array(n),
+      gene:new Float32Array(n*NG).fill(BIO.start),f:new Float64Array(n*n),t:0,extinct:false,last:null,events:[],aband:[],
+      owner:new Int16Array(NC),cells:new Int32Array(MAXG),natal:new Uint8Array(n).fill(1),lb:new Uint8Array(n),
+      hist:{gene:[],rM:[],rF:[],vr:[],zm:[],zf:[],fdM:[],fdF:[],capF:[],dispF:[],topM:[],topF:[],aFe:[],uF:[],ng:[],top:[],empty:[],cLR:[],cLE:[],bigWin:[]}};
+    for(let k=0;k<NG;k++)s.hist.gene.push([]);
+    for(let c=0;c<NC;c++){const g=((c%GW)>>2)+5*(((c/GW)|0)>>2);s.owner[c]=g;s.cells[g]++;}
+    let k=0;for(let g=0;g<G0;g++)for(let i=0;i<per;i++){s.sex[k]=i%2;s.grp[k]=g;s.mt[k]=k;s.y[k]=i%2?k:-1;s.q[k]=Math.random();s.f[k*n+k]=0.5;k++;}
+    census(s);s.hist.aFe.push(s.now.gene[3]);return s;
+  }
+
+  function step(s,E){
+    if(s.extinct)return;
+    const n=s.n,f=s.f,gene=s.gene,sex=s.sex,owner=s.owner,cells=s.cells,kf=E.K/CPG;
+    const ex=(i,t)=>gene[i*NG+2*t+(sex[i]?0:1)];
+    const qe=new Float32Array(n),moved=new Uint8Array(n);for(let i=0;i<n;i++)qe[i]=s.q[i]+(E.home&&s.natal[i]?0.25:0);
+    const alive=new Uint8Array(n).fill(1),gr=Uint8Array.from(s.grp),eff=new Float32Array(n);
+    const mem=[];for(let g=0;g<MAXG;g++)mem.push(s.males[g].concat(s.females[g]));
+    const adj=adjacency(owner);
+    const L={fdM:0,fdF:0,capM:0,capF:0,dispM:0,dispF:0,inbred:0,fights:0,topM:0,topF:0,topN:0,uF:0,bw:0,bn:0,splits:0},events=[],aband=[];
+    // 0. Share of adult life each female spends pregnant or nursing, from her own expected births
+    const busy=new Float32Array(n);
+    if(E.preg===2){for(let i=0;i<n;i++)if(!sex[i])busy[i]=0.94;L.uF=0.94;}
+    else if(E.preg){let tot=0,cnt=0;const fb=s.fbar;
+      for(let g=0;g<MAXG;g++){const fs=s.females[g],ms=s.males[g],fd=cells[g]*kf;cnt+=fs.length;if(!fs.length||!ms.length||fd<=0)continue;
+        const B=fd*(1-Math.exp(-BIO.F*fs.length/fd));
+        const wf=fs.map(i=>Math.exp(BIO.beta*ex(i,2)*qe[i])),wm=ms.map(i=>Math.exp(BIO.beta*ex(i,2)*qe[i]));
+        let WF=0;for(const v of wf)WF+=v;let WM=0;for(const v of wm)WM+=v;
+        fs.forEach((i,a)=>{const b=s.lb[i]>=BIO.F?0:Math.min(BIO.F-s.lb[i],B*wf[a]/WF);let pl=0;
+          ms.forEach((m,c)=>{pl+=wm[c]*(1-Math.exp(-BIO.b*Math.max(0,(f[i*n+m]-fb)/(1-fb))));});pl/=WM;
+          busy[i]=Math.min(1,b*(BIO.mBirth*(1-pl)+BIO.mLost*pl)/BIO.adult);tot+=busy[i];});}
+      L.uF=cnt?tot/cnt:0;}
+    // 1. Fights between groups whose land touches
+    const ids=[];for(let g=0;g<MAXG;g++)if(cells[g]>0)ids.push(g);
+    for(const g of shuffle(ids)){
+      if(cells[g]<=0)continue;
+      const nbh=adj[g].filter(h=>cells[h]>0);if(!nbh.length)continue;
+      const h=nbh[(Math.random()*nbh.length)|0];
+      const side=x=>{const m=mem[x]=mem[x].filter(i=>alive[i]&&gr[i]===x);let em=0,ef=0;for(const i of m){const a=(!sex[i]&&E.preg&&Math.random()<busy[i])?0:ex(i,1);eff[i]=a;if(sex[i])em+=a;else ef+=a;}return {m,em,ef,e:em+ef};};
+      const A=side(g),B=side(h),tot=A.e+B.e;
+      if(tot<1e-6||(!A.m.length&&!B.m.length))continue;
+      const d0=L.fdM,d1=L.fdF,c0=L.capF,c1=L.capM,aw=Math.random()<A.e/tot,W=aw?A:B,Lo=aw?B:A,w=aw?g:h,l=aw?h:g;
+      for(const [S,opp,mult] of [[W,Lo.e,0.5],[Lo,W.e,1.5]])for(const i of S.m){
+        if(Math.random()<E.lethal*eff[i]*(opp/tot)*mult){alive[i]=0;if(sex[i])L.fdM++;else L.fdF++;}}
+      if(A.m.length&&B.m.length&&cells[w]!==cells[l]){L.bn++;if(cells[w]>cells[l])L.bw++;}
+      if(E.spoils)for(const i of W.m)if(alive[i])qe[i]=Math.min(1.6,qe[i]+(E.spoilSize||0.2)*eff[i]);
+      // the winner takes the loser's cells nearest its own border
+      const want=Math.max(1,Math.round(E.tau*cells[l])),taken=[],q=[];
+      for(let c=0;c<NC;c++)if(owner[c]===l&&CN[c].some(d=>owner[d]===w))q.push(c);
+      shuffle(q);const inq=new Set(q);let qi=0;
+      while(qi<q.length&&taken.length<want){const c=q[qi++];owner[c]=w;taken.push(c);for(const d of CN[c])if(owner[d]===l&&!inq.has(d)){inq.add(d);q.push(d);}}
+      cells[w]+=taken.length;cells[l]-=taken.length;
+      // captives: each sex of the winning side may take opposite-sex survivors
+      let km=0,wm=0,kfe=0,wf=0;
+      for(const i of W.m){if(!alive[i])continue;const a=eff[i];if(sex[i]){km+=a*ex(i,3);wm+=a;}else{kfe+=a*ex(i,3);wf+=a;}}
+      const wt=wm+wf;
+      if(wt>0){const pF=BIO.cap*(wm?km/wm:0)*(wm/wt),pM=BIO.cap*(wf?kfe/wf:0)*(wf/wt);
+        for(const i of Lo.m){if(!alive[i])continue;if(Math.random()<(sex[i]?pM:pF)){gr[i]=w;moved[i]=1;mem[w].push(i);if(sex[i])L.capM++;else L.capF++;}}}
+      let gone=false;
+      if(cells[l]<BIO.floorCells){gone=true;for(let c=0;c<NC;c++)if(owner[c]===l){owner[c]=-1;aband.push(c);}cells[l]=0;
+        const opts=adj[l].filter(x=>cells[x]>0);
+        for(const i of Lo.m){if(!alive[i]||gr[i]!==l)continue;if(!opts.length||Math.random()<E.risk){alive[i]=0;continue;}const to=opts[(Math.random()*opts.length)|0];gr[i]=to;moved[i]=1;mem[to].push(i);}}
+      events.push({w,l,gone,cells:taken,dm:L.fdM-d0,df:L.fdF-d1,cf:L.capF-c0,cm:L.capM-c1});L.fights++;
+    }
+    // 2. Contest inside the group costs lives
+    for(let i=0;i<n;i++)if(alive[i]&&Math.random()<BIO.kappa*ex(i,2)*ex(i,2))alive[i]=0;
+    // 3. Births
+    const kids=new Uint16Array(n),cs=[],cg=[],cy=[],cm=[],ma=[],pa=[],cnat=[];
+    const fbar=s.fbar,MS=[],FS=[];for(let g=0;g<MAXG;g++){MS.push([]);FS.push([]);}
+    for(let i=0;i<n;i++)if(alive[i])(sex[i]?MS:FS)[gr[i]].push(i);
+    for(let g=0;g<MAXG;g++){
+      const ms=MS[g],fs=FS[g],fd=cells[g]*kf;
+      if(!ms.length||!fs.length||fd<=0)continue;
+      const B=Math.round(fd*(1-Math.exp(-BIO.F*fs.length/fd)));
+      const wm=ms.map(i=>Math.exp(BIO.beta*ex(i,2)*qe[i])),wf=fs.map(i=>Math.exp(BIO.beta*ex(i,2)*qe[i]));
+      let WM=0;for(const v of wm)WM+=v;let WF=0;for(const v of wf)WF+=v;
+      const born=Uint8Array.from(fs,i=>s.lb[i]),n0=cs.length,dests=adj[g].filter(x=>cells[x]>0);
+      WF=0;for(let a=0;a<fs.length;a++)if(born[a]<BIO.F)WF+=wf[a];
+      for(let b=0;b<B&&WF>1e-9;b++){
+        let r=Math.random()*WF,x=0;while(x<fs.length-1&&(born[x]>=BIO.F||(r-=wf[x])>0))x++;
+        if(born[x]>=BIO.F){x=born.findIndex(v=>v<BIO.F);if(x<0)break;}
+        born[x]++;if(born[x]>=BIO.F)WF-=wf[x];
+        r=Math.random()*WM;let y=0;while(y<ms.length-1&&(r-=wm[y])>0)y++;
+        const mo=fs[x],fa=ms[y];
+        const Fr=Math.max(0,(f[mo*n+fa]-fbar)/(1-fbar));
+        if(Math.random()<1-Math.exp(-BIO.b*Fr)){L.inbred++;continue;}
+        const sx=Math.random()<0.5?1:0;
+        const d=(Math.random()<0.5?gene[mo*NG+(sx?0:1)]:gene[fa*NG+(sx?0:1)]);
+        let dest=g;
+        if(Math.random()<d&&dests.length){if(Math.random()<E.risk)continue;dest=dests[(Math.random()*dests.length)|0];if(sx)L.dispM++;else L.dispF++;}
+        cs.push(sx);cg.push(dest);cnat.push(dest===g?1:0);cm.push(s.mt[mo]);cy.push(sx?s.y[fa]:-1);ma.push(mo);pa.push(fa);kids[mo]++;kids[fa]++;
+      }
+      fs.forEach((i,a)=>{s.lb[i]=born[a];});
+      const nb2=cs.length-n0;if(nb2>0){let tm=0,tf=0;for(const i of ms)if(kids[i]>tm)tm=kids[i];for(const i of fs)if(kids[i]>tf)tf=kids[i];L.topM+=tm/nb2;L.topF+=tf/nb2;L.topN++;}
+    }
+    const ks={m:{n:0,sum:0,sq:0,z:0,h:new Array(10).fill(0)},f:{n:0,sum:0,sq:0,z:0,h:new Array(10).fill(0)}};
+    for(let i=0;i<n;i++){const o=sex[i]?ks.m:ks.f,c=kids[i];o.n++;o.sum+=c;o.sq+=c*c;if(!c)o.z++;o.h[Math.min(9,c)]++;}
+    for(const o of [ks.m,ks.f]){o.mean=o.n?o.sum/o.n:0;o.vari=o.n?o.sq/o.n-o.mean*o.mean:0;o.zero=o.n?o.z/o.n:0;o.I=o.mean>0?o.vari/(o.mean*o.mean):0;}
+    // adults who live on to breed again, when generations overlap
+    const S=[];if(E.overlap)for(let i=0;i<n;i++)if(alive[i]&&Math.random()<0.5)S.push(i);
+    const ns=S.length,nc=cs.length,n2=ns+nc;s.t++;s.events=events;s.aband=aband;
+    let nm2=0;for(const v of cs)nm2+=v;for(const i of S)nm2+=sex[i];
+    if(n2<4||nm2===0||nm2===n2){s.extinct=true;return;}
+    const f2=new Float64Array(n2*n2),g2=new Float32Array(n2*NG),q2=new Float32Array(n2);
+    const sex2=new Uint8Array(n2),grp2=new Uint8Array(n2),y2=new Int32Array(n2),mt2=new Int32Array(n2),nat2=new Uint8Array(n2),lb2=new Uint8Array(n2);
+    for(let a=0;a<ns;a++){const i=S[a],o=i*n;for(let b=0;b<=a;b++){const v=f[o+S[b]];f2[a*n2+b]=v;f2[b*n2+a]=v;}
+      for(let k=0;k<NG;k++)g2[a*NG+k]=gene[i*NG+k];
+      q2[a]=s.q[i];sex2[a]=sex[i];grp2[a]=gr[i];y2[a]=s.y[i];mt2[a]=s.mt[i];nat2[a]=s.natal[i]&&!moved[i]?1:0;lb2[a]=s.lb[i];}
+    for(let c=0;c<nc;c++){const i=ns+c,mi=ma[c]*n,pi=pa[c]*n;
+      for(let a=0;a<ns;a++){const v=0.5*(f[mi+S[a]]+f[pi+S[a]]);f2[i*n2+a]=v;f2[a*n2+i]=v;}
+      for(let d=0;d<c;d++){const jx=ns+d,mj=ma[d],pj=pa[d];const v=0.25*(f[mi+mj]+f[mi+pj]+f[pi+mj]+f[pi+pj]);f2[i*n2+jx]=v;f2[jx*n2+i]=v;}
+      f2[i*n2+i]=0.5*(1+f[mi+pa[c]]);
+      for(let k=0;k<NG;k++){let v=gene[(Math.random()<0.5?ma[c]:pa[c])*NG+k]+BIO.mut*gauss();g2[i*NG+k]=v<0?0:v>1?1:v;}
+      q2[i]=Math.random();sex2[i]=cs[c];grp2[i]=cg[c];y2[i]=cy[c];mt2[i]=cm[c];nat2[i]=cnat[c];}
+    s.n=n2;s.f=f2;s.gene=g2;s.q=q2;s.sex=sex2;s.grp=grp2;s.y=y2;s.mt=mt2;s.natal=nat2;s.lb=lb2;
+    // 4. Land: empty groups give up their cells, groups spread into empty land beside them, oversized groups split
+    const cnt=new Int32Array(MAXG);for(let i=0;i<n2;i++)cnt[s.grp[i]]++;
+    for(let g=0;g<MAXG;g++)if(cells[g]>0&&cnt[g]===0){for(let c=0;c<NC;c++)if(owner[c]===g)owner[c]=-1;cells[g]=0;}
+    const snap=Int16Array.from(owner);
+    for(let c=0;c<NC;c++){if(snap[c]>=0)continue;const cand=[];for(const d of CN[c]){const o=snap[d];if(o>=0)cand.push(o);}
+      if(cand.length){const o=cand[(Math.random()*cand.length)|0];owner[c]=o;cells[o]++;}}
+    for(let g=0;g<MAXG;g++){if(cells[g]<=E.split*CPG)continue;let ng=-1;for(let x=0;x<MAXG;x++)if(cells[x]===0&&cnt[x]===0){ng=x;break;}if(ng<0)break;
+      const own=[];for(let c=0;c<NC;c++)if(owner[c]===g)own.push(c);
+      const d2=(a,b)=>{const dx=a%GW-b%GW,dy=((a/GW)|0)-((b/GW)|0);return dx*dx+dy*dy;};
+      const far=from=>{let best=from,bd=-1;for(const c of own){const d=d2(c,from);if(d>bd){bd=d;best=c;}}return best;};
+      const p1=far(own[(Math.random()*own.length)|0]),p2=far(p1);if(p1===p2)continue;let moved=0;
+      for(const c of own)if(d2(c,p2)<d2(c,p1)){owner[c]=ng;moved++;}
+      cells[ng]=moved;cells[g]-=moved;const p=moved/own.length;
+      for(let i=0;i<n2;i++)if(s.grp[i]===g&&Math.random()<p){s.grp[i]=ng;cnt[g]--;cnt[ng]++;}
+      L.splits++;}
+    if(L.bn)s.hist.bigWin.push(L.bw/L.bn);
+    L.kids=ks;L.nm=ks.m.n;L.nf=ks.f.n;s.last=L;
+    const H=s.hist;H.vr.push(ks.f.I>0?ks.m.I/ks.f.I:0);H.zm.push(ks.m.zero);H.zf.push(ks.f.zero);
+    H.fdM.push(L.fdM/Math.max(1,ks.m.n));H.fdF.push(L.fdF/Math.max(1,ks.f.n));H.capF.push(L.capF);H.topM.push(L.topN?L.topM/L.topN:0);H.topF.push(L.topN?L.topF/L.topN:0);H.dispF.push(L.dispF);
+    H.uF.push(L.uF);census(s);H.aFe.push(s.now.gene[3]*(1-L.uF));
+  }
+  return {create,step,GW,NC,MAXG,NG,CPG,BIO};
+})();
+if(typeof module!=='undefined')module.exports=Sim;
+
+(function(){
+  const $=id=>document.getElementById(id);
+  const pct=v=>Math.round(v*100)+'%';
+  const BASE={K:30,tau:0.15,lethal:0.6,risk:0.1,split:3},HIGH={K:30,tau:0.3,lethal:0.2,risk:0.3,split:3};
+  const E=Object.assign({preg:1},BASE);
+  const SL=[
+    {k:'K',label:'Food per territory',min:24,max:40,step:2,fmt:v=>String(v),hint:'Roughly the number of births a starting territory can feed each generation.'},
+    {k:'tau',label:'What a win takes',min:0.05,max:0.5,step:0.05,fmt:pct,hint:'Share of the losing group’s land that passes to the winner for good.'},
+    {k:'lethal',label:'How deadly fighting is',min:0.1,max:0.9,step:0.05,fmt:pct,hint:'Scales a fighter’s risk of death.'},
+    {k:'risk',label:'Risk of dying when moving group',min:0,max:0.35,step:0.05,fmt:pct,hint:'Applies to every adult who leaves home.'},
+    {k:'split',label:'Largest group that holds together',min:2,max:8,step:0.5,fmt:v=>v+'× starting land',hint:'A group with more land than this splits in two. The limit is an assumption.'}
+  ];
+  const TR=[
+    {name:'Leaving home',desc:'Chance of moving to a neighbouring group on reaching adulthood.'},
+    {name:'Fighting neighbours',desc:'Effort put into fights with the next group, at a risk of dying. For females, effort made after time lost to pregnancy and nursing.'},
+    {name:'Contesting a share',desc:'Effort spent competing inside the group for a larger share of its births.'},
+    {name:'Taking captives',desc:'Readiness, after a win, to bring home opposite-sex survivors of the losing group.'}
+  ];
+  $('sliders').innerHTML=SL.map(d=>'<div class="ctl"><label for="p-'+d.k+'"><span>'+d.label+'</span><output id="o-'+d.k+'"></output></label><input type="range" id="p-'+d.k+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'"><div class="hint">'+d.hint+'</div></div>').join('');
+  $('traits').innerHTML=TR.map((t,i)=>'<div class="card trait"><span class="label">'+t.name+'</span><div class="pair"><div><div class="stat" id="tm-'+i+'"></div><div class="who"><span class="mk m"></span>♂︎ males</div></div><div><div class="stat" id="tf-'+i+'"></div><div class="who"><span class="mk f"></span>♀︎ females</div></div></div><div class="desc">'+t.desc+'</div><canvas id="tc-'+i+'"></canvas></div>').join('');
+  function sync(){for(const d of SL){$('p-'+d.k).value=E[d.k];$('o-'+d.k).textContent=d.fmt(E[d.k]);}
+    const same=o=>SL.every(d=>Math.abs(E[d.k]-o[d.k])<1e-9);
+    $('pre-0').setAttribute('aria-pressed',same(BASE));$('pre-1').setAttribute('aria-pressed',same(HIGH));}
+  for(const d of SL)$('p-'+d.k).addEventListener('input',e=>{E[d.k]=parseFloat(e.target.value);sync();});
+  ['home','spoils','overlap'].forEach(k=>$('ing-'+k).addEventListener('click',e=>{E[k]=E[k]?0:1;e.currentTarget.setAttribute('aria-pressed',!!E[k]);}));
+  [0,1,2].forEach(v=>$('pg-'+v).addEventListener('click',()=>{E.preg=v;[0,1,2].forEach(u=>$('pg-'+u).setAttribute('aria-pressed',u===v));}));
+  $('pre-0').addEventListener('click',()=>{Object.assign(E,BASE);sync();});
+  $('pre-1').addEventListener('click',()=>{Object.assign(E,HIGH);sync();});
+
+  let s,timer=null,target=0;
+  function stop(){if(timer){clearInterval(timer);timer=null;}target=0;$('run').textContent='Run';}
+  function go(){if(timer||s.extinct)return;$('run').textContent='Pause';
+    timer=setInterval(()=>{const k=target?10:3;for(let i=0;i<k&&!s.extinct;i++)Sim.step(s,E);render();if(s.extinct||(target&&s.t>=target))stop();},60);}
+  function reset(){stop();s=Sim.create(E);render();}
+  $('run').addEventListener('click',()=>{if(timer)stop();else go();});
+  $('step').addEventListener('click',()=>{stop();Sim.step(s,E);render();});
+  $('ff').addEventListener('click',()=>{stop();target=s.t+200;go();});
+  $('reset').addEventListener('click',reset);
+
+  const C={ink:'#1c1d1f',muted:'#6b6f76',faint:'#a4a8ae',line:'#e2e3e6',lime:'#c8f04a',alert:'#f0502e'};
+  function fit(c,h){const dpr=window.devicePixelRatio||1,w=c.clientWidth;c.style.height=h+'px';c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return {x,w,h};}
+  function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);}
+  function sym(x,cx,cy,r,male){
+    x.strokeStyle=C.ink;x.lineWidth=Math.max(1,r*0.42);x.lineCap='round';x.beginPath();
+    if(male){cx-=r*0.45;cy+=r*0.45;x.arc(cx,cy,r,0,6.2832);const a=cx+r*0.707,b=cy-r*0.707,qx=cx+r*1.85,qy=cy-r*1.85;
+      x.moveTo(a,b);x.lineTo(qx,qy);x.moveTo(qx-r*0.95,qy);x.lineTo(qx,qy);x.lineTo(qx,qy+r*0.95);}
+    else{cy-=r*0.6;x.arc(cx,cy,r,0,6.2832);x.moveTo(cx,cy+r);x.lineTo(cx,cy+r*2.4);x.moveTo(cx-r*0.75,cy+r*1.7);x.lineTo(cx+r*0.75,cy+r*1.7);}
+    x.stroke();}
+  function drawMap(){
+    const c=$('map'),o=fit(c,Math.min(c.clientWidth,620)),x=o.x,N=Sim.GW,cs=o.w/N,ow=s.owner,NC=Sim.NC,gap=Math.max(1.5,cs*0.09);
+    const rect=k=>{const cx=k%N,cy=(k/N)|0,g=ow[k];
+      const l=cx===0||ow[k-1]!==g?gap:-0.5,r=cx===N-1||ow[k+1]!==g?gap:-0.5,t=cy===0||ow[k-N]!==g?gap:-0.5,b=cy===N-1||ow[k+N]!==g?gap:-0.5;
+      return [cx*cs+l,cy*cs+t,cs-l-r,cs-t-b];};
+    x.save();x.shadowColor='rgba(20,22,26,.22)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fff';
+    for(let k=0;k<NC;k++)if(ow[k]>=0){const r=rect(k);x.fillRect(r[0],r[1],r[2],r[3]);}
+    x.restore();x.fillStyle='#fff';
+    for(let k=0;k<NC;k++){if(ow[k]>=0){const r=rect(k);x.fillRect(r[0],r[1],r[2],r[3]);}}
+    x.fillStyle=C.faint;for(let k=0;k<NC;k++)if(ow[k]<0){x.beginPath();x.arc((k%N+0.5)*cs,(((k/N)|0)+0.5)*cs,1.3,0,6.2832);x.fill();}
+    const dot=(k,col,ring)=>{x.beginPath();x.arc((k%N+0.5)*cs,(((k/N)|0)+0.5)*cs,Math.min(3.2,cs*0.16),0,6.2832);x.fillStyle=col;x.fill();if(ring){x.strokeStyle='rgba(77,107,0,.45)';x.lineWidth=1;x.stroke();}};
+    for(const e of s.events)for(const k of e.cells)if(ow[k]===e.w)dot(k,C.lime,true);
+    for(const k of s.aband)if(ow[k]<0)dot(k,C.alert,false);
+    const sx=new Float64Array(Sim.MAXG),sy=new Float64Array(Sim.MAXG),sn=new Int32Array(Sim.MAXG);
+    for(let k=0;k<NC;k++){const g=ow[k];if(g>=0){sx[g]+=k%N;sy[g]+=(k/N)|0;sn[g]++;}}
+    for(let g=0;g<Sim.MAXG;g++){if(!sn[g])continue;const mx=sx[g]/sn[g],my=sy[g]/sn[g];let best=-1,bd=1e9;
+      for(let k=0;k<NC;k++)if(ow[k]===g){const d=(k%N-mx)**2+(((k/N)|0)-my)**2;if(d<bd){bd=d;best=k;}}
+      const px=(best%N+0.5)*cs,py=(((best/N)|0)+0.5)*cs,nm=s.males[g].length,nf=s.females[g].length;
+      x.fillStyle=C.ink;x.textBaseline='middle';
+      if(sn[g]>=9){const fs=Math.max(10,Math.min(13,cs*0.5));x.font='500 '+fs+'px Barlow, Arial, sans-serif';x.textAlign='left';
+        [[nm,true,-0.62],[nf,false,0.62]].forEach(a=>{const y=py+a[2]*fs;sym(x,px-fs*0.75,y,fs*0.27,a[1]);x.fillText(String(a[0]),px-fs*0.15,y+0.5);});}
+      else{x.font='500 10px Barlow, Arial, sans-serif';x.textAlign='center';x.fillText(String(nm+nf),px,py+0.5);}}
+  }
+  function drawKids(){
+    const c=$('kids'),two=c.clientWidth>=520,PH=190,o=fit(c,two?PH:PH*2),x=o.x;
+    x.font='12px Barlow, Arial, sans-serif';
+    if(!s.last){x.fillStyle=C.muted;x.textAlign='center';x.fillText('Appears after the first generation',o.w/2,PH/2);return;}
+    [[s.last.kids.m,true,'Males'],[s.last.kids.f,false,'Females']].forEach((p,pi)=>{
+      const px=two?pi*(o.w/2):0,py=two?0:pi*PH,pw=(two?o.w/2:o.w)-20,B=36,bw=pw/10;
+      sym(x,px+8,py+10,3.6,p[1]);x.fillStyle=C.ink;x.textAlign='left';x.textBaseline='middle';x.font='500 13px Barlow, Arial, sans-serif';x.fillText(p[2],px+20,py+10);
+      x.font='12px Barlow, Arial, sans-serif';x.textAlign='center';x.textBaseline='alphabetic';
+      for(let b=0;b<10;b++){const cx=px+bw*(b+0.5),nd=Math.round(p[0].h[b]/p[0].n/0.03);
+        for(let k=0;k<nd;k++){const cy=py+PH-B-6.5*(k+0.5);x.beginPath();x.arc(cx,cy,2.3,0,6.2832);if(p[1]){x.fillStyle=C.ink;x.fill();}else{x.strokeStyle=C.ink;x.lineWidth=1.2;x.stroke();}}
+        x.strokeStyle=C.faint;x.lineWidth=1;x.beginPath();x.moveTo(cx,py+PH-B+2);x.lineTo(cx,py+PH-B+6);x.stroke();
+        x.fillStyle=C.muted;x.fillText(b===9?'9+':String(b),cx,py+PH-B+19);}
+      x.fillText('offspring per adult',px+pw/2,py+PH-3);});
+  }
+  function bins(a,n){if(a.length<=n)return a.slice();const out=[];for(let b=0;b<n;b++){const i0=Math.floor(b*a.length/n),i1=Math.max(i0+1,Math.floor((b+1)*a.length/n));let t=0;for(let i=i0;i<i1;i++)t+=a[i];out.push(t/(i1-i0));}return out;}
+  function drawSeries(id,am,af){
+    const c=$(id),o=fit(c,120),x=o.x,L=26,R=6,T=8,B=20,pw=o.w-L-R,ph=o.h-T-B;
+    x.font='11px Barlow, Arial, sans-serif';x.fillStyle=C.muted;x.textBaseline='middle';x.textAlign='right';
+    for(const t of [0,0.5,1]){const y=T+ph*(1-t);x.fillText(String(t),L-8,y);x.strokeStyle=C.faint;x.lineWidth=1;x.beginPath();x.moveTo(L-4,y);x.lineTo(L,y);x.stroke();}
+    x.textBaseline='alphabetic';x.textAlign='left';x.fillText('0',L,o.h-4);x.textAlign='right';x.fillText('generation '+(am.length-1),L+pw,o.h-4);
+    const n=Math.max(8,Math.floor(pw/8)),bm=bins(am,n),bf=bins(af,n);
+    const X=i=>L+4+(pw-8)*(bm.length>1?i/(bm.length-1):0),Y=v=>T+ph*(1-v);
+    for(let i=0;i<bm.length;i++){
+      x.beginPath();x.arc(X(i),Y(bf[i]),2.6,0,6.2832);x.fillStyle='#fff';x.fill();x.strokeStyle=C.ink;x.lineWidth=1.2;x.stroke();
+      x.beginPath();x.arc(X(i),Y(bm[i]),2.3,0,6.2832);x.fillStyle=C.ink;x.fill();}
+  }
+  const av=a=>{if(!a.length)return null;const b=a.slice(-50);let t=0;for(const v of b)t+=v;return t/b.length;};
+  const f2=v=>v===null?'n/a':v.toFixed(2),pc=v=>v===null?'n/a':(v*100).toFixed(v<0.1?1:0)+'%';
+  function render(){
+    const H=s.hist;
+    $('status').textContent=s.extinct?'The population died out at generation '+s.t+'. Press Reset.':'Generation '+s.t+' · '+s.now.n+' adults';
+    drawMap();
+    for(let i=0;i<4;i++){$('tm-'+i).textContent=s.now.gene[2*i].toFixed(2);const fs=i===1?H.aFe:H.gene[2*i+1];$('tf-'+i).textContent=fs[fs.length-1].toFixed(2);drawSeries('tc-'+i,H.gene[2*i],fs);}
+    const vr=av(H.vr);$('o-vr').textContent=vr===null?'n/a':vr.toFixed(1);
+    $('o-zm').textContent=pc(av(H.zm));$('o-zf').textContent=pc(av(H.zf));
+    $('o-dm').textContent=pc(av(H.gene[0]));$('o-df').textContent=pc(av(H.gene[1]));
+    $('o-rm').textContent=f2(av(H.rM));$('o-rf').textContent=f2(av(H.rF));
+    $('o-fm').textContent=pc(av(H.fdM));$('o-ff').textContent=pc(av(H.fdF));
+    $('o-uf').textContent=E.preg?pc(av(H.uF)):'rule off';$('o-tm').textContent=pc(av(H.topM));$('o-tf').textContent=pc(av(H.topF));drawKids();
+    {let dm=0,df=0,cf=0,cm=0;for(const e of s.events){dm+=e.dm;df+=e.df;cf+=e.cf;cm+=e.cm;}
+     const gone=s.events.filter(e=>e.gone).length,sp=s.last?s.last.splits:0;
+     $('fights').textContent=s.t?'Last generation: '+s.events.length+' fights. Killed: '+dm+' males and '+df+' females. Captives taken: '+cf+' females and '+cm+' males. Groups dissolved: '+gone+'. Groups split: '+sp+'.':'No fights yet.';
+     $('o-ng').textContent=String(s.now.groups);$('o-top').textContent=pc(av(H.top));$('o-bw').textContent=pc(av(H.bigWin));const cl=av(H.cLR);$('o-clr').textContent=cl===null?'n/a':(cl>=0?'+':'−')+Math.abs(cl).toFixed(2);}
+    const cp=av(H.capF),dp=av(H.dispF);$('o-cap').textContent=cp===null||cp+dp===0?'n/a':pct(cp/(cp+dp));
+  }
+  sync();s=Sim.create(E);render();target=400;go();
+  let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,120);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+})();
+</script>
+
+</body>
+</html>
