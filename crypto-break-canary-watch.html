@@ -19,20 +19,7 @@
   --ok: #1d7a4c; --warn: #9a6200; --bad: #c22b2b;
   --font-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --font-label: "Barlow Semi Condensed", "Barlow", "Arial Narrow", Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #15131a; --surface: #1d1a24; --fg: #ece9f2; --muted: #a39db1;
-    --rule: #2e2a38; --accent: #ff7ab0; --accent-soft: #33192a;
-    --ok: #5fcf95; --warn: #e8b04a; --bad: #ff7b72;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #15131a; --surface: #1d1a24; --fg: #ece9f2; --muted: #a39db1;
-  --rule: #2e2a38; --accent: #ff7ab0; --accent-soft: #33192a;
-    --ok: #5fcf95; --warn: #e8b04a; --bad: #ff7b72;
-  color-scheme: dark;
+  color-scheme: light;
 }
 body {
   margin: 0;
@@ -112,6 +99,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
 .cw-explain p { font-size: 0.99rem; line-height: 1.55; }
 .cw details { border-top: 1px solid var(--rule); padding-top: 1rem; }
 .cw summary { cursor: pointer; font-weight: 600; }
+.cw details.cw-more { border-top: 0; padding-top: 0; }
+.cw details.cw-more[open] summary { margin-bottom: 0.4rem; }
 .cw details p { margin-top: 0.7rem; line-height: 1.55; max-width: 41rem; }
 </style>
 </head>
@@ -124,19 +113,23 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
     <p class="cw-verdict cw-err">Plain English: <strong>at least one sign of quiet preparation is flashing.</strong> Read the red cards below. One sign alone can have an innocent cause, so look for several moving together, especially within one family.</p>
   </header>
 
+  <section class="cw-section" id="whats-new">
+    <h2>What's new</h2>
+    <p class="cw-muted">What changed at the most recent daily check. Earlier checks are folded away below.</p>
+    <ul class="cw-tl">
+      <li><time datetime="2026-12-10">10 Dec</time><ul class="cw-chg"><li><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><b>New sign:</b> <a href="#sig-bn254">Ethereum drops trust in the BN254 pairing curve</a></li><li><i class="cw-dot watch" role="img" aria-label="Watch"></i><b>New action:</b> Ethereum Foundation enters &quot;war mode&quot; and backs a Q1 2027 mainnet upgrade with post-quantum and post-AI signatures (8 Dec)<span class="cw-grp">Elliptic curves</span></li><li><i class="cw-dot calm" role="img" aria-label="Calm"></i><b>New action:</b> Go ships pre-announced security fixes, none in crypto packages (8 Dec)<span class="cw-grp">Any family</span></li><li><i class="cw-dot watch" role="img" aria-label="Watch"></i><b>New action:</b> Bitcoin Core contributor posts an opt-in post-quantum soft-fork design sketch; no emergency release (7 Dec)<span class="cw-grp">Elliptic curves</span></li><li><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><b>New action:</b> Ethereum Foundation declares the BN254 curve insecure against classical attackers and tells Tornado Cash users to withdraw, without giving a reason (6 Dec)<span class="cw-grp">Elliptic curves</span></li><li><b>Readings updated, rating unchanged:</b> <a href="#sig-google-wr2">Google&#x27;s RSA-2048 intermediate CA (WR2)</a>; <a href="#sig-ecdsa-cas">Certificate authorities still moving onto elliptic curves</a>; <a href="#sig-satoshi">Satoshi-era Bitcoin with exposed public keys</a>; <a href="#sig-btc-devs">Bitcoin developers rushing a signature change</a>; <a href="#sig-embargo">Embargoed security releases across crypto libraries</a>; <a href="#sig-ca-revocations">Sudden revocations of intermediate CAs</a></li></ul></li>
+    </ul>
+    <details class="cw-more"><summary>Show earlier checks (1)</summary>
+    <ul class="cw-tl">
+      <li><time datetime="2026-12-09">9 Dec</time><ul class="cw-chg"><li><i class="cw-dot watch" role="img" aria-label="Watch"></i><b>New action:</b> Anthropic bans using Claude to develop new attacks on widely used cryptography, for all customers including vetted researchers (8 Dec)<span class="cw-grp">Any family</span></li><li><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><b>New action:</b> Microsoft says Windows will drop trust in P-256 root certificates on 23 Feb 2027, three weeks before Chrome and Edge (4 Dec)<span class="cw-grp">Elliptic curves</span></li><li><b>Readings updated, rating unchanged:</b> <a href="#sig-google-wr2">Google&#x27;s RSA-2048 intermediate CA (WR2)</a>; <a href="#sig-ecdsa-cas">Certificate authorities still moving onto elliptic curves</a>; <a href="#sig-satoshi">Satoshi-era Bitcoin with exposed public keys</a>; <a href="#sig-ca-revocations">Sudden revocations of intermediate CAs</a>; <a href="#sig-lab-restrict">AI labs withholding models for security reasons</a></li></ul></li>
+    </ul>
+    </details>
+  </section>
+
   <section class="cw-tiles" id="tiles" aria-label="Signal tally">
     <div class="cw-tile"><span class="cw-num">5</span><span class="cw-lbl"><i class="cw-dot calm"></i>Calm</span><span class="cw-sub">Behaving the way it would if nothing were broken</span></div>
     <div class="cw-tile"><span class="cw-num">8</span><span class="cw-lbl"><i class="cw-dot watch"></i>Watch</span><span class="cw-sub">Something moved, with an explanation that fits</span></div>
     <div class="cw-tile"><span class="cw-num">4</span><span class="cw-lbl"><i class="cw-dot alarm"></i>Alarm</span><span class="cw-sub">Sudden, unexplained or out of step</span></div>
-  </section>
-
-  <section class="cw-section" id="whats-new">
-    <h2>What's new</h2>
-    <p class="cw-muted">What changed at each daily check, newest first.</p>
-    <ul class="cw-tl">
-      <li><time datetime="2026-12-10">10 Dec</time><ul class="cw-chg"><li><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><b>New sign:</b> <a href="#sig-bn254">Ethereum drops trust in the BN254 pairing curve</a></li><li><i class="cw-dot watch" role="img" aria-label="Watch"></i><b>New action:</b> Ethereum Foundation enters &quot;war mode&quot; and backs a Q1 2027 mainnet upgrade with post-quantum and post-AI signatures (8 Dec)<span class="cw-grp">Elliptic curves</span></li><li><i class="cw-dot calm" role="img" aria-label="Calm"></i><b>New action:</b> Go ships pre-announced security fixes, none in crypto packages (8 Dec)<span class="cw-grp">Any family</span></li><li><i class="cw-dot watch" role="img" aria-label="Watch"></i><b>New action:</b> Bitcoin Core contributor posts an opt-in post-quantum soft-fork design sketch; no emergency release (7 Dec)<span class="cw-grp">Elliptic curves</span></li><li><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><b>New action:</b> Ethereum Foundation declares the BN254 curve insecure against classical attackers and tells Tornado Cash users to withdraw, without giving a reason (6 Dec)<span class="cw-grp">Elliptic curves</span></li><li><b>Readings updated, rating unchanged:</b> <a href="#sig-google-wr2">Google&#x27;s RSA-2048 intermediate CA (WR2)</a>; <a href="#sig-ecdsa-cas">Certificate authorities still moving onto elliptic curves</a>; <a href="#sig-satoshi">Satoshi-era Bitcoin with exposed public keys</a>; <a href="#sig-btc-devs">Bitcoin developers rushing a signature change</a>; <a href="#sig-embargo">Embargoed security releases across crypto libraries</a>; <a href="#sig-ca-revocations">Sudden revocations of intermediate CAs</a></li></ul></li>
-      <li><time datetime="2026-12-09">9 Dec</time><ul class="cw-chg"><li><i class="cw-dot watch" role="img" aria-label="Watch"></i><b>New action:</b> Anthropic bans using Claude to develop new attacks on widely used cryptography, for all customers including vetted researchers (8 Dec)<span class="cw-grp">Any family</span></li><li><i class="cw-dot alarm" role="img" aria-label="Alarm"></i><b>New action:</b> Microsoft says Windows will drop trust in P-256 root certificates on 23 Feb 2027, three weeks before Chrome and Edge (4 Dec)<span class="cw-grp">Elliptic curves</span></li><li><b>Readings updated, rating unchanged:</b> <a href="#sig-google-wr2">Google&#x27;s RSA-2048 intermediate CA (WR2)</a>; <a href="#sig-ecdsa-cas">Certificate authorities still moving onto elliptic curves</a>; <a href="#sig-satoshi">Satoshi-era Bitcoin with exposed public keys</a>; <a href="#sig-ca-revocations">Sudden revocations of intermediate CAs</a>; <a href="#sig-lab-restrict">AI labs withholding models for security reasons</a></li></ul></li>
-    </ul>
   </section>
 
   <section class="cw-section" id="families">

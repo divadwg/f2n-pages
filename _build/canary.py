@@ -96,7 +96,7 @@ if base:
            'readings': [{'id': i, 'name': c[i]['name']} for i in c if i in b and b[i]['status'] == c[i]['status'] and b[i]['h'] != c[i]['h']],
            'events': [{'date': r['date'], 'status': r['status'], 'event': r['event'], 'family': r['family']} for r in sorted(EV, key=lambda r: r['date'], reverse=True) if hx(r['date'] + '|' + r['event']) not in base['events']]}
     if any(ent[k] for k in ('ratings', 'added', 'removed', 'readings', 'events')): log.append(ent)
-log = sorted(log, key=lambda x: x['date'], reverse=True)[:14]
+log = sorted(log, key=lambda x: x['date'], reverse=True)[:30]
 state = {'prev': base, 'cur': cur, 'log': log}
 ids = set(cur['signals'])
 def sig(x): return ('<a href="#sig-%s">%s</a>' % (e(x['id'], True), e(x['name']))) if x['id'] in ids else e(x['name'])
@@ -109,18 +109,19 @@ def entry(x):
     for r in x['events']: o.append('<li>%s<b>New action:</b> %s (%s)<span class="cw-grp">%s</span></li>' % (dot(r['status']), e(r['event']), dt(r['date'], '%-d %b'), e(FAM.get(r['family'], r['family']))))
     if x['readings']: o.append('<li><b>%s updated, rating unchanged:</b> %s</li>' % ('Reading' if len(x['readings']) == 1 else 'Readings', '; '.join(sig(r) for r in x['readings'])))
     return '<li><time datetime="%s">%s</time><ul class="cw-chg">%s</ul></li>' % (e(x['date'], True), dt(x['date'], '%-d %b'), ''.join(o))
-rows = [entry(x) for x in log[:7]]
+rows = [entry(x) for x in log]
 if base and not (log and log[0]['date'] == latest):
     rows.insert(0, '<li><time datetime="%s">%s</time><div class="cw-ev cw-muted">No changes since the previous check.</div></li>' % (latest, dt(latest, '%-d %b')))
+def tl(r): return ('\n    <ul class="cw-tl">\n      ' + '\n      '.join(r) + '\n    </ul>') if r else ''
 new = '''<section class="cw-section" id="whats-new">
     <h2>What's new</h2>
     <p class="cw-muted">%s</p>%s
   </section>
 
-  ''' % ('What changed at each daily check, newest first.' if rows else 'Changes will be listed here from the next daily check.',
-         ('\n    <ul class="cw-tl">\n      ' + '\n      '.join(rows) + '\n    </ul>') if rows else '')
-assert body.count('<section class="cw-section" id="families"') == 1
-body = body.replace('<section class="cw-section" id="families"', new + '<section class="cw-section" id="families"')
+  ''' % ('What changed at the most recent daily check. Earlier checks are folded away below.' if rows else 'Changes will be listed here from the next daily check.',
+         tl(rows[:1]) + (('\n    <details class="cw-more"><summary>Show earlier checks (%d)</summary>' % len(rows[1:]) + tl(rows[1:]) + '\n    </details>') if rows[1:] else ''))
+anchor = re.findall(r'<section class="cw-tiles"[^>]*>', body); assert len(anchor) == 1
+body = body.replace(anchor[0], new + anchor[0])
 # strip dashboard-only attributes
 body = re.sub(r' data-(?:draw|source|field|row|where|family)="[^"]*"', '', body).replace(' class="dash-skeleton"', '')
 body = body.replace('<h3 style="margin:0;font-size:1rem;font-weight:500">', '<h3>')
@@ -140,20 +141,7 @@ css = ''':root {
   --ok: #1d7a4c; --warn: #9a6200; --bad: #c22b2b;
   --font-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --font-label: "Barlow Semi Condensed", "Barlow", "Arial Narrow", Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #15131a; --surface: #1d1a24; --fg: #ece9f2; --muted: #a39db1;
-    --rule: #2e2a38; --accent: #ff7ab0; --accent-soft: #33192a;
-    --ok: #5fcf95; --warn: #e8b04a; --bad: #ff7b72;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #15131a; --surface: #1d1a24; --fg: #ece9f2; --muted: #a39db1;
-  --rule: #2e2a38; --accent: #ff7ab0; --accent-soft: #33192a;
-    --ok: #5fcf95; --warn: #e8b04a; --bad: #ff7b72;
-  color-scheme: dark;
+  color-scheme: light;
 }
 body {
   margin: 0;
@@ -233,6 +221,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
 .cw-explain p { font-size: 0.99rem; line-height: 1.55; }
 .cw details { border-top: 1px solid var(--rule); padding-top: 1rem; }
 .cw summary { cursor: pointer; font-weight: 600; }
+.cw details.cw-more { border-top: 0; padding-top: 0; }
+.cw details.cw-more[open] summary { margin-bottom: 0.4rem; }
 .cw details p { margin-top: 0.7rem; line-height: 1.55; max-width: 41rem; }
 '''
 page = '''<!doctype html>
