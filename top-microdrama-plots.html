@@ -5,76 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Which microdrama plots chart most and score best in late 2026, with evidence, market differences and what is changing.">
 <title>Top Microdrama Plots</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
-/* Layout: one reading column of about 68 characters; the two tables break out to a wider measure and scroll inside their own box on phones. */
+/* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). Two layers: the desk and the cards on it.
+   Layout: one reading column of about 68 characters set straight on the desk; the two tables are raised cards on a wider measure and scroll inside their own box on phones. */
 :root {
-  --bg: #f6f5f8;
-  --surface: #ffffff;
-  --fg: #1c1a22;
-  --muted: #5f5a6b;
-  --rule: #dcd9e3;
-  --accent: #a3195b;
-  --accent-soft: #f6e4ed;
-  --font-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
-  --font-label: "Barlow Semi Condensed", "Barlow", "Arial Narrow", Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #15131a; --surface: #1d1a24; --fg: #ece9f2; --muted: #a39db1;
-    --rule: #2e2a38; --accent: #ff7ab0; --accent-soft: #33192a;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #15131a; --surface: #1d1a24; --fg: #ece9f2; --muted: #a39db1;
-  --rule: #2e2a38; --accent: #ff7ab0; --accent-soft: #33192a;
-  color-scheme: dark;
+  --desk: #e4e5e8; --card: #fbfbfc; --white: #fff;
+  --ink: #1c1d1f; --body: #45484d; --muted: #6b6f76; --faint: #a4a8ae; --lime: #c8f04a;
+  --sh-card: 0 1px 0 #fff inset, 0 1px 2px rgba(20,22,26,.04), 0 10px 24px -8px rgba(20,22,26,.10);
+  --font-body: "Barlow", system-ui, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
 }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--desk);
+  color: var(--body);
   font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.6;
-  padding-block: 2.5rem 4rem;
+  padding-block: 1.5rem 4rem;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .page { max-width: 62rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2.75rem; }
 .col { max-width: 41rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-header.col { gap: 0.6rem; }
-.eyebrow {
-  font-family: var(--font-label); font-weight: 600; font-size: 0.82rem;
-  letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent);
-}
-h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.08; font-weight: 700; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
-h2 { font-size: 1.55rem; line-height: 1.2; font-weight: 700; margin: 0; text-wrap: balance; }
-h3 { font-size: 1.12rem; line-height: 1.3; font-weight: 600; margin: 0.6rem 0 0; }
+header.col { gap: 0.7rem; padding-top: 1rem; }
+.eyebrow, th { font-weight: 500; font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--lime); box-shadow: inset 0 0 0 1px rgba(77,107,0,.45); }
+h1 { font-size: clamp(2.1rem, 6.5vw, 3.4rem); line-height: 1.05; font-weight: 300; letter-spacing: -0.02em; color: var(--ink); margin: 0; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); margin: 0; text-wrap: balance; }
+h3 { font-size: 1.05rem; line-height: 1.3; font-weight: 500; color: var(--ink); margin: 0.6rem 0 0; }
 p, ul { margin: 0; }
 ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .byline { color: var(--muted); font-size: 0.95rem; }
-.lead { font-size: 1.15rem; line-height: 1.5; }
-a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.lead { font-size: 1.2rem; line-height: 1.45; color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--faint); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--ink); }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 section { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+.table-wrap { overflow-x: auto; border-radius: 18px; background: var(--card); box-shadow: var(--sh-card); padding: 4px 6px; }
 table { width: 100%; min-width: 46rem; border-collapse: collapse; table-layout: fixed; font-size: 0.95rem; line-height: 1.45; }
 table.narrow { min-width: 34rem; }
-th, td { text-align: left; vertical-align: top; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
+th, td { text-align: left; vertical-align: top; padding: 0.75rem 0.7rem; border-bottom: 1px dotted var(--faint); overflow-wrap: break-word; }
 tr:last-child td { border-bottom: 0; }
-th {
-  font-family: var(--font-label); font-weight: 600; font-size: 0.8rem;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
-  background: var(--accent-soft);
-}
+th { overflow-wrap: normal; font-size: 0.72rem; letter-spacing: 0.06em; }
 td.num, td.rank { font-variant-numeric: tabular-nums; }
-td.rank { font-weight: 700; color: var(--accent); }
-td.plot { font-weight: 600; }
+td.rank, td.plot { font-weight: 500; color: var(--ink); }
 .note { color: var(--muted); font-size: 0.95rem; }
 .sources li { font-size: 0.97rem; }
-hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+hr { display: none; } /* the gaps between sections do the grouping */
 </style>
 
 </head>
