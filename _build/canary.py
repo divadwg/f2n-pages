@@ -131,7 +131,7 @@ body = body.replace('The ratings are judgement, not measurement.</p>', 'The rati
 assert 'data-' not in body and '—' not in body, re.findall(r'.{40}(?:data-|—).{40}', body)[:5]
 
 css = ''':root {
-  --desk: #dfe0e3; --card: #fbfbfc; --white: #fff; --well: #e9eaec; --line: #e2e3e6;
+  --desk: #f7f6f3; --card: #ffffff; --white: #fff; --well: #e9eaec; --line: #e2e3e6;
   --ink: #1c1d1f; --body: #45484d; --muted: #6b6f76; --faint: #a4a8ae; --key: #27282a; --key-top: #3a3b3e;
   --lime: #c8f04a; --alert: #f0502e;
   --sh-card: 0 1px 0 #fff inset, 0 1px 2px rgba(20,22,26,.04), 0 10px 24px -8px rgba(20,22,26,.10);
@@ -142,7 +142,7 @@ css = ''':root {
 /* Atlas 3D Simple: two layers only. Desk (body) and the cards on it. No shell, no trays. */
 body {
   margin: 0;
-  background: #e4e5e8;
+  background: var(--desk);
   color: var(--body);
   font-family: var(--font-body);
   font-size: 17px;
