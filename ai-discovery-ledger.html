@@ -3,89 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="What happened after an AI system found something: 29 discoveries across 18 fields, each with its verification status and the effects that followed. Updated weekly.">
-<title>AI Discovery Ledger</title>
+<meta name="description" content="When an AI system proves or finds something, other claims stop being true. 9 chains traced from the result to what it makes false and what loses its footing after that. Updated weekly.">
+<title>Knock-on Ledger</title>
+<script>document.documentElement.className = "js";</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). Two layers: the desk and the cards on it.
-   Built by _build/ledger.py from _build/ledger.json and _build/weekly-log.json. Do not edit by hand. */
+   A claim that still stands is a raised card. A false one sinks into the desk as a well. A weakened one tilts.
+   Built by _build/chains.py from _build/chains.json and _build/weekly-log.json. Do not edit by hand. */
 :root {
   --desk: #f7f6f3; --card: #ffffff; --white: #fff; --well: #e9eaec;
   --ink: #1c1d1f; --body: #45484d; --muted: #6b6f76; --faint: #a4a8ae;
   --key: #27282a; --key-top: #3a3b3e; --lime: #c8f04a; --alert: #f0502e;
   --sh-card: 0 1px 0 #fff inset, 0 1px 2px rgba(20,22,26,.04), 0 10px 24px -8px rgba(20,22,26,.10);
+  --sh-lean: 0 1px 0 #fff inset, 0 2px 3px rgba(20,22,26,.05), 6px 16px 26px -10px rgba(20,22,26,.16);
   --sh-well: inset 0 1px 2px rgba(20,22,26,.08), inset 0 0 0 1px rgba(20,22,26,.03);
   --sh-key: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.35), 0 1px 2px rgba(20,22,26,.25), 0 8px 16px -6px rgba(20,22,26,.35);
+  --sh-key-down: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 2px rgba(0,0,0,.35), 0 1px 1px rgba(20,22,26,.25);
   --font: "Barlow", system-ui, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--desk); color: var(--body);
-  font: 400 17px/1.55 var(--font); -webkit-text-size-adjust: 100%;
+  font: 400 17px/1.5 var(--font); -webkit-text-size-adjust: 100%;
   padding-block: 1.5rem 4rem;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.page { max-width: 62rem; margin: 0 auto; display: flex; flex-direction: column; gap: 3rem; }
+.page { max-width: 70rem; margin: 0 auto; display: flex; flex-direction: column; gap: 3.5rem; }
 header, section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 header { padding-top: 1.5rem; gap: 1rem; }
 p { margin: 0; }
-h1 { margin: 0; font-weight: 300; letter-spacing: -.02em; color: var(--ink); font-size: clamp(2.5rem, 8vw, 4.4rem); line-height: 1.02; text-wrap: balance; }
-h2 { margin: 0; font-weight: 500; color: var(--ink); font-size: 1.35rem; line-height: 1.25; }
-h3 { margin: 0; font-weight: 500; color: var(--ink); font-size: 1.15rem; line-height: 1.3; text-wrap: balance; }
+h1 { margin: 0; font-weight: 300; letter-spacing: -.02em; color: var(--ink); font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1.02; text-wrap: balance; }
+h2 { margin: 0; font-weight: 500; color: var(--ink); font-size: 1.5rem; line-height: 1.2; text-wrap: balance; max-width: 44rem; }
+h3 { margin: 0; font-weight: 500; color: var(--ink); font-size: 1rem; line-height: 1.3; }
 .label { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.intro { font-size: 1.25rem; line-height: 1.45; font-weight: 300; color: var(--ink); max-width: 40rem; }
-.note { max-width: 41rem; }
-.small { font-size: .9rem; color: var(--muted); }
+.intro { font-size: 1.25rem; line-height: 1.45; font-weight: 300; color: var(--ink); max-width: 42rem; }
+.note { max-width: 44rem; }
+.small { font-size: .88rem; color: var(--muted); }
 a { color: var(--ink); text-decoration-color: var(--faint); text-underline-offset: 3px; overflow-wrap: anywhere; }
-.count, .n { color: var(--faint); font-weight: 400; }
-.count { margin-left: 4px; font-size: 1rem; }
+a:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .dot { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .dot.ok { background: var(--lime); box-shadow: inset 0 0 0 1px rgba(77,107,0,.45); }
 .dot.mid { border: 2px solid var(--ink); }
-.dot.self { border: 2px solid var(--faint); }
-.dot.wait { border: 2px dotted var(--ink); }
 .dot.bad { background: var(--alert); }
+.sq { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--key); }
 
 .card { background: var(--card); border-radius: 18px; box-shadow: var(--sh-card); padding: 18px 20px; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .stat-card { display: flex; flex-direction: column; gap: 6px; }
 .stat { font-weight: 300; font-size: 54px; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
 
+.ov-row { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 18px; align-items: center; padding: 11px 0; border-bottom: 1px dotted var(--faint); text-decoration: none; }
+.ov-row:first-child { padding-top: 0; }
+.ov-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ov-title { color: var(--ink); font-weight: 500; }
+.ov-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+.ov-dots .dot { margin-right: 5px; }
+.lvl { display: inline-flex; align-items: center; padding-left: 12px; margin-left: 7px; border-left: 1px solid var(--faint); }
+.ov-dots .sq + .lvl { margin-left: 12px; }
+
 .key-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 16px; padding: 10px 0; border-bottom: 1px dotted var(--faint); }
 .key-row:first-child { padding-top: 0; }
 .key-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .key-name { display: flex; align-items: baseline; gap: 9px; color: var(--ink); font-weight: 500; }
 
-.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: var(--white); color: var(--ink); box-shadow: var(--sh-card); padding: 8px 15px; font: 400 15px/1.2 var(--font); cursor: pointer; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: var(--white); color: var(--ink); box-shadow: var(--sh-card); padding: 8px 16px; font: 400 15px/1.2 var(--font); cursor: pointer; }
 .btn.p { background: linear-gradient(180deg, var(--key-top), var(--key)); color: #fff; box-shadow: var(--sh-key); }
-.btn.p .n { color: rgba(255,255,255,.6); }
-.in { background: var(--well); border: 0; border-radius: 12px; box-shadow: var(--sh-well); padding: 9px 12px; font: 400 15px/1.2 var(--font); color: var(--ink); max-width: 100%; }
-.btn:focus-visible, .in:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.btn.p:active { transform: translateY(1px); box-shadow: var(--sh-key-down); }
+.badge { display: inline-flex; align-items: center; background: var(--white); border-radius: 999px; box-shadow: var(--sh-card); color: var(--ink); padding: 3px 10px; font-size: 12px; white-space: nowrap; }
 
-.entry { display: flex; flex-direction: column; gap: 14px; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.badge { display: inline-flex; align-items: center; gap: 8px; background: var(--white); border-radius: 999px; box-shadow: var(--sh-card); color: var(--ink); padding: 5px 12px 5px 10px; font-size: 14px; }
-.followed, .pair > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.followed p { color: var(--ink); }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-top: 14px; border-top: 1px dotted var(--faint); }
-.pair p { font-size: .97rem; }
+.chain { scroll-margin-top: 1.5rem; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
+.counts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .92rem; color: var(--muted); }
+.counts span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* The tree. Phone and tablet: an indented outline with a rail down the left. */
+.tree { padding: 10px 0 6px; }
+.kids { display: flex; flex-direction: column; gap: 14px; margin: 14px 0 0 24px; }
+.kids > .node { position: relative; }
+.kids > .node::before { content: ""; position: absolute; left: -13px; top: 27px; width: 13px; border-top: 1px solid var(--faint); }
+.kids > .node::after { content: ""; position: absolute; left: -13px; top: -14px; bottom: 0; border-left: 1px solid var(--faint); }
+.kids > .node:last-child::after { bottom: auto; height: 41px; }
+
+.claim { position: relative; z-index: 1; background: var(--card); border-radius: 16px; box-shadow: var(--sh-card); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; transform-origin: 12% 100%;
+  transition: transform .55s cubic-bezier(.3,1.5,.5,1), box-shadow .5s ease, background-color .5s ease;
+  transition-delay: calc(var(--d, 0) * 380ms + var(--i, 0) * 45ms); }
+.claim .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 22px; }
+.claim .why { font-size: .93rem; line-height: 1.45; }
+.claim h3 { text-decoration: line-through transparent 1px; transition: color .5s ease, text-decoration-color .5s ease; transition-delay: inherit; }
+.claim.fallen { background: var(--well); box-shadow: var(--sh-well); transform: translateY(3px) scale(.985); }
+.claim.fallen h3 { color: var(--muted); text-decoration-color: var(--faint); }
+.claim.leaning { transform: rotate(-1.5deg) translateY(2px); box-shadow: var(--sh-lean); }
+.claim.trigger { background: linear-gradient(180deg, var(--key-top), var(--key)); box-shadow: var(--sh-key); color: rgba(255,255,255,.72); }
+.claim.trigger .label { color: rgba(255,255,255,.6); }
+.claim.trigger .what { color: #fff; }
+.claim.trigger .small { color: rgba(255,255,255,.6); }
+.claim.trigger a { color: #fff; text-decoration-color: rgba(255,255,255,.45); }
+.claim.trigger a:focus-visible { outline-color: #fff; }
+
+/* Before a chain has been pushed, every card stands. Without script the page shows the end state. */
+.js .chain:not(.played) .claim { transition: none; }
+.js .chain:not(.played) .claim.fallen { background: var(--card); box-shadow: var(--sh-card); transform: none; }
+.js .chain:not(.played) .claim.fallen h3 { color: var(--ink); text-decoration-color: transparent; }
+.js .chain:not(.played) .claim.leaning { transform: none; box-shadow: var(--sh-card); }
+.chain.played .claim.trigger { animation: press .5s ease both; }
+@keyframes press { 0% { transform: none; } 35% { transform: translateY(3px); box-shadow: var(--sh-key-down); } 100% { transform: none; } }
 
 .ranked { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 8px; align-items: start; }
 .rank { font-weight: 300; font-size: 44px; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
 .ranked .body { display: flex; flex-direction: column; gap: 8px; }
 .lead-item { color: var(--ink); }
+.watch-row { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px dotted var(--faint); }
+.watch-row:first-child { padding-top: 0; }
+.watch-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.watch-row strong { font-weight: 500; color: var(--ink); }
+footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
 
-footer { display: flex; flex-direction: column; gap: 8px; max-width: 41rem; }
-[hidden] { display: none !important; }
+/* Wide screens: the tree runs left to right, one column per step away from the trigger. */
+@media (min-width: 1150px) {
+  .tree .node { display: flex; align-items: flex-start; }
+  .tree .claim { width: var(--w, 236px); flex: none; }
+  .tree .kids { margin: 0 0 0 34px; position: relative; }
+  .tree .kids::before { content: ""; position: absolute; left: -34px; top: 27px; width: 17px; border-top: 1px solid var(--faint); }
+  .tree .kids > .node::before { left: -17px; width: 17px; }
+  .tree .kids > .node::after { left: -17px; }
+  .tree .kids > .node:first-child::after { top: 27px; }
+  .tree .kids > .node:last-child::after { bottom: auto; height: 41px; }
+  .tree .kids > .node:first-child:last-child::after { display: none; }
+}
 @media (max-width: 720px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat { font-size: 44px; }
-  .pair, .key-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .key-row { gap: 4px; }
+  .key-row, .ov-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .kids { margin-left: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .claim, .claim h3 { transition: none; }
+  .chain.played .claim.trigger { animation: none; }
 }
 </style>
 </head>
@@ -93,439 +152,184 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 41rem; }
 <div class="page">
 
   <header>
-    <span class="label"><i class="dot ok"></i>Updated weekly. Last checked 11 December 2026</span>
-    <h1>AI Discovery Ledger</h1>
-    <p class="intro">A record of what happened after an AI system found something. Each entry gives the original claim, how far it has been checked by anyone else, and what has followed from it since: trials started, methods adopted by agencies, replications, disputes.</p>
+    <span class="label"><i class="dot ok"></i>AI Discovery Ledger. Checked 12 December 2026</span>
+    <h1>Knock-on Ledger</h1>
+    <p class="intro">When an AI system proves or finds something, other claims that people relied on can stop being true. This page follows those chains: the result, what it makes false, and what loses its footing after that. Some links have been reported. Others follow from published work and nobody seems to have written them down.</p>
   </header>
 
   <section class="stats" aria-label="Summary">
-    <div class="card stat-card"><span class="label">Discoveries tracked</span><span class="stat">29</span></div>
-    <div class="card stat-card"><span class="label">Fields scanned</span><span class="stat">18</span></div>
-    <div class="card stat-card"><span class="label"><i class="dot ok"></i>Independently verified</span><span class="stat">10</span></div>
-    <div class="card stat-card"><span class="label"><i class="dot bad"></i>Disputed</span><span class="stat">1</span></div>
+    <div class="card stat-card"><span class="label">Chains traced</span><span class="stat">9</span></div>
+    <div class="card stat-card"><span class="label"><i class="dot bad"></i>Claims now false</span><span class="stat">22</span></div>
+    <div class="card stat-card"><span class="label"><i class="dot mid"></i>Weakened or unsupported</span><span class="stat">25</span></div>
+    <div class="card stat-card"><span class="label">Links not yet reported</span><span class="stat">17</span></div>
+  </section>
+
+  <section>
+    <h2>All chains</h2>
+    <p class="note">One row per chain. The square is the trigger and each group of dots is one step further from it.</p>
+    <div class="card">
+      <a class="ov-row" href="#jacobian"><span class="ov-title">The Jacobian conjecture is false in three dimensions</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot bad"></i><i class="dot bad"></i><i class="dot bad"></i><i class="dot bad"></i><i class="dot bad"></i><i class="dot mid"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot bad"></i><i class="dot bad"></i><i class="dot bad"></i></span><span class="lvl"><i class="dot mid"></i></span></span></a><a class="ov-row" href="#eth"><span class="ov-title">3-SAT can be solved in sub-exponential time</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot bad"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot bad"></i><i class="dot mid"></i><i class="dot bad"></i><i class="dot mid"></i><i class="dot mid"></i></span><span class="lvl"><i class="dot mid"></i><i class="dot mid"></i></span></span></a><a class="ov-row" href="#unit-distance"><span class="ov-title">Erdős&#x27;s unit-distance conjecture is false</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot bad"></i><i class="dot bad"></i><i class="dot bad"></i><i class="dot ok"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot bad"></i><i class="dot bad"></i><i class="dot ok"></i></span></span></a><a class="ov-row" href="#navier-stokes"><span class="ov-title">Navier–Stokes solutions can blow up</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot bad"></i><i class="dot mid"></i><i class="dot ok"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot mid"></i><i class="dot mid"></i><i class="dot mid"></i></span></span></a><a class="ov-row" href="#scrolls"><span class="ov-title">The handwriting chronology of the Dead Sea Scrolls</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot mid"></i><i class="dot mid"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot mid"></i><i class="dot mid"></i></span><span class="lvl"><i class="dot mid"></i></span></span></a><a class="ov-row" href="#curl"><span class="ov-title">A 25-year-old flaw in curl</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot mid"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot mid"></i><i class="dot mid"></i></span><span class="lvl"><i class="dot mid"></i></span></span></a><a class="ov-row" href="#riemann"><span class="ov-title">The Riemann hypothesis is proved, for Dirichlet L-functions too</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot bad"></i><i class="dot bad"></i><i class="dot ok"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot mid"></i><i class="dot bad"></i></span></span></a><a class="ov-row" href="#weather"><span class="ov-title">The two-week limit on weather forecasts</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot mid"></i><i class="dot ok"></i></span><span class="lvl"><i class="dot mid"></i><i class="dot mid"></i></span></span></a><a class="ov-row" href="#plasma"><span class="ov-title">Two textbook assumptions about dusty plasma</span><span class="ov-dots"><i class="sq"></i><span class="lvl"><i class="dot bad"></i><i class="dot bad"></i></span><span class="lvl"><i class="dot mid"></i></span></span></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>How to read a chain</h2>
+    <div class="card">
+      <div class="key-row"><span class="key-name"><i class="sq"></i>Trigger</span><span>The AI result that starts the chain, with how far it has been checked.</span></div>
+      <div class="key-row"><span class="key-name"><i class="dot bad"></i>False</span><span>The claim cannot be true if the trigger holds. Its card sinks into the page.</span></div>
+      <div class="key-row"><span class="key-name"><i class="dot mid"></i>Weakened</span><span>The claim has lost its proof or its main support, or is contested, but has not been shown false. Its card tilts. The label on the card says which.</span></div>
+      <div class="key-row"><span class="key-name"><i class="dot ok"></i>Standing</span><span>Something close to the trigger that people might expect to fall, and that has not.</span></div>
+      <div class="key-row"><span class="key-name">Not yet reported</span><span>The link follows from a published theorem or definition, and we found no source that states it.</span></div>
+      <div class="key-row"><span class="key-name">Our inference</span><span>The link is our own reasoning. It may be wrong, and it is dated so it can be checked later.</span></div>
+    </div>
   </section>
 
   <section>
     <h2>This week</h2>
-    <div class="card"><p>The first weekly report has not run yet. The ledger below shows the starting position in each field.</p></div>
+    <div class="card"><p>The first weekly run has not happened yet. Each Monday the chains below are re-checked, new AI results are tested for things they contradict, and the changes are listed here.</p></div>
+  </section>
+
+  <section class="chain" id="jacobian" style="--w:237px">
+    <span class="label">Mathematics</span>
+    <h2>The Jacobian conjecture is false in three dimensions</h2>
+    <p class="note">Published theorems had tied at least seven other conjectures in algebra to this one. A survey in November collected which of them fall and in which dimensions. Two consequences below appear in no source we found.</p>
+    <div class="bar"><div class="counts"><span><i class="dot bad"></i>8 false</span><span><i class="dot mid"></i>2 weakened</span><span><i class="dot ok"></i>1 standing</span><span>3 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">20 Jul 2026</span></div>
+      <p class="what">Levent Alpöge, working with Claude Fable 5, posted a short polynomial map in three variables that has a constant Jacobian determinant and cannot be inverted. The 1939 conjecture said no such map exists.</p>
+      <p class="small">Checked in Isabelle/HOL and independently in Lean 4. <a href="https://isa-afp.org/entries/Jacobian_Counterexample.html" target="_blank" rel="noopener">isa-afp.org</a></p>
+    </article><div class="kids"><div class="node"><article class="claim fallen" style="--d:1;--i:1"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The Dixmier conjecture: every endomorphism of a Weyl algebra is an automorphism</h3><p class="why">False at every index from 3 up, because the Dixmier conjecture at index n implies the Jacobian conjecture in dimension n. Still open at indices 1 and 2.</p><p class="small"><a href="https://zenodo.org/records/24239949" target="_blank" rel="noopener">zenodo.org</a></p></article></div><div class="node"><article class="claim fallen" style="--d:1;--i:2"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The Poisson conjecture</h3><p class="why">False from index 3 up by the same implications. Long published an explicit counterexample at rank two in August. Index 1 is open.</p><p class="small"><a href="https://arxiv.org/pdf/2608.23777" target="_blank" rel="noopener">arxiv.org</a></p></article></div><div class="node"><article class="claim fallen" style="--d:1;--i:3"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The Gaussian moments conjecture</h3><p class="why">Listed as false for n of 3 or more in the November survey of the cascade.</p><p class="small"><a href="https://zenodo.org/records/24239949" target="_blank" rel="noopener">zenodo.org</a></p></article></div><div class="node"><article class="claim fallen" style="--d:1;--i:8"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The reduced forms of the conjecture: homogeneous maps and maps of degree three</h3><p class="why">The general problem had been reduced to these cases in the hope they were easier. De Bondt stabilised the counterexample into both: a homogeneous one in dimension 15 and a cubic one in dimension 12.</p><p class="small"><a href="https://arxiv.org/pdf/2610.24889" target="_blank" rel="noopener">arxiv.org</a></p></article><div class="kids"><div class="node"><article class="claim fallen" style="--d:2;--i:5"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The Mathieu conjecture on integrals over compact Lie groups</h3><p class="why">Fails for SU(N) with N of 15 or more, using de Bondt&#x27;s dimension-15 form. Open for N from 3 to 14. The survey says this link rests on a review of Mathieu&#x27;s 1997 paper, which it could not locate.</p><p class="small"><a href="https://zenodo.org/records/22822774" target="_blank" rel="noopener">zenodo.org</a></p></article></div><div class="node"><article class="claim fallen" style="--d:2;--i:7"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>Zhao&#x27;s vanishing conjecture</h3><p class="why">Counterexamples in dimensions 28 and 30, built from the stabilised maps.</p><p class="small"><a href="https://arxiv.org/pdf/2610.24889" target="_blank" rel="noopener">arxiv.org</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:3;--i:7"><div class="top"><span class="label"><i class="dot mid"></i>Probably false</span><span class="badge">Not yet reported</span></div><h3>Zhao&#x27;s image conjecture</h3><p class="why">It was put forward as a stronger statement that implies the Jacobian conjecture. The survey lists it but gives no result, saying it read the implication only in an abstract.</p><p class="small"><a href="https://arxiv.org/pdf/1006.5801" target="_blank" rel="noopener">arxiv.org</a></p></article></div></div></div><div class="node"><article class="claim fallen" style="--d:2;--i:8"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The symmetric form: gradient maps with nilpotent Hessian are invertible</h3><p class="why">An explicit gradient map on 48 complex variables sends two points to the same place, verified in exact arithmetic.</p><p class="small"><a href="https://zenodo.org/records/24226220" target="_blank" rel="noopener">zenodo.org</a></p></article></div></div></div><div class="node"><article class="claim fallen" style="--d:1;--i:9"><div class="top"><span class="label"><i class="dot bad"></i>False</span><span class="badge">Not yet reported</span></div><h3>Every claimed proof of the full conjecture</h3><p class="why">Any argument that proved it for three or more variables must contain an error. We found no list of the affected papers.</p></article></div><div class="node"><article class="claim leaning" style="--d:1;--i:10"><div class="top"><span class="label"><i class="dot mid"></i>Lost its footing</span><span class="badge">Our inference</span></div><h3>Theorems that begin &quot;assuming the Jacobian conjecture&quot;</h3><p class="why">Conditional results that assumed it in dimension three or more now rest on a false premise. Nobody appears to have counted them.</p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:11"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>The Jacobian conjecture in two dimensions</h3><p class="why">Still open. Kanel-Belov and Fedorov show it would imply the generalised Dixmier conjecture for the first Weyl algebra.</p><p class="small"><a href="https://arxiv.org/pdf/2610.33919" target="_blank" rel="noopener">arxiv.org</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="eth" style="--w:237px">
+    <span class="label">Computer science</span>
+    <h2>3-SAT can be solved in sub-exponential time</h2>
+    <p class="note">If the proofs hold, the hypothesis that a decade of lower bounds were built on is gone. Most of what follows is not made false. It becomes unproven, which is harder to notice because the theorems still read correctly as implications.</p>
+    <div class="bar"><div class="counts"><span><i class="dot bad"></i>3 false</span><span><i class="dot mid"></i>5 weakened</span><span><i class="dot ok"></i>3 standing</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">26 Oct 2026</span></div>
+      <p class="what">Models at OpenAI and Anthropic each produced an algorithm that counts the solutions of a 3-SAT formula on n variables in time 2^o(n). The Exponential Time Hypothesis of Impagliazzo and Paturi says that cannot be done.</p>
+      <p class="small">Lean proofs pass the kernel; neither paper is refereed. A working group led by Impagliazzo, Paturi and Williams is reviewing and says its involvement is not certification. <a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p>
+    </article><div class="kids"><div class="node"><article class="claim fallen" style="--d:1;--i:8"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The Exponential Time Hypothesis</h3><p class="why">A counting algorithm in time 2^o(n) also decides satisfiability, which is what the hypothesis rules out.</p><p class="small"><a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p></article><div class="kids"><div class="node"><article class="claim fallen" style="--d:2;--i:3"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>Strong ETH for k-SAT, and the counting, gap and nondeterministic versions</h3><p class="why">The papers list SETH in its k-SAT form, #ETH and NSETH as refuted. OpenAI&#x27;s adds Gap-ETH.</p><p class="small"><a href="https://lilting.ch/en/articles/eth-exponential-time-hypothesis-refuted-openai-anthropic" target="_blank" rel="noopener">lilting.ch</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:3;--i:3"><div class="top"><span class="label"><i class="dot mid"></i>Lost its footing</span></div><h3>Hardness of approximating dense constraint problems (Manurangsi and Raghavendra)</h3><p class="why">Proved under Gap-ETH, so the result is now unsupported.</p><p class="small"><a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p></article></div></div></div><div class="node"><article class="claim leaning" style="--d:2;--i:4"><div class="top"><span class="label"><i class="dot mid"></i>Lost its footing</span></div><h3>Marx&#x27;s result that treewidth-based algorithms for constraint problems cannot be beaten</h3><p class="why">The theorem stands as an implication from ETH. Its conclusion no longer has support.</p><p class="small"><a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p></article></div><div class="node"><article class="claim fallen" style="--d:2;--i:5"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>Strict separations in the SAT(S) complexity lattice (Jonsson, Lagerkvist, Nordh and Zanuttini)</h3><p class="why">The separations were conditional on ETH and collapse. The ordering of the problems survives.</p><p class="small"><a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p></article></div><div class="node"><article class="claim leaning" style="--d:2;--i:7"><div class="top"><span class="label"><i class="dot mid"></i>Lost its footing</span></div><h3>More than 800 papers that assume ETH or a hypothesis implying it</h3><p class="why">The count comes from a literature search by Anthropic, cited in an independent write-up.</p><p class="small"><a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:3;--i:7"><div class="top"><span class="label"><i class="dot mid"></i>Unproven again</span><span class="badge">Not yet reported</span></div><h3>Textbook parameterised lower bounds: no 2^o(k) algorithm for Vertex Cover, no f(k)·n^o(k) algorithm for Clique</h3><p class="why">Both were derived from ETH in the 2000s. They may still be true but their proofs no longer work. We found no report that names them.</p></article></div></div></div><div class="node"><article class="claim leaning" style="--d:2;--i:8"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span></div><h3>The intuition that exhaustive search is close to the best possible for hard problems</h3><p class="why">Ryan Williams says the result calls that intuition into question, and that the new algorithm is probably not the last word.</p><p class="small"><a href="https://techcrunch.com/2026/10/27/frontier-ai-labs-say-their-models-refuted-the-exponential-time-hypothesis-what-does-that-mean/" target="_blank" rel="noopener">techcrunch.com</a></p></article></div></div></div><div class="node"><article class="claim standing" style="--d:1;--i:9"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>P versus NP</h3><p class="why">Both running times are still superpolynomial, and the bounds do not carry over through polynomial-time reductions.</p><p class="small"><a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:10"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>The Orthogonal Vectors conjecture and the lower bounds built on it</h3><p class="why">Not refuted. Most fine-grained lower bounds rest on this conjecture and on the unbounded-width form of SETH.</p><p class="small"><a href="https://williamdemeo.org/blog/the-eth-refutation-and-its-impact/" target="_blank" rel="noopener">williamdemeo.org</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:11"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>Deployed cryptography and practical SAT solving</h3><p class="why">Anthropic&#x27;s bound beats brute force only for formulas with more than 10^10000 variables. OpenAI says it checked for cryptographic breaks and is reasonably confident there are none.</p><p class="small"><a href="https://lilting.ch/en/articles/eth-exponential-time-hypothesis-refuted-openai-anthropic" target="_blank" rel="noopener">lilting.ch</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="unit-distance" style="--w:327px">
+    <span class="label">Mathematics</span>
+    <h2>Erdős&#x27;s unit-distance conjecture is false</h2>
+    <p class="note">The proof borrowed towers of number fields from algebraic number theory. Within a week the same idea had broken a second, better known conjecture, and others in that family followed over the next month.</p>
+    <div class="bar"><div class="counts"><span><i class="dot bad"></i>5 false</span><span><i class="dot ok"></i>3 standing</span><span>2 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">20 May 2026</span></div>
+      <p class="what">An internal OpenAI model built sets of n points in the plane with n^(1+δ) pairs exactly one unit apart. Erdős conjectured in 1946 that the square grid, at n^(1+o(1)), was essentially the best arrangement.</p>
+      <p class="small">Checked by outside mathematicians, who wrote a companion paper. <a href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/" target="_blank" rel="noopener">openai.com</a></p>
+    </article><div class="kids"><div class="node"><article class="claim fallen" style="--d:1;--i:1"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>Square grids give essentially the most unit distances</h3><p class="why">The new point sets beat any grid by a fixed power of n. Will Sawin&#x27;s refinement gives δ = 0.014.</p><p class="small"><a href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/" target="_blank" rel="noopener">openai.com</a></p></article></div><div class="node"><article class="claim fallen" style="--d:1;--i:5"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The Erdős–Szemerédi sum-product conjecture over the real numbers</h3><p class="why">Disproved seven days later by Bloom, Sawin, Schildkraut and Zhelezov. Their introduction says the OpenAI counterexample led them to try number fields of large degree.</p><p class="small"><a href="https://arxiv.org/pdf/2605.28781" target="_blank" rel="noopener">arxiv.org</a></p></article><div class="kids"><div class="node"><article class="claim fallen" style="--d:2;--i:3"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The &quot;many sums and products&quot; conjecture, for every k from 3 up</h3><p class="why">Disproved in the same paper, with matching constructions over p-adic numbers, finite fields and function fields.</p><p class="small"><a href="https://arxiv.org/pdf/2605.28781" target="_blank" rel="noopener">arxiv.org</a></p></article></div><div class="node"><article class="claim fallen" style="--d:2;--i:4"><div class="top"><span class="label"><i class="dot bad"></i>False</span><span class="badge">Not yet reported</span></div><h3>Expected growth of AA+A, A(A+1) and (A+1)(A+1)</h3><p class="why">Roche-Newton, Schildkraut and Warren show the same sets keep all of these small. Their abstract does not name the conjectures this contradicts.</p><p class="small"><a href="https://arxiv.org/html/2606.24583v2" target="_blank" rel="noopener">arxiv.org</a></p></article></div><div class="node"><article class="claim standing" style="--d:2;--i:5"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>Sum-product over the integers</h3><p class="why">The counterexamples need number fields whose degree grows with the set. The authors say the conjecture may still be true in fields of bounded degree, and an October paper proves it for one family of constructions.</p><p class="small"><a href="https://arxiv.org/abs/2610.26737" target="_blank" rel="noopener">arxiv.org</a></p></article></div></div></div><div class="node"><article class="claim fallen" style="--d:1;--i:6"><div class="top"><span class="label"><i class="dot bad"></i>False</span><span class="badge">Our inference</span></div><h3>Elekes–Rónyai: only additive or multiplicative polynomials have small images on grids</h3><p class="why">Pohoata&#x27;s June counterexample is a reported result. Its link to this chain is our reading: it uses towers of fields in which chosen primes split completely, as the unit-distance proof does, but the abstract does not cite that proof.</p><p class="small"><a href="https://arxiv.org/pdf/2606.13619" target="_blank" rel="noopener">arxiv.org</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:7"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>The n^(4/3) upper bound on unit distances</h3><p class="why">Still the best known ceiling, unchanged since 1984. The true answer lies somewhere between.</p><p class="small"><a href="https://cdn.openai.com/pdf/74c24085-19b0-4534-9c90-465b8e29ad73/unit-distance-remarks.pdf" target="_blank" rel="noopener">cdn.openai.com</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:8"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>Distinct distances in the plane, and unit distances in three dimensions</h3><p class="why">Sawin argues the number-field method meets serious obstacles in both.</p><p class="small"><a href="https://cdn.openai.com/pdf/74c24085-19b0-4534-9c90-465b8e29ad73/unit-distance-remarks.pdf" target="_blank" rel="noopener">cdn.openai.com</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="navier-stokes" style="--w:327px">
+    <span class="label">Mathematics and physics</span>
+    <h2>Navier–Stokes solutions can blow up</h2>
+    <p class="note">The first result needed an outside force. Two months later a second team claimed blow-up with no force at all, which is the version most people mean by the Millennium problem. That second step is not yet fully checked.</p>
+    <div class="bar"><div class="counts"><span><i class="dot bad"></i>1 false</span><span><i class="dot mid"></i>4 weakened</span><span><i class="dot ok"></i>2 standing</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">8 Sep 2026</span></div>
+      <p class="what">OpenAI agents proved that a smooth fluid at rest, pushed by a smooth force of finite energy, can reach unbounded velocity in finite time. Whether that could happen had been open since Leray&#x27;s work in 1934.</p>
+      <p class="small">Lean formalisation published by OpenAI. Mathematicians were still checking in late September; the Clay Institute says the problem has &quot;apparently been settled&quot;. <a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">openai.com</a></p>
+    </article><div class="kids"><div class="node"><article class="claim fallen" style="--d:1;--i:4"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>A smoothly forced fluid stays smooth for all time</h3><p class="why">The proof establishes the breakdown statements, C and D, in the Clay formulation of the problem.</p><p class="small"><a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">openai.com</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:2;--i:2"><div class="top"><span class="label"><i class="dot mid"></i>Claimed false</span></div><h3>An unforced fluid stays smooth for all time</h3><p class="why">Buckmaster and Alpöge posted a blow-up proof with no force on 21 November. The Lean files have gaps, and Terence Tao says a properly written proof needs more work.</p><p class="small"><a href="https://thenextweb.com/news/navier-stokes-blow-up-without-force-buckmaster-alpoge" target="_blank" rel="noopener">thenextweb.com</a></p></article></div><div class="node"><article class="claim leaning" style="--d:2;--i:3"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span></div><h3>The equations describe a fluid at every scale</h3><p class="why">A report describes the mathematics as having an edge. Karniadakis estimates that in air the singularity appears at about 70 nanometres, where treating air as a continuum has already failed.</p><p class="small"><a href="https://www.tuftsdaily.com/article/2026/09/mathematicians-still-checking-the-navier-stokes-proof-that-openai-claims-to-have-solved" target="_blank" rel="noopener">tuftsdaily.com</a></p></article></div><div class="node"><article class="claim leaning" style="--d:2;--i:4"><div class="top"><span class="label"><i class="dot mid"></i>Narrowed</span><span class="badge">Our inference</span></div><h3>Convergence proofs for numerical schemes that assume a smooth solution over the whole time interval</h3><p class="why">For forced flows that assumption can now fail, so such error estimates hold only up to a possible blow-up time. We found no report raising this.</p></article></div></div></div><div class="node"><article class="claim leaning" style="--d:1;--i:5"><div class="top"><span class="label"><i class="dot mid"></i>Claimed false</span></div><h3>Smooth solutions of the Euler equations stay smooth</h3><p class="why">OpenAI&#x27;s agents produced an unforced blow-up result for these frictionless equations, and Buckmaster, Alpöge and Coiculescu posted a 55-page paper claiming the same, which Tao calls human-readable.</p><p class="small"><a href="https://thenextweb.com/news/navier-stokes-blow-up-without-force-buckmaster-alpoge" target="_blank" rel="noopener">thenextweb.com</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:6"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>Engineering simulation and turbulence modelling</h3><p class="why">No direct effect is claimed. A blow-up does not mean a river reaches infinite speed.</p><p class="small"><a href="https://www.tuftsdaily.com/article/2026/09/mathematicians-still-checking-the-navier-stokes-proof-that-openai-claims-to-have-solved" target="_blank" rel="noopener">tuftsdaily.com</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:7"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>Conditional regularity criteria</h3><p class="why">A November preprint argues that criteria based on the local Reynolds number are consistent with forced blow-up.</p><p class="small"><a href="https://arxiv.org/pdf/2611.31565" target="_blank" rel="noopener">arxiv.org</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="scrolls" style="--w:237px">
+    <span class="label">Archaeology and ancient texts</span>
+    <h2>The handwriting chronology of the Dead Sea Scrolls</h2>
+    <p class="note">Scrolls are dated by comparing their script with a reference sequence of styles. If the reference dates move, every date derived from them is open to revision.</p>
+    <div class="bar"><div class="counts"><span><i class="dot mid"></i>5 weakened</span><span><i class="dot ok"></i>1 standing</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">4 Jun 2025</span></div>
+      <p class="what">The Enoch model was trained on the handwriting of 24 manuscripts with new radiocarbon dates, then estimated dates for 135 undated scrolls.</p>
+      <p class="small">Published in PLOS One. Some palaeographers say the changes are modest. <a href="https://www.rug.nl/about-ug/latest-news/news/archief2025/nieuwsberichten/dead-sea-scrolls-older-than-previously-thought?lang=en" target="_blank" rel="noopener">rug.nl</a></p>
+    </article><div class="kids"><div class="node"><article class="claim leaning" style="--d:1;--i:4"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span></div><h3>Hasmonaean-type script dates from about 150 to 50 BCE</h3><p class="why">The study finds manuscripts in this script can be older than that range.</p><p class="small"><a href="https://www.rug.nl/about-ug/latest-news/news/archief2025/nieuwsberichten/dead-sea-scrolls-older-than-previously-thought?lang=en" target="_blank" rel="noopener">rug.nl</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:2;--i:2"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span></div><h3>Herodian-type script begins in the middle of the first century BCE</h3><p class="why">It emerged earlier, and the two styles may have been in use together from the late second century BCE.</p><p class="small"><a href="https://www.rug.nl/about-ug/latest-news/news/archief2025/nieuwsberichten/dead-sea-scrolls-older-than-previously-thought?lang=en" target="_blank" rel="noopener">rug.nl</a></p></article></div><div class="node"><article class="claim leaning" style="--d:2;--i:4"><div class="top"><span class="label"><i class="dot mid"></i>Needs rechecking</span></div><h3>Dates given to other scrolls by matching their hand to these styles</h3><p class="why">For 21% of the 135 undated manuscripts, the model&#x27;s range differed from the scholars&#x27; estimate.</p><p class="small"><a href="https://www.livescience.com/archaeology/ai-analysis-suggests-dead-sea-scrolls-are-older-than-scientists-thought-but-not-all-experts-are-convinced" target="_blank" rel="noopener">livescience.com</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:3;--i:4"><div class="top"><span class="label"><i class="dot mid"></i>In question</span><span class="badge">Our inference</span></div><h3>Arguments that date when a text was composed from the age of its earliest copy</h3><p class="why">An older copy pushes back the latest possible date of composition. We found no study that has reworked such arguments with the new dates.</p></article></div></div></div></div></div><div class="node"><article class="claim leaning" style="--d:1;--i:5"><div class="top"><span class="label"><i class="dot mid"></i>Challenged</span></div><h3>No surviving copy of a biblical book dates from its author&#x27;s time</h3><p class="why">The study places a Daniel fragment (4Q114) and an Ecclesiastes fragment (4Q109) in the periods of their presumed authors.</p><p class="small"><a href="https://www.rug.nl/about-ug/latest-news/news/archief2025/nieuwsberichten/dead-sea-scrolls-older-than-previously-thought?lang=en" target="_blank" rel="noopener">rug.nl</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:6"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>Cross&#x27;s overall sequence of scripts</h3><p class="why">Christopher Rollston says Frank Moore Cross stated most of these conclusions more than 60 years ago, and calls the results interesting but not earth-shattering.</p><p class="small"><a href="https://www.livescience.com/archaeology/ai-analysis-suggests-dead-sea-scrolls-are-older-than-scientists-thought-but-not-all-experts-are-convinced" target="_blank" rel="noopener">livescience.com</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="curl" style="--w:237px">
+    <span class="label">Cybersecurity</span>
+    <h2>A 25-year-old flaw in curl</h2>
+    <p class="note">Nothing here is false in the way a theorem is. What gives way is a rule of thumb that purchasing and security teams lean on, and the further links are our inference.</p>
+    <div class="bar"><div class="counts"><span><i class="dot mid"></i>4 weakened</span><span><i class="dot ok"></i>1 standing</span><span>2 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">14 Oct 2026</span></div>
+      <p class="what">Aisle&#x27;s AI code analysis found an authentication bypass that had sat in curl&#x27;s connection pool since February 2001. The year-long audit produced 18 of the 24 fixes in curl 8.23.0. The same firm&#x27;s system had found all 12 zero-days fixed in OpenSSL in January.</p>
+      <p class="small">Confirmed by the curl project as CVE-2026-8932 and fixed. <a href="https://www.techtarget.com/cybersecurity/news/366652233/Historic-Curl-flaw-shows-AI-risk-to-legacy-supply-chain" target="_blank" rel="noopener">techtarget.com</a></p>
+    </article><div class="kids"><div class="node"><article class="claim leaning" style="--d:1;--i:4"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span></div><h3>Widely used, heavily reviewed open-source code is unlikely to hold fundamental flaws</h3><p class="why">curl runs on more than 20 billion devices and the flaw survived a quarter of a century of review.</p><p class="small"><a href="https://www.techtarget.com/cybersecurity/news/366652233/Historic-Curl-flaw-shows-AI-risk-to-legacy-supply-chain" target="_blank" rel="noopener">techtarget.com</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:2;--i:3"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span></div><h3>Old dependencies are battle-tested, and safe because of their age</h3><p class="why">The report says the audit challenges this view directly.</p><p class="small"><a href="https://www.techtarget.com/cybersecurity/news/366652233/Historic-Curl-flaw-shows-AI-risk-to-legacy-supply-chain" target="_blank" rel="noopener">techtarget.com</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:3;--i:3"><div class="top"><span class="label"><i class="dot mid"></i>Lost its footing</span><span class="badge">Our inference</span></div><h3>Supplier-risk scores and procurement rules that count a library&#x27;s age and adoption as evidence of safety</h3><p class="why">If age no longer predicts safety, a score built on it measures something else. We found no report of a scoring scheme being revised.</p></article></div></div></div><div class="node"><article class="claim leaning" style="--d:2;--i:4"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span><span class="badge">Our inference</span></div><h3>Years of continuous fuzzing put a ceiling on the bugs left in a library</h3><p class="why">The flaw was a logic error in reusing connections, a kind that crash-seeking fuzzers do not flag.</p></article></div></div></div><div class="node"><article class="claim standing" style="--d:1;--i:5"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>AI-found flaws are exploited at about the usual rate</h3><p class="why">VulnCheck counted 14 of 1,061 AI-attributed flaws as exploited, or 1.3%.</p><p class="small"><a href="https://securityweek.com/google-ai-is-changing-the-pace-and-profile-of-vulnerability-discovery" target="_blank" rel="noopener">securityweek.com</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="riemann" style="--w:327px">
+    <span class="label">Mathematics</span>
+    <h2>The Riemann hypothesis is proved, for Dirichlet L-functions too</h2>
+    <p class="note">Most consequences are old conditional theorems becoming unconditional, and those have been reported. A proof also removes things that were allowed to exist. We found no account of those, so every fallen link here is marked as implied.</p>
+    <div class="bar"><div class="counts"><span><i class="dot bad"></i>3 false</span><span><i class="dot mid"></i>1 weakened</span><span><i class="dot ok"></i>2 standing</span><span>4 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">20 Nov 2026</span></div>
+      <p class="what">Levent Alpöge, working with Claude, released 17 million lines of Lean proving the Riemann hypothesis and its generalisation to Dirichlet L-functions.</p>
+      <p class="small">Certified by the Lean FRO and the Mathlib Initiative on 21 November. No human-readable proof exists and the Clay Institute has not recognised it. <a href="https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude" target="_blank" rel="noopener">thenextweb.com</a></p>
+    </article><div class="kids"><div class="node"><article class="claim fallen" style="--d:1;--i:3"><div class="top"><span class="label"><i class="dot bad"></i>False</span><span class="badge">Not yet reported</span></div><h3>A Dirichlet L-function might have a Siegel zero</h3><p class="why">A Siegel zero is a real zero close to 1. The generalised hypothesis puts every non-trivial zero on the critical line, so there are none. The explainer we read on what changes does not mention this.</p><p class="small"><a href="https://www.effortlessmath.com/blog/why-riemann-hypothesis-matters/" target="_blank" rel="noopener">effortlessmath.com</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:2;--i:2"><div class="top"><span class="label"><i class="dot mid"></i>Vacuous</span><span class="badge">Not yet reported</span></div><h3>Theorems that begin &quot;if a Siegel zero exists&quot;</h3><p class="why">A line of work derives strong results about primes from that assumption. A paper posted in September 2026 extends Friedlander and Iwaniec&#x27;s 2003 bound this way. The premise can no longer hold.</p><p class="small"><a href="https://arxiv.org/abs/2609.35950" target="_blank" rel="noopener">arxiv.org</a></p></article></div><div class="node"><article class="claim fallen" style="--d:2;--i:3"><div class="top"><span class="label"><i class="dot bad"></i>False</span><span class="badge">Not yet reported</span></div><h3>Constants in Siegel&#x27;s theorem and class-number bounds cannot be computed</h3><p class="why">They were called ineffective because a Siegel zero could not be ruled out. With it ruled out, explicit values follow.</p></article></div></div></div><div class="node"><article class="claim fallen" style="--d:1;--i:4"><div class="top"><span class="label"><i class="dot bad"></i>False</span><span class="badge">Not yet reported</span></div><h3>The de Bruijn–Newman constant might be positive</h3><p class="why">The Riemann hypothesis is equivalent to the constant being at most zero, and Rodgers and Tao proved in 2018 that it is at least zero. It is exactly zero.</p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:5"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>Results that need the hypothesis for number fields</h3><p class="why">Hooley&#x27;s 1967 proof of Artin&#x27;s primitive root conjecture needs it for Dedekind zeta functions and is still conditional.</p><p class="small"><a href="https://www.effortlessmath.com/blog/why-riemann-hypothesis-matters/" target="_blank" rel="noopener">effortlessmath.com</a></p></article></div><div class="node"><article class="claim standing" style="--d:1;--i:6"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>RSA and other deployed encryption</h3><p class="why">The proof gives no method for factoring.</p><p class="small"><a href="https://www.effortlessmath.com/blog/why-riemann-hypothesis-matters/" target="_blank" rel="noopener">effortlessmath.com</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="weather" style="--w:327px">
+    <span class="label">Weather and climate</span>
+    <h2>The two-week limit on weather forecasts</h2>
+    <p class="note">The limit dates from Lorenz&#x27;s work in the 1960s and shapes how forecasts beyond two weeks are designed and sold. The evidence against it is one model study, so nothing below is marked false.</p>
+    <div class="bar"><div class="counts"><span><i class="dot mid"></i>3 weakened</span><span><i class="dot ok"></i>1 standing</span><span>2 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">May 2026</span></div>
+      <p class="what">Vonich and Hakim used the GraphCast model to search for better starting conditions for forecasts of 2020. Error at ten days fell by 86%, and the forecasts kept skill beyond 30 days.</p>
+      <p class="small">Preprint, revised May 2026. The starting conditions were found with hindsight. <a href="https://arxiv.org/abs/2504.20238" target="_blank" rel="noopener">arxiv.org</a></p>
+    </article><div class="kids"><div class="node"><article class="claim leaning" style="--d:1;--i:3"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span></div><h3>A single forecast loses all skill after about two weeks</h3><p class="why">The authors conclude that skilful forecasts well beyond two weeks are possible in principle.</p><p class="small"><a href="https://arxiv.org/abs/2504.20238" target="_blank" rel="noopener">arxiv.org</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:2;--i:2"><div class="top"><span class="label"><i class="dot mid"></i>Weakened</span><span class="badge">Our inference</span></div><h3>Forecast error beyond day ten is mostly chaos that cannot be reduced</h3><p class="why">The corrections that produced the gain were large-scale changes to the starting state, which points to errors in the starting conditions.</p></article></div><div class="node"><article class="claim leaning" style="--d:2;--i:3"><div class="top"><span class="label"><i class="dot mid"></i>In question</span><span class="badge">Our inference</span></div><h3>Outlooks for weeks three to six can only ever be probabilities</h3><p class="why">Sub-seasonal products are built on the two-week limit. We found no forecasting centre that has changed its approach in response.</p></article></div></div></div><div class="node"><article class="claim standing" style="--d:1;--i:4"><div class="top"><span class="label"><i class="dot ok"></i>Standing</span></div><h3>The limit in day-to-day forecasting</h3><p class="why">Nobody has shown the better starting conditions can be found in real time, and in a second model, Pangu-Weather, they cut error by only 21%.</p><p class="small"><a href="https://arxiv.org/abs/2504.20238" target="_blank" rel="noopener">arxiv.org</a></p></article></div></div></div></div>
+  </section>
+
+  <section class="chain" id="plasma" style="--w:327px">
+    <span class="label">Physics</span>
+    <h2>Two textbook assumptions about dusty plasma</h2>
+    <p class="note">Dusty plasma is found in planetary rings, in fusion devices and in the chambers where chips are made. Models of it use two simplifications that the measured forces contradict.</p>
+    <div class="bar"><div class="counts"><span><i class="dot bad"></i>2 false</span><span><i class="dot mid"></i>1 weakened</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="tree"><div class="node"><article class="claim trigger">
+      <div class="top"><span class="label">Trigger</span><span class="label">2025</span></div>
+      <p class="what">Emory physicists trained a physics-constrained neural network on three-dimensional tracks of particles in a dusty plasma. It recovered the forces between particles with over 99% accuracy.</p>
+      <p class="small">Published in PNAS. <a href="https://www.sciencedaily.com/releases/2026/04/260422044635.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
+    </article><div class="kids"><div class="node"><article class="claim fallen" style="--d:1;--i:1"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>A particle&#x27;s charge rises in direct proportion to its size</h3><p class="why">Larger particles do carry more charge, but the relationship also depends on the density and temperature of the plasma.</p><p class="small"><a href="https://www.sciencedaily.com/releases/2026/04/260422044635.htm" target="_blank" rel="noopener">sciencedaily.com</a></p></article></div><div class="node"><article class="claim fallen" style="--d:1;--i:3"><div class="top"><span class="label"><i class="dot bad"></i>False</span></div><h3>The force between particles falls away at a rate that does not depend on their size</h3><p class="why">The model found that particle size changes how quickly the force drops with distance.</p><p class="small"><a href="https://www.sciencedaily.com/releases/2026/04/260422044635.htm" target="_blank" rel="noopener">sciencedaily.com</a></p></article><div class="kids"><div class="node"><article class="claim leaning" style="--d:2;--i:3"><div class="top"><span class="label"><i class="dot mid"></i>Likely biased</span><span class="badge">Our inference</span></div><h3>Simulations that give every particle the same screened fall-off</h3><p class="why">A model with one screening length for all particle sizes would carry a systematic error. We found no report of simulation codes being revised.</p></article></div></div></div></div></div></div>
   </section>
 
   <section>
-    <h2>How entries are rated</h2>
+    <h2>Results waiting to be traced</h2>
+    <p class="note">AI results that contradict something, where the dependants have not been followed yet or the result itself is unchecked.</p>
     <div class="card">
-      <div class="key-row"><span class="key-name"><i class="dot ok"></i>Independently verified</span><span>Checked by people or tools outside the team that made the claim: a randomised trial, a formal proof checker, replication on other equipment, or operational use by an outside body.</span></div>
-      <div class="key-row"><span class="key-name"><i class="dot mid"></i>Partly verified</span><span>Peer reviewed or confirmed in part, with gaps: a small trial, a single lab, or independent tests that found limits.</span></div>
-      <div class="key-row"><span class="key-name"><i class="dot self"></i>Self-reported</span><span>The evidence comes from the organisation that made the claim.</span></div>
-      <div class="key-row"><span class="key-name"><i class="dot wait"></i>Not yet tested</span><span>A prediction whose test is still under way.</span></div>
-      <div class="key-row"><span class="key-name"><i class="dot bad"></i>Disputed</span><span>Outside researchers have challenged the claim, or it has not held up.</span></div>
+      <div class="watch-row"><strong>The abc conjecture and a list of related results</strong><span>Claimed by Alpöge on 8 December 2026 with statements in Lean and no public proofs. A checked proof would settle the 14-year dispute over Mochizuki&#x27;s argument one way or the other.</span><span class="small"><a href="https://officechai.com/ai/what-levent-alpoges-new-claimed-results-of-abc-conjecture-others-would-mean-for-number-theory/" target="_blank" rel="noopener">officechai.com</a></span></div>
+      <div class="watch-row"><strong>Goemans&#x27;s unsplittable-flow conjecture</strong><span>A seven-vertex counterexample found by Dmitry Rybin with ChatGPT in July 2026. What had been built on the conjecture is not yet traced.</span><span class="small"><a href="https://arxiv.org/pdf/2611.23244" target="_blank" rel="noopener">arxiv.org</a></span></div>
+      <div class="watch-row"><strong>Fifteen counterexamples found with GPT Pro</strong><span>Suvrit Sra&#x27;s list covers conjectures in combinatorics, number theory, convexity and analysis. Each needs its own check for dependants.</span><span class="small"><a href="https://arxiv.org/pdf/2608.29595" target="_blank" rel="noopener">arxiv.org</a></span></div>
     </div>
-  </section>
-
-  <section>
-    <h2>The ledger</h2>
-    <div class="filters">
-      <button class="btn p" type="button" data-filter="">All</button><button class="btn" type="button" data-filter="Independently verified"><i class="dot ok"></i>Independently verified <span class="n">10</span></button><button class="btn" type="button" data-filter="Partly verified"><i class="dot mid"></i>Partly verified <span class="n">12</span></button><button class="btn" type="button" data-filter="Self-reported"><i class="dot self"></i>Self-reported <span class="n">5</span></button><button class="btn" type="button" data-filter="Not yet tested"><i class="dot wait"></i>Not yet tested <span class="n">1</span></button><button class="btn" type="button" data-filter="Disputed"><i class="dot bad"></i>Disputed <span class="n">1</span></button>
-      <select class="in" id="field-filter" aria-label="Field"><option value="">All fields</option><option value="mathematics">Mathematics</option><option value="drug-candidates">Drug candidates</option><option value="protein-structure-and-design">Protein structure and design</option><option value="genomics">Genomics</option><option value="medical-imaging-and-screening">Medical imaging and screening</option><option value="materials">Materials</option><option value="chemistry-and-synthesis">Chemistry and synthesis</option><option value="weather-and-climate">Weather and climate</option><option value="chip-and-algorithm-design">Chip and algorithm design</option><option value="cybersecurity">Cybersecurity</option><option value="fusion-and-plasma-control">Fusion and plasma control</option><option value="physics">Physics</option><option value="astronomy">Astronomy</option><option value="geoscience">Geoscience</option><option value="neuroscience-and-connectomics">Neuroscience and connectomics</option><option value="archaeology-and-ancient-texts">Archaeology and ancient texts</option><option value="animal-communication-and-ecology">Animal communication and ecology</option><option value="economics-and-social-science">Economics and social science</option></select>
-    </div>
-    <p class="small" id="shown" aria-live="polite">Showing all 29 entries.</p>
-  </section>
-
-  <section class="field" id="mathematics">
-    <h2>Mathematics <span class="count">3</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">Nov 2026</span></div>
-      <h3>Riemann hypothesis, formal proof (Levent Alpöge with Claude)</h3>
-      <div class="followed"><span class="label">What followed</span><p>The Lean FRO and the Mathlib Initiative certified the statement and proof on 21 Nov. No human-readable proof exists yet and the Clay Institute has not recognised it. A rival 940-page human-written proof appeared within hours and is unchecked. The Association for Human Mathematics urges mathematicians to keep research free of AI models.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>17 million lines of Lean proving the Riemann hypothesis and the generalised version for Dirichlet L-functions</p></div>
-        <div><span class="label">Watching for</span><p>Human-readable account of the argument; Clay Institute decision; papers turning RH-conditional results into unconditional ones</p></div>
-      </div>
-      <p class="small">Source: <a href="https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude" target="_blank" rel="noopener">thenextweb.com</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">Jul 2026</span></div>
-      <h3>Jacobian conjecture counterexample (Levent Alpöge with Claude Fable 5)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Checked in Isabelle/HOL within a day and by several mathematicians. Follow-on papers now try to explain the structure of the counterexample. The two-dimensional case stays open.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>A short polynomial map in three dimensions disproves the 1939 conjecture for three or more dimensions</p></div>
-        <div><span class="label">Watching for</span><p>Work on the 2D case; results that had assumed the conjecture</p></div>
-      </div>
-      <p class="small">Source: <a href="https://isa-afp.org/entries/Jacobian_Counterexample.html" target="_blank" rel="noopener">isa-afp.org</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">May 2026</span></div>
-      <h3>Erdős problems, including the May 2026 OpenAI result</h3>
-      <div class="followed"><span class="label">What followed</span><p>Quanta reports the May result was improved by human mathematicians within weeks. Other systems have since closed batches of smaller Erdős problems with Lean-checked proofs.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>An AI model produced a proof on a historically significant Erdős question, using ideas from a distant branch of mathematics</p></div>
-        <div><span class="label">Watching for</span><p>Journal publication; whether the methods carry over to other problems</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.quantamagazine.org/how-ai-tore-through-a-mathematical-community-20260803/" target="_blank" rel="noopener">quantamagazine.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="drug-candidates">
-    <h2>Drug candidates <span class="count">4</span></h2>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">Jun 2025</span></div>
-      <h3>Rentosertib (Insilico Medicine), a TNIK inhibitor for idiopathic pulmonary fibrosis</h3>
-      <div class="followed"><span class="label">What followed</span><p>Phase 3 trial GENESIS-IPF-3 dosed its first patient in autumn 2026 (reports give September or October). A Sept 2026 Nature Biotechnology paper reported lower biological-age markers in the same Phase 2a patients; this is untested in healthy people.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Target found by AI and molecule designed by AI. Phase 2a trial (71 patients) showed improved lung function; published in Nature Medicine, June 2025</p></div>
-        <div><span class="label">Watching for</span><p>Phase 3 enrolment and readout; any regulator filing</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.mdlinx.com/article/the-most-exciting-generative-ai-driven-drugs-showing-promise-in-current-rcts/nlHM7hkQbglNpVEZHGN7x" target="_blank" rel="noopener">mdlinx.com</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">2020, 2023</span></div>
-      <h3>Halicin and abaucin, AI-screened antibiotics (Collins and Stokes labs)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Neither has entered human trials. Halicin is being developed by the nonprofit Phare Bio. Independent labs have confirmed halicin&#x27;s activity against resistant clinical isolates in the dish.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Halicin: broad-spectrum antibiotic with a new mechanism (2020). Abaucin: targeted at Acinetobacter baumannii (2023)</p></div>
-        <div><span class="label">Watching for</span><p>Trial application for halicin; any clinical plan for abaucin</p></div>
-      </div>
-      <p class="small">Source: <a href="https://revive.gardp.org/wp-content/uploads/2026/04/JournalClub_QA_220426.pdf" target="_blank" rel="noopener">revive.gardp.org</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">2025</span></div>
-      <h3>Antibiotics designed from scratch by generative AI, NG1 and DN1 (Collins lab)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Phare Bio, backed by ARPA-H and Google&#x27;s philanthropic arm, says it aims to move the most promising candidates into human trials.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Compounds structurally unlike existing antibiotics, active against drug-resistant bacteria; published in Cell, 2025</p></div>
-        <div><span class="label">Watching for</span><p>First trial registration</p></div>
-      </div>
-      <p class="small">Source: <a href="https://spectrum.ieee.org/ai-drug-design-mit-antibiotics" target="_blank" rel="noopener">spectrum.ieee.org</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">2026</span></div>
-      <h3>Sector check: AI-discovered drugs as a class</h3>
-      <div class="followed"><span class="label">What followed</span><p>No AI-discovered drug had full FDA approval as of mid-2026. The 2025 Nature Medicine paper noted Phase 2 failure rates similar to other drugs. Counts of programmes in trials differ by tracker (117 in one ASCO 2026 abstract, 173 in another tally).</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Claim under test: AI shortens discovery and raises clinical success rates</p></div>
-        <div><span class="label">Watching for</span><p>First approval; Phase 3 results; a consistent count of programmes</p></div>
-      </div>
-      <p class="small">Source: <a href="https://intuitionlabs.ai/articles/ai-discovered-drugs-clinical-trials-2026" target="_blank" rel="noopener">intuitionlabs.ai</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="protein-structure-and-design">
-    <h2>Protein structure and design <span class="count">2</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">2021</span></div>
-      <h3>AlphaFold 2 structure predictions (Google DeepMind)</h3>
-      <div class="followed"><span class="label">What followed</span><p>An NBER working paper (Apr 2026) finds basic research on proteins that had no known structure rose 15 to 40% relative to proteins that already had one. The effect on experimental structural biologists was small. The authors say translation into drugs is held back by later lab and regulatory steps.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Predicts protein 3D structure close to experimental accuracy; public database of over 200 million predictions</p></div>
-        <div><span class="label">Watching for</span><p>First approved drug that credits a predicted structure; follow-ups to the NBER paper</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.nber.org/papers/w35143" target="_blank" rel="noopener">nber.org</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Self-reported">
-      <div class="top"><span class="badge"><i class="dot self"></i>Self-reported</span><span class="label">2024 to 2026</span></div>
-      <h3>Isomorphic Labs drug design engine (AlphaFold 3, IsoDDE)</h3>
-      <div class="followed"><span class="label">What followed</span><p>No clinical candidate disclosed and no patient dosed as of mid-2026, according to an industry pipeline review. Guidance for first trials moved from end of 2025 to end of 2026.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Designs drug molecules using structure and binding-affinity prediction</p></div>
-        <div><span class="label">Watching for</span><p>Announcement of first-in-human dosing</p></div>
-      </div>
-      <p class="small">Source: <a href="https://intuitionlabs.ai/articles/ai-discovered-drugs-clinical-trials-2026" target="_blank" rel="noopener">intuitionlabs.ai</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="genomics">
-    <h2>Genomics <span class="count">2</span></h2>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">2023</span></div>
-      <h3>AlphaMissense variant pathogenicity scores (Google DeepMind)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Being adopted in clinical and research pipelines. Independent tests show limits: in one neuromuscular cohort it called 62% of uncertain variants pathogenic, and other studies find it misjudges some drug-metabolism variants and gain-of-function cancer drivers.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Scores the likely effect of every possible single amino-acid change in human proteins</p></div>
-        <div><span class="label">Watching for</span><p>Changes to ACMG or ClinGen guidance on how much weight the scores get</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13434959/" target="_blank" rel="noopener">ncbi.nlm.nih.gov</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">Jan 2026</span></div>
-      <h3>AlphaGenome regulatory variant prediction (Google DeepMind)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Published in Nature, Jan 2026. Offered by API for non-commercial research.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Predicts regulatory effects of DNA variants across up to 1 million letters; matched or beat other models in 25 of 26 tests</p></div>
-        <div><span class="label">Watching for</span><p>Independent benchmarks; first clinical use on non-coding variants</p></div>
-      </div>
-      <p class="small">Source: <a href="https://pubmed.ncbi.nlm.nih.gov/41606153/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="medical-imaging-and-screening">
-    <h2>Medical imaging and screening <span class="count">1</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">Jan 2026</span></div>
-      <h3>AI-supported mammography, MASAI trial (Sweden)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Full results in The Lancet, 29 Jan 2026: 12% fewer cancers diagnosed between screenings, 29% more detected at screening, 44% less reading work for radiologists. The authors say this could justify use in screening programmes. A related ultrasound trial was due to start in Ethiopia.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Randomised trial of 105,915 women: AI triage with one radiologist performs at least as well as two radiologists</p></div>
-        <div><span class="label">Watching for</span><p>Adoption by national screening programmes; second screening round; cost-effectiveness</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.eurekalert.org/news-releases/1114399" target="_blank" rel="noopener">eurekalert.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="materials">
-    <h2>Materials <span class="count">2</span></h2>
-    <article class="card entry" data-status="Disputed">
-      <div class="top"><span class="badge"><i class="dot bad"></i>Disputed</span><span class="label">2023</span></div>
-      <h3>GNoME crystal predictions (Google DeepMind)</h3>
-      <div class="followed"><span class="label">What followed</span><p>MIT Technology Review (Dec 2025) reports heavy startup funding but no breakthrough material from AI discovery so far. Effort has moved to autonomous labs that test predictions.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Reported millions of new stable materials</p></div>
-        <div><span class="label">Watching for</span><p>Independent synthesis of predicted materials; any commercial material traced to a prediction</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.technologyreview.com/2025/12/15/1129210/ai-materials-science-discovery-startups-investment/amp/" target="_blank" rel="noopener">technologyreview.com</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Self-reported">
-      <div class="top"><span class="badge"><i class="dot self"></i>Self-reported</span><span class="label">2023</span></div>
-      <h3>A-Lab autonomous synthesis (Berkeley Lab)</h3>
-      <div class="followed"><span class="label">What followed</span><p>A glovebox version (A-Lab GPSS, preprint Apr 2026) extends robotic synthesis to air-sensitive lithium halide conductors for batteries.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>AI-guided robots synthesise new inorganic materials, handling 50 to 100 times as many samples a day as a person</p></div>
-        <div><span class="label">Watching for</span><p>Peer review of the preprint; a battery material adopted outside the lab</p></div>
-      </div>
-      <p class="small">Source: <a href="https://arxiv.org/pdf/2604.11957" target="_blank" rel="noopener">arxiv.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="chemistry-and-synthesis">
-    <h2>Chemistry and synthesis <span class="count">1</span></h2>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">Mar 2026</span></div>
-      <h3>COF-2000 made by an LLM lab agent (Yaghi group, UC Berkeley)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Authors plan to apply the agent to other polymers and perovskites. No outside replication found yet.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Agent wrote a crystallisation protocol for a framework material never made before, and raised crystallinity of a benchmark material by 350% (JACS, 2026)</p></div>
-        <div><span class="label">Watching for</span><p>Replication by another group; use on MOFs or pharmaceuticals</p></div>
-      </div>
-      <p class="small">Source: <a href="https://bidmap.berkeley.edu/news/new-ai-agent-paradigm-shift-cof-synthesis" target="_blank" rel="noopener">bidmap.berkeley.edu</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="weather-and-climate">
-    <h2>Weather and climate <span class="count">1</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">2023</span></div>
-      <h3>Learned global weather models (GraphCast, Pangu-Weather and successors)</h3>
-      <div class="followed"><span class="label">What followed</span><p>ECMWF runs its AIFS model operationally, with the ensemble version live since 1 July 2025, at roughly 1,000 times less energy per forecast. NOAA has deployed a suite of three AI global models. ECMWF planned its first sub-seasonal AI model for 2026.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Data-driven models match or beat physics-based forecasts at a fraction of the compute</p></div>
-        <div><span class="label">Watching for</span><p>Effects on energy trading and insurance pricing (none found yet); NOAA Project EAGLE moving into operations</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational" target="_blank" rel="noopener">ecmwf.int</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="chip-and-algorithm-design">
-    <h2>Chip and algorithm design <span class="count">2</span></h2>
-    <article class="card entry" data-status="Self-reported">
-      <div class="top"><span class="badge"><i class="dot self"></i>Self-reported</span><span class="label">2020</span></div>
-      <h3>AlphaChip layout method (Google)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Google says the layouts are used in several generations of its TPU chips and in Axion CPUs, and that MediaTek extended the method. The two lead authors left to found Ricursive Intelligence, which applies AI across chip design.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Reinforcement learning produces chip floorplans in hours that beat human layouts</p></div>
-        <div><span class="label">Watching for</span><p>Independent benchmarks; non-Google chips shipped with AI layouts</p></div>
-      </div>
-      <p class="small">Source: <a href="https://deepmind.google/blog/how-alphachip-transformed-computer-chip-design/" target="_blank" rel="noopener">deepmind.google</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Self-reported">
-      <div class="top"><span class="badge"><i class="dot self"></i>Self-reported</span><span class="label">May 2025</span></div>
-      <h3>AlphaEvolve algorithm discovery (Google DeepMind)</h3>
-      <div class="followed"><span class="label">What followed</span><p>A scheduling rule it found recovers about 0.7% of Google&#x27;s compute. Generally available on Google Cloud since 9 July 2026; named users include BASF, JetBrains, Kinaxis and Oak Ridge National Laboratory. Customer results are vendor-published.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Multiplies 4x4 complex matrices in 48 multiplications, beating a 1969 record, plus production optimisations</p></div>
-        <div><span class="label">Watching for</span><p>Independent replication of customer results; the 48-multiplication method appearing in standard libraries</p></div>
-      </div>
-      <p class="small">Source: <a href="https://deepmind.google/blog/alphaevolve-impact/" target="_blank" rel="noopener">deepmind.google</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="cybersecurity">
-    <h2>Cybersecurity <span class="count">2</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">Jan 2026</span></div>
-      <h3>AI-found OpenSSL vulnerabilities (AISLE)</h3>
-      <div class="followed"><span class="label">What followed</span><p>All 12 zero-days fixed in the 27 Jan 2026 OpenSSL release were found by the system, and five of its proposed patches were accepted into the release.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>AI system credited with 13 of the 14 OpenSSL CVEs assigned in 2025</p></div>
-        <div><span class="label">Watching for</span><p>Next OpenSSL and other core-library releases</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.schneier.com/blog/archives/2026/02/ai-found-twelve-new-vulnerabilities-in-openssl.html" target="_blank" rel="noopener">schneier.com</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">2026</span></div>
-      <h3>Sector check: AI vulnerability discovery at scale</h3>
-      <div class="followed"><span class="label">What followed</span><p>Monthly disclosures doubled from 5,045 in Jan 2026 to 10,477 in July (Google GTIG). VulnCheck found 14 of 1,061 AI-attributed flaws exploited (1.3%), about the general rate. Median time from publication to exploitation fell from 120 days to 80.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Claim under test: AI finds flaws faster than defenders can patch them</p></div>
-        <div><span class="label">Watching for</span><p>Exploitation rate of AI-found flaws; patch backlog; next GTIG and VulnCheck reports</p></div>
-      </div>
-      <p class="small">Source: <a href="https://securityweek.com/google-ai-is-changing-the-pace-and-profile-of-vulnerability-discovery" target="_blank" rel="noopener">securityweek.com</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="fusion-and-plasma-control">
-    <h2>Fusion and plasma control <span class="count">1</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">2022</span></div>
-      <h3>Reinforcement-learning tokamak control (DeepMind and EPFL)</h3>
-      <div class="followed"><span class="label">What followed</span><p>The approach has spread to other machines: tearing-instability avoidance at DIII-D, and in Sept 2026 Princeton&#x27;s PACMAN framework ran five experiments on DIII-D, including full control of its gyrotron heating.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>An AI controller shaped and held plasma in the TCV tokamak (Nature, 2022)</p></div>
-        <div><span class="label">Watching for</span><p>Use on ITER-class or private reactors; KSTAR results</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.ans.org/news/2026-09-08/article-8370/pppl-develops-framework-for-unifying-tokamak-ml-control-models/" target="_blank" rel="noopener">ans.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="physics">
-    <h2>Physics <span class="count">1</span></h2>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">Nov 2026</span></div>
-      <h3>AI-Newton law discovery system (Peking University)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Has rediscovered known laws only: Newton&#x27;s second law, energy conservation and gravitation. The team is testing it on quantum theory.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Derives general physical laws from raw experiment data with no prior physics (Physical Review Research)</p></div>
-        <div><span class="label">Watching for</span><p>First law found that was not already known</p></div>
-      </div>
-      <p class="small">Source: <a href="https://journals.aps.org/prresearch/abstract/10.1103/dvvc-4rsr" target="_blank" rel="noopener">journals.aps.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="astronomy">
-    <h2>Astronomy <span class="count">1</span></h2>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">Dec 2025</span></div>
-      <h3>AnomalyMatch search of the Hubble archive (ESA)</h3>
-      <div class="followed"><span class="label">What followed</span><p>ESA presents the tool as a way to handle data from Euclid and the Rubin Observatory. No follow-up observations of the new objects found yet.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>About 1,300 unusual objects found in nearly 100 million image cutouts, over 800 of them new; a few dozen fit no known class (Astronomy &amp; Astrophysics, Dec 2025)</p></div>
-        <div><span class="label">Watching for</span><p>Follow-up observations of the objects that fit no class; first results on Euclid data</p></div>
-      </div>
-      <p class="small">Source: <a href="https://esahubble.org/news/heic2603/" target="_blank" rel="noopener">esahubble.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="geoscience">
-    <h2>Geoscience <span class="count">2</span></h2>
-    <article class="card entry" data-status="Self-reported">
-      <div class="top"><span class="badge"><i class="dot self"></i>Self-reported</span><span class="label">2023</span></div>
-      <h3>Earth AI mineral targeting (Australia)</h3>
-      <div class="followed"><span class="label">What followed</span><p>The company reports a greenfield molybdenum deposit (2023), a palladium system with Legacy Minerals, gold at Willow Glen, and six further prospects in 2025. All results come from company releases.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>AI picks drill targets from decades of exploration records; claimed hit rate of 1 in 8 against an industry 1 in 200</p></div>
-        <div><span class="label">Watching for</span><p>Formal resource estimates; drill results from the 2025 prospects</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.mining.com/earth-ai-unveils-six-new-mineral-prospects-in-australia/" target="_blank" rel="noopener">mining.com</a>. Checked 11 December 2026.</p>
-    </article>
-    <article class="card entry" data-status="Not yet tested">
-      <div class="top"><span class="badge"><i class="dot wait"></i>Not yet tested</span><span class="label">Jun 2026</span></div>
-      <h3>AI-designed drilling at Majuba Hill, Nevada (Copper One)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Drilling began in June 2026 on a target chosen with ExploreTech&#x27;s AI platform.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>An AI platform selected the drill target</p></div>
-        <div><span class="label">Watching for</span><p>Assay results</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.mining-technology.com/newsletters/copper-one-ai-designed-drilling-majuba-hill" target="_blank" rel="noopener">mining-technology.com</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="neuroscience-and-connectomics">
-    <h2>Neuroscience and connectomics <span class="count">1</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">2024 to 2026</span></div>
-      <h3>AI-reconstructed wiring maps (fruit fly, mouse cortex)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Complete male fruit fly nervous system map published in Cell, Sept 2026. A cubic millimetre of mouse visual cortex with over 500 million connections was published in Apr 2025. Zebrafish and larger mouse maps are in progress.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>AI segmentation plus human proofreading makes whole-brain wiring maps feasible</p></div>
-        <div><span class="label">Watching for</span><p>Experiments and disease studies built on the maps; automated proofreading</p></div>
-      </div>
-      <p class="small">Source: <a href="https://research.google/blog/a-connectomics-milestone-mapping-the-complete-male-fruit-fly-brain/" target="_blank" rel="noopener">research.google</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="archaeology-and-ancient-texts">
-    <h2>Archaeology and ancient texts <span class="count">1</span></h2>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">Jun 2026</span></div>
-      <h3>Herculaneum scroll PHerc. 1667 read end to end (Vesuvius Challenge)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Papyrologists date the text to the second or late third century BC and read it as a discussion of ethics, possibly Stoic. A second scroll, PHerc. 139, was identified as book 8 of Philodemus&#x27;s On Gods. Hundreds of sealed scrolls remain.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>First sealed scroll read continuously, about 20 columns of Greek, using X-ray scans and ink-detection models</p></div>
-        <div><span class="label">Watching for</span><p>Peer review of the preprint; scholarly editions; the next scrolls read</p></div>
-      </div>
-      <p class="small">Source: <a href="https://archaeology.org/news/2026/06/29/entire-carbonized-herculaneum-scroll-virtually-unwrapped/" target="_blank" rel="noopener">archaeology.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="animal-communication-and-ecology">
-    <h2>Animal communication and ecology <span class="count">1</span></h2>
-    <article class="card entry" data-status="Partly verified">
-      <div class="top"><span class="badge"><i class="dot mid"></i>Partly verified</span><span class="label">2024</span></div>
-      <h3>Sperm whale click structure (Project CETI)</h3>
-      <div class="followed"><span class="label">What followed</span><p>Researchers argue the findings support stronger legal protection for whales; no policy change found. Critics note the work has not shown what any click pattern means.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Machine learning found a combinatorial &quot;alphabet&quot; of click sequences and vowel-like structure</p></div>
-        <div><span class="label">Watching for</span><p>Playback experiments; any conservation rule that cites the work</p></div>
-      </div>
-      <p class="small">Source: <a href="https://www.sierraclub.org/sierra/could-ai-help-humanity-understand-whales" target="_blank" rel="noopener">sierraclub.org</a>. Checked 11 December 2026.</p>
-    </article>
-  </section>
-
-  <section class="field" id="economics-and-social-science">
-    <h2>Economics and social science <span class="count">1</span></h2>
-    <article class="card entry" data-status="Independently verified">
-      <div class="top"><span class="badge"><i class="dot ok"></i>Independently verified</span><span class="label">2016 to 2026</span></div>
-      <h3>Satellite-image poverty and development maps</h3>
-      <div class="followed"><span class="label">What followed</span><p>Nigeria used machine-learning poverty maps to target emergency cash transfers. A Feb 2026 Nature Communications paper estimates human development for 61,530 municipalities worldwide. Researchers have flagged urban and rural bias in such maps.</p></div>
-      <div class="pair">
-        <div><span class="label">Original claim</span><p>Models estimate local poverty from satellite images where surveys are missing</p></div>
-        <div><span class="label">Watching for</span><p>New government or aid-agency uses; evidence on targeting errors</p></div>
-      </div>
-      <p class="small">Source: <a href="https://news.stanford.edu/stories/2026/02/satellite-imagery-ai-un-human-development-index" target="_blank" rel="noopener">news.stanford.edu</a>. Checked 11 December 2026.</p>
-    </article>
   </section>
 
   <footer class="small">
-    <p>A follow-on effect is recorded only when a source ties it to the AI result. Negative outcomes are recorded the same way as positive ones, and entries are never removed: a claim that fails is marked Disputed.</p>
-    <p>Some entries rest on a single source, which is linked on the card. Compiled by <a href="https://f2n.co" target="_blank" rel="noopener">F2N</a> with Claude. All 18 fields are scanned each Monday.</p>
+    <p>A link is marked Reported only when the linked source states it. Links marked Not yet reported or Our inference are this page's own reading and should be treated as claims to check. Nothing is removed: if a trigger fails review, its chain stays and is marked.</p>
+    <p>Compiled by <a href="https://f2n.co" target="_blank" rel="noopener">F2N</a> with Claude. Re-checked each Monday.</p>
   </footer>
 
 </div>
 <script>
 (function () {
-  var status = "", field = "";
-  var buttons = document.querySelectorAll("[data-filter]");
-  var select = document.getElementById("field-filter");
-  var shown = document.getElementById("shown");
-  function apply() {
-    var total = 0;
-    document.querySelectorAll("section.field").forEach(function (sec) {
-      var n = 0;
-      sec.querySelectorAll(".entry").forEach(function (card) {
-        var ok = (!status || card.dataset.status === status) && (!field || sec.id === field);
-        card.hidden = !ok;
-        if (ok) n++;
+  var chains = document.querySelectorAll(".chain");
+  function play(c) { c.classList.remove("played"); void c.offsetWidth; c.classList.add("played"); }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.closest(".chain").classList.add("played"); io.unobserve(en.target); }
       });
-      sec.hidden = n === 0;
-      total += n;
-    });
-    shown.textContent = total === 0 ? "No entries match." : "Showing " + total + (total === 1 ? " entry." : " entries.");
+    }, { rootMargin: "0px 0px -35% 0px" });
+    chains.forEach(function (c) { io.observe(c.querySelector(".tree")); });
+  } else {
+    chains.forEach(function (c) { c.classList.add("played"); });
   }
-  buttons.forEach(function (b) {
-    b.addEventListener("click", function () {
-      status = b.dataset.filter;
-      buttons.forEach(function (x) { x.classList.toggle("p", x === b); });
-      apply();
-    });
+  document.querySelectorAll(".push").forEach(function (b) {
+    b.addEventListener("click", function () { play(b.closest(".chain")); });
   });
-  select.addEventListener("change", function () { field = select.value; apply(); });
 })();
 </script>
 </body>

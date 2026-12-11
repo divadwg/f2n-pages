@@ -12,8 +12,8 @@ Each page is one self-contained HTML file in the repo root. `name.html` is serve
 
 `_build` is not deployed.
 
-## AI Discovery Ledger
+## Knock-on Ledger
 
-`ai-discovery-ledger.html` is rebuilt each Monday by `_build/ledger.py` from two data files kept beside it, which mirror the AI Discovery Ledger sheet:
+`ai-discovery-ledger.html` is rebuilt each Monday by `_build/chains.py`. `_build/chains.json` is the record of chains and links; `_build/weekly-log.json` holds each week's changes:
 
-    python3 -I _build/ledger.py _build/ledger.json _build/weekly-log.json ai-discovery-ledger.html
+    python3 -I _build/chains.py _build/chains.json _build/weekly-log.json ai-discovery-ledger.html
