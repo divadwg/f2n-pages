@@ -11,3 +11,9 @@ Each page is one self-contained HTML file in the repo root. `name.html` is serve
     python3 _build/canary.py signals.json events.json dashboard-index.html crypto-break-canary-watch.html
 
 `_build` is not deployed.
+
+## AI Discovery Ledger
+
+`ai-discovery-ledger.html` is rebuilt each Monday by `_build/ledger.py` from two data files kept beside it, which mirror the AI Discovery Ledger sheet:
+
+    python3 -I _build/ledger.py _build/ledger.json _build/weekly-log.json ai-discovery-ledger.html
