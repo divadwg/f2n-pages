@@ -308,15 +308,6 @@ def build(data, log):
     fallen = sum(n["state"] == "fallen" for n in nodes)
     leaning = sum(n["state"] == "leaning" for n in nodes)
     unreported = sum(n["evidence"] != "Reported" for n in nodes)
-    stats = [
-        ("Chains traced", len(chains), ""),
-        ("Claims now false", fallen, '<i class="dot bad"></i>'),
-        ("Weakened or unsupported", leaning, '<i class="dot mid"></i>'),
-        ("Links not yet reported", unreported, ""),
-    ]
-    stat_html = "\n".join(
-        f'    <div class="card stat-card"><span class="label">{dot}{e(label)}</span><span class="stat">{n}</span></div>'
-        for label, n, dot in stats)
     key = [
         ('<i class="sq"></i>', "Trigger", "The AI result that starts the chain, with how far it has been checked."),
         ('<i class="dot bad"></i>', "False", "The claim cannot be true if the trigger holds. Its card sinks into the page."),
@@ -361,11 +352,8 @@ def build(data, log):
     <span class="label"><i class="dot ok"></i>AI Discovery Ledger. Checked {e(long_date(data['checked']))}</span>
     <h1>Knock-on Ledger</h1>
     <p class="intro">When an AI system proves or finds something, other claims that people relied on can stop being true. This page follows those chains: the result, what it makes false, and what loses its footing after that. Some links have been reported. Others follow from published work and nobody seems to have written them down.</p>
+    <p class="note">So far it traces {len(chains)} chains. {fallen} claims are now false, {leaning} are weakened or left without support, and {unreported} of the links appear in no source we found.</p>
   </header>
-
-  <section class="stats" aria-label="Summary">
-{stat_html}
-  </section>
 
   <section>
     <h2>All chains</h2>
