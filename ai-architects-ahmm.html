@@ -76,9 +76,14 @@ footer { font-size: 15px; color: var(--muted); }
 .gate button:disabled { opacity: .6; cursor: default; }
 .gate .msg { font-size: 15px; color: var(--ink); min-height: 1.5em; display: flex; align-items: center; gap: .5rem; }
 .gate .msg.bad::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #f0502e; flex: none; }
+
+/* Home link: the F2N wordmark, top left, on the desk. */
+.home { display: inline-block; margin: 0 0 1.25rem 8px; font-weight: 500; font-size: 17px; letter-spacing: .06em; color: var(--ink); text-decoration: none; opacity: .7; }
+.home:hover { opacity: 1; }
 </style>
 </head>
 <body>
+<a class="home" href="https://f2n.co" aria-label="F2N home">F2N</a>
 <main class="page" id="page">
 <div class="gate" id="gate">
   <span class="label">F2N · Private page</span>
