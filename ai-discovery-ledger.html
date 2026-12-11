@@ -76,8 +76,13 @@ a:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-off
 .btn.p:active { transform: translateY(1px); box-shadow: var(--sh-key-down); }
 .badge { display: inline-flex; align-items: center; background: var(--white); border-radius: 999px; box-shadow: var(--sh-card); color: var(--ink); padding: 3px 10px; font-size: 12px; white-space: nowrap; }
 
+.how summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none; width: fit-content; }
+.how summary::-webkit-details-marker { display: none; }
+.how summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+.how .card { margin-top: 14px; }
+.how .hide, .how[open] .show { display: none; }
+.how[open] .hide { display: inline; }
 .chain { scroll-margin-top: 1.5rem; }
-.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
 .counts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .92rem; color: var(--muted); }
 .counts span { display: inline-flex; align-items: center; gap: 7px; }
 
@@ -166,8 +171,8 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     </div>
   </section>
 
-  <section>
-    <h2>How to read a chain</h2>
+  <details class="how">
+    <summary><h2>How to read a chain</h2><span class="btn"><span class="show">Show</span><span class="hide">Hide</span></span></summary>
     <div class="card">
       <div class="key-row"><span class="key-name"><i class="sq"></i>Trigger</span><span>The AI result that starts the chain, with how far it has been checked.</span></div>
       <div class="key-row"><span class="key-name"><i class="dot bad"></i>False</span><span>The claim cannot be true if the trigger holds. Its card sinks into the page.</span></div>
@@ -176,7 +181,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
       <div class="key-row"><span class="key-name">Not yet reported</span><span>The link follows from a published theorem or definition, and we found no source that states it.</span></div>
       <div class="key-row"><span class="key-name">Our inference</span><span>The link is our own reasoning. It may be wrong, and it is dated so it can be checked later.</span></div>
     </div>
-  </section>
+  </details>
 
   <section>
     <h2>This week</h2>
@@ -187,7 +192,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Mathematics</span>
     <h2>The Jacobian conjecture is false in three dimensions</h2>
     <p class="note">Published theorems had tied at least seven other conjectures in algebra to this one. A survey in November collected which of them fall and in which dimensions. Two consequences below appear in no source we found.</p>
-    <div class="bar"><div class="counts"><span><i class="dot bad"></i>8 false</span><span><i class="dot mid"></i>2 weakened</span><span><i class="dot ok"></i>1 standing</span><span>3 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot bad"></i>8 false</span><span><i class="dot mid"></i>2 weakened</span><span><i class="dot ok"></i>1 standing</span><span>3 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">20 Jul 2026</span></div>
       <p class="what">Levent Alpöge, working with Claude Fable 5, posted a short polynomial map in three variables that has a constant Jacobian determinant and cannot be inverted. The 1939 conjecture said no such map exists.</p>
@@ -199,7 +204,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Computer science</span>
     <h2>3-SAT can be solved in sub-exponential time</h2>
     <p class="note">If the proofs hold, the hypothesis that a decade of lower bounds were built on is gone. Most of what follows is not made false. It becomes unproven, which is harder to notice because the theorems still read correctly as implications.</p>
-    <div class="bar"><div class="counts"><span><i class="dot bad"></i>3 false</span><span><i class="dot mid"></i>5 weakened</span><span><i class="dot ok"></i>3 standing</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot bad"></i>3 false</span><span><i class="dot mid"></i>5 weakened</span><span><i class="dot ok"></i>3 standing</span><span>1 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">26 Oct 2026</span></div>
       <p class="what">Models at OpenAI and Anthropic each produced an algorithm that counts the solutions of a 3-SAT formula on n variables in time 2^o(n). The Exponential Time Hypothesis of Impagliazzo and Paturi says that cannot be done.</p>
@@ -211,7 +216,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Mathematics</span>
     <h2>Erdős&#x27;s unit-distance conjecture is false</h2>
     <p class="note">The proof borrowed towers of number fields from algebraic number theory. Within a week the same idea had broken a second, better known conjecture, and others in that family followed over the next month.</p>
-    <div class="bar"><div class="counts"><span><i class="dot bad"></i>5 false</span><span><i class="dot ok"></i>3 standing</span><span>2 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot bad"></i>5 false</span><span><i class="dot ok"></i>3 standing</span><span>2 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">20 May 2026</span></div>
       <p class="what">An internal OpenAI model built sets of n points in the plane with n^(1+δ) pairs exactly one unit apart. Erdős conjectured in 1946 that the square grid, at n^(1+o(1)), was essentially the best arrangement.</p>
@@ -223,7 +228,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Mathematics and physics</span>
     <h2>Navier–Stokes solutions can blow up</h2>
     <p class="note">The first result needed an outside force. Two months later a second team claimed blow-up with no force at all, which is the version most people mean by the Millennium problem. That second step is not yet fully checked.</p>
-    <div class="bar"><div class="counts"><span><i class="dot bad"></i>1 false</span><span><i class="dot mid"></i>4 weakened</span><span><i class="dot ok"></i>2 standing</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot bad"></i>1 false</span><span><i class="dot mid"></i>4 weakened</span><span><i class="dot ok"></i>2 standing</span><span>1 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">8 Sep 2026</span></div>
       <p class="what">OpenAI agents proved that a smooth fluid at rest, pushed by a smooth force of finite energy, can reach unbounded velocity in finite time. Whether that could happen had been open since Leray&#x27;s work in 1934.</p>
@@ -235,7 +240,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Archaeology and ancient texts</span>
     <h2>The handwriting chronology of the Dead Sea Scrolls</h2>
     <p class="note">Scrolls are dated by comparing their script with a reference sequence of styles. If the reference dates move, every date derived from them is open to revision.</p>
-    <div class="bar"><div class="counts"><span><i class="dot mid"></i>5 weakened</span><span><i class="dot ok"></i>1 standing</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot mid"></i>5 weakened</span><span><i class="dot ok"></i>1 standing</span><span>1 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">4 Jun 2025</span></div>
       <p class="what">The Enoch model was trained on the handwriting of 24 manuscripts with new radiocarbon dates, then estimated dates for 135 undated scrolls.</p>
@@ -247,7 +252,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Cybersecurity</span>
     <h2>A 25-year-old flaw in curl</h2>
     <p class="note">Nothing here is false in the way a theorem is. What gives way is a rule of thumb that purchasing and security teams lean on, and the further links are our inference.</p>
-    <div class="bar"><div class="counts"><span><i class="dot mid"></i>4 weakened</span><span><i class="dot ok"></i>1 standing</span><span>2 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot mid"></i>4 weakened</span><span><i class="dot ok"></i>1 standing</span><span>2 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">14 Oct 2026</span></div>
       <p class="what">Aisle&#x27;s AI code analysis found an authentication bypass that had sat in curl&#x27;s connection pool since February 2001. The year-long audit produced 18 of the 24 fixes in curl 8.23.0. The same firm&#x27;s system had found all 12 zero-days fixed in OpenSSL in January.</p>
@@ -259,7 +264,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Mathematics</span>
     <h2>The Riemann hypothesis is proved, for Dirichlet L-functions too</h2>
     <p class="note">Most consequences are old conditional theorems becoming unconditional, and those have been reported. A proof also removes things that were allowed to exist. We found no account of those, so every fallen link here is marked as implied.</p>
-    <div class="bar"><div class="counts"><span><i class="dot bad"></i>3 false</span><span><i class="dot mid"></i>1 weakened</span><span><i class="dot ok"></i>2 standing</span><span>4 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot bad"></i>3 false</span><span><i class="dot mid"></i>1 weakened</span><span><i class="dot ok"></i>2 standing</span><span>4 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">20 Nov 2026</span></div>
       <p class="what">Levent Alpöge, working with Claude, released 17 million lines of Lean proving the Riemann hypothesis and its generalisation to Dirichlet L-functions.</p>
@@ -271,7 +276,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Weather and climate</span>
     <h2>The two-week limit on weather forecasts</h2>
     <p class="note">The limit dates from Lorenz&#x27;s work in the 1960s and shapes how forecasts beyond two weeks are designed and sold. The evidence against it is one model study, so nothing below is marked false.</p>
-    <div class="bar"><div class="counts"><span><i class="dot mid"></i>3 weakened</span><span><i class="dot ok"></i>1 standing</span><span>2 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot mid"></i>3 weakened</span><span><i class="dot ok"></i>1 standing</span><span>2 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">May 2026</span></div>
       <p class="what">Vonich and Hakim used the GraphCast model to search for better starting conditions for forecasts of 2020. Error at ten days fell by 86%, and the forecasts kept skill beyond 30 days.</p>
@@ -283,7 +288,7 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
     <span class="label">Physics</span>
     <h2>Two textbook assumptions about dusty plasma</h2>
     <p class="note">Dusty plasma is found in planetary rings, in fusion devices and in the chambers where chips are made. Models of it use two simplifications that the measured forces contradict.</p>
-    <div class="bar"><div class="counts"><span><i class="dot bad"></i>2 false</span><span><i class="dot mid"></i>1 weakened</span><span>1 not yet reported</span></div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts"><span><i class="dot bad"></i>2 false</span><span><i class="dot mid"></i>1 weakened</span><span>1 not yet reported</span></div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">2025</span></div>
       <p class="what">Emory physicists trained a physics-constrained neural network on three-dimensional tracks of particles in a dusty plasma. It recovered the forces between particles with over 99% accuracy.</p>
@@ -310,7 +315,6 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
 <script>
 (function () {
   var chains = document.querySelectorAll(".chain");
-  function play(c) { c.classList.remove("played"); void c.offsetWidth; c.classList.add("played"); }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -321,9 +325,6 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
   } else {
     chains.forEach(function (c) { c.classList.add("played"); });
   }
-  document.querySelectorAll(".push").forEach(function (b) {
-    b.addEventListener("click", function () { play(b.closest(".chain")); });
-  });
 })();
 </script>
 </body>

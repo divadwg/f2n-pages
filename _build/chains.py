@@ -105,7 +105,7 @@ def chain_html(c):
     <span class="label">{e(c['field'])}</span>
     <h2>{e(c['title'])}</h2>
     <p class="note">{e(c['summary'])}</p>
-    <div class="bar"><div class="counts">{''.join(counts)}</div><button class="btn p push" type="button">Push again</button></div>
+    <div class="counts">{''.join(counts)}</div>
     <div class="tree"><div class="node"><article class="claim trigger">
       <div class="top"><span class="label">Trigger</span><span class="label">{e(c['date'])}</span></div>
       <p class="what">{e(c['trigger'])}</p>
@@ -208,8 +208,13 @@ a:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-off
 .btn.p:active { transform: translateY(1px); box-shadow: var(--sh-key-down); }
 .badge { display: inline-flex; align-items: center; background: var(--white); border-radius: 999px; box-shadow: var(--sh-card); color: var(--ink); padding: 3px 10px; font-size: 12px; white-space: nowrap; }
 
+.how summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none; width: fit-content; }
+.how summary::-webkit-details-marker { display: none; }
+.how summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+.how .card { margin-top: 14px; }
+.how .hide, .how[open] .show { display: none; }
+.how[open] .hide { display: inline; }
 .chain { scroll-margin-top: 1.5rem; }
-.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
 .counts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .92rem; color: var(--muted); }
 .counts span { display: inline-flex; align-items: center; gap: 7px; }
 
@@ -283,7 +288,6 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
 JS = """
 (function () {
   var chains = document.querySelectorAll(".chain");
-  function play(c) { c.classList.remove("played"); void c.offsetWidth; c.classList.add("played"); }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -294,9 +298,6 @@ JS = """
   } else {
     chains.forEach(function (c) { c.classList.add("played"); });
   }
-  document.querySelectorAll(".push").forEach(function (b) {
-    b.addEventListener("click", function () { play(b.closest(".chain")); });
-  });
 })();
 """
 
@@ -363,12 +364,12 @@ def build(data, log):
     </div>
   </section>
 
-  <section>
-    <h2>How to read a chain</h2>
+  <details class="how">
+    <summary><h2>How to read a chain</h2><span class="btn"><span class="show">Show</span><span class="hide">Hide</span></span></summary>
     <div class="card">
 {key_html}
     </div>
-  </section>
+  </details>
 
 {week_html(log)}
 
