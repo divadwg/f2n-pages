@@ -77,8 +77,8 @@ footer { font-size: 15px; color: var(--muted); }
 .gate .msg { font-size: 15px; color: var(--ink); min-height: 1.5em; display: flex; align-items: center; gap: .5rem; }
 .gate .msg.bad::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #f0502e; flex: none; }
 
-/* Home link: the F2N wordmark, top left, on the desk. */
-.home { display: inline-block; margin: 0 0 1.25rem 8px; font-weight: 500; font-size: 17px; letter-spacing: .06em; color: var(--ink); text-decoration: none; opacity: .7; }
+/* Home link: the F2N key mark from the f2n.co masthead (.brand-key), a size down, top left on the desk. */
+.home { display: inline-flex; align-items: flex-end; height: 38px; min-width: 51px; margin: 0 0 1.25rem 8px; padding: 0 .45rem .42rem .5rem; border: 1.5px solid var(--ink); border-radius: 8px; font-weight: 500; font-size: 12.5px; line-height: 1; letter-spacing: .22em; text-transform: uppercase; color: var(--ink); text-decoration: none; opacity: .75; transition: opacity .15s ease; }
 .home:hover { opacity: 1; }
 </style>
 </head>
