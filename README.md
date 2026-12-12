@@ -17,3 +17,7 @@ Each page is one self-contained HTML file in the repo root. `name.html` is serve
 `ai-discovery-ledger.html` is rebuilt each Monday by `_build/chains.py`. `_build/chains.json` is the record of chains and links; `_build/weekly-log.json` holds each week's changes:
 
     python3 -I _build/chains.py _build/chains.json _build/weekly-log.json ai-discovery-ledger.html
+
+## Latent space explorer
+
+`latent-space-explorer.html` loads its four data files from `latent-space-explorer-data/` (articles and close pairs, gaps, research gaps, model read-outs). The page and the data are built in a Claude session from a Wikipedia dump, OpenAlex and Neuronpedia; there is no build script in this repo.
