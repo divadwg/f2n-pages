@@ -20,4 +20,4 @@ Each page is one self-contained HTML file in the repo root. `name.html` is serve
 
 ## Latent space explorer
 
-`latent-space-explorer.html` loads its four data files from `latent-space-explorer-data/` (articles and close pairs, gaps, research gaps, model read-outs). The page and the data are built in a Claude session from a Wikipedia dump, OpenAlex and Neuronpedia; there is no build script in this repo.
+`latent-space-explorer.html` loads one data file, `latent-space-explorer-data/explorer.json`: 107 Wikipedia passages with the Gemma 3 features active for each, the passages' similarity by shared features, and the translated read-outs. The page and the data are built in a Claude session from a Wikipedia dump and Neuronpedia; there is no build script in this repo.

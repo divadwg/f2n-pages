@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Latent space explorer</title>
-<meta name="description" content="Four experiments on 10,009 English Wikipedia articles, each explained step by step in plain technical English. One reads the idea a large open language model files a passage under, taken from its internal state. The others list missing topics checked against research paper counts, thin research fields, and close passage pairs between unlinked articles. Includes a map of the articles and a glossary. Also called a hidden closeness or white space explorer.">
+<meta name="description" content="Reads what a large open language model holds internally after reading each of 107 Wikipedia passages, and lists passages from different subjects that share internal features. Includes a map of the passages, a view of shared features with links to Neuronpedia, step-by-step explanation and a glossary. Built on Gemma 3 with sparse autoencoder features and a natural language autoencoder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). Two layers: the desk and the cards on it.
-   Layout: explanation sits straight on the desk; the map, each explainer and each result list is one raised card. Colour only as lime and red-orange status dots. */
+   Layout: explanation sits straight on the desk; the steps, the map, each explainer and each result list is one raised card. Colour only as lime and red-orange status dots. */
 :root {
   --desk: #f7f6f3; --card: #ffffff; --white: #fff; --well: #e9eaec; --line: #e2e3e6;
   --ink: #1c1d1f; --body: #45484d; --muted: #6b6f76; --faint: #a4a8ae;
@@ -131,10 +131,10 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
 <div class="page">
 
   <header>
-    <span class="label">English Wikipedia, dump of 1 December 2026. Built 12 December 2026</span>
+    <span class="label">107 Wikipedia passages read through Gemma 3. Built 12 December 2026</span>
     <h1>Latent space explorer</h1>
-    <p class="intro">An attempt to find ideas that sit close together without anyone having linked them, and places where you would expect writing to exist and it doesn't. It runs four experiments on the same 10,009 Wikipedia articles.</p>
-    <p class="note">Only the first experiment looks inside a language model. The other three compare text, headings and paper counts, which are all things people made. They are kept here because they are the baseline the first one has to beat.</p>
+    <p class="intro">This page looks inside a language model. For 107 passages it records what the model holds internally after reading each one, then finds passages from different subjects that the model treats alike.</p>
+    <p class="note">Everything below comes from the model's internals. Earlier versions of this page also compared Wikipedia headings, research paper counts and a small text-similarity model. Those have been removed.</p>
   </header>
 
   <section>
@@ -144,230 +144,125 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
   </section>
 
   <section>
-    <h2>The four views and what each one relies on</h2>
-    <p class="note">Each view answers a different question and uses a different source of evidence. The last column says whether the evidence comes from inside a model or from material written and organised by people.</p>
+    <h2>How it works</h2>
+    <p class="note">The steps run in this order. Steps 4 and 5 produce the matches. Step 6 only produces a label in words, to make each passage easier to read.</p>
     <div class="card">
-      <div class="key-row three"><div class="key-name">Inside a model</div><div><span class="label">Question</span>After reading a passage, what kind of thing does a large model think it is a case of?</div><div><span class="label">Evidence</span><strong>Inside a model.</strong> The numbers held in Gemma 3 while it reads, translated into words.</div></div>
-      <div class="key-row three"><div class="key-name">Gaps</div><div><span class="label">Question</span>Which topics does an article skip that similar articles cover?</div><div><span class="label">Evidence</span>Made by people. Wikipedia section headings, matched by key word.</div></div>
-      <div class="key-row three"><div class="key-name">Research gaps</div><div><span class="label">Question</span>Which research fields barely study a subject that they study in similar subjects?</div><div><span class="label">Evidence</span>Made by people. Counts of research papers by field, from OpenAlex.</div></div>
-      <div class="key-row three"><div class="key-name">Close pairs</div><div><span class="label">Question</span>Which passages read alike although their articles do not link?</div><div><span class="label">Evidence</span>A small model's summary of each passage. It follows topic and wording, so it mostly repeats what people already grouped.</div></div>
+      <ol class="steps">
+        <li><div><strong>Pick passages.</strong> 108 passages from English Wikipedia, 12 from each of nine subject areas, taken from sections whose heading names a process: Formation, Decline, Spread, Production, Causes and similar. One was dropped because it returned nothing usable.</div></li>
+        <li><div><strong>Add an unfinished sentence.</strong> After each passage comes: "Set the subject aside. In general terms, this is a case of". To continue from the word "of", a model has to settle on what kind of thing the passage describes. That makes "of" the place to look.</div></li>
+        <li><div><strong>Run the text through a model and stop at "of".</strong> A language model reads one token at a time. At each token it holds an activation at every layer: a list of several thousand numbers that is its working state at that point. We take the activation at the token "of". Nothing the model writes is used.</div></li>
+        <li><div><strong>Split the activation into features.</strong> In Gemma 3 12B at layer 31, about two thirds of the way through the model, a sparse autoencoder rewrites the activation as a short list of active features out of 65,536 possible ones. A feature is one thing the model has learned to detect. About 55 are active per passage.</div></li>
+        <li><div><strong>Compare passages by their features.</strong> 40 features are active for more than a third of the passages, because they respond to our added sentence, and are dropped. 499 are active for one passage only and cannot match anything. That leaves 397. Two passages are close when the same features are active for both, and rarer features count for more. The result is a similarity score from 0 to 1.</div></li>
+        <li><div><strong>Translate the activation into words.</strong> In Gemma 3 27B at layer 41, a natural language autoencoder writes a paragraph describing the activation at "of". The paragraph usually names the words the model is about to say. A pattern match pulls those out as short phrases, such as "obsolescence". The phrases are shown on each row and play no part in the matching.</div></li>
+      </ol>
     </div>
+    <p class="note">Two models are used because of what the host, Neuronpedia, offers. It returns features for new text on the 12-billion-parameter model, and the paragraph translator on the 27-billion-parameter model, and neither service on both. They are sibling models from Google and read the same text here.</p>
   </section>
 
   <section>
     <h2>Words used on this page</h2>
     <div class="card">
-      <div class="key-row"><div class="key-name">Token</div><div>The unit a language model reads: a word or a piece of a word. "Reunification" is several tokens.</div></div>
-      <div class="key-row"><div class="key-name">Vector</div><div>A list of numbers. Here it always stands for a piece of text or for a model's state.</div></div>
-      <div class="key-row"><div class="key-name">Embedding</div><div>A vector that a model produces to summarise a whole passage. Passages about similar things get similar vectors. The small model used here gives 384 numbers per passage.</div></div>
-      <div class="key-row"><div class="key-name">Similarity score</div><div>Cosine similarity between two vectors, from 0 to 1 on this page. 1 means they point the same way. Above about 0.6 the two texts are clearly related.</div></div>
-      <div class="key-row"><div class="key-name">Nearest neighbours</div><div>For one article, the 25 other articles with the highest similarity score. They are what "similar articles" means everywhere on this page.</div></div>
-      <div class="key-row"><div class="key-name">Latent space</div><div>The space those vectors live in. Each vector is a point. "Close" means a high similarity score. It has hundreds or thousands of dimensions, so it can only be drawn by flattening it.</div></div>
-      <div class="key-row"><div class="key-name">Activation</div><div>The vector a language model holds at one token while it is working. A large model has dozens of layers and holds one activation per token at each layer. This is the model's internal state, as opposed to the text it outputs.</div></div>
-      <div class="key-row"><div class="key-name">Natural language autoencoder</div><div>A pair of models that translate an activation into a paragraph of English and back. The paragraph is judged by how well the activation can be rebuilt from it. Published by Anthropic in May 2026 and hosted for open models by Neuronpedia.</div></div>
-      <div class="key-row"><div class="key-name">Domain</div><div>One of the eleven subject areas Wikipedia sorts its Vital Articles into, such as History or Mathematics.</div></div>
+      <div class="key-row"><div class="key-name">Token</div><div>The unit a language model reads: a word or a piece of a word.</div></div>
+      <div class="key-row"><div class="key-name">Layer</div><div>One processing stage of the model. Text passes through dozens of them in order. Middle layers tend to hold meaning, and late layers prepare the next word.</div></div>
+      <div class="key-row"><div class="key-name">Activation</div><div>The list of numbers a model holds at one token at one layer. This is a point in the model's latent space.</div></div>
+      <div class="key-row"><div class="key-name">Latent space</div><div>The space of all possible activations. It has several thousand dimensions. Two texts are close in it when the model's state after reading them is similar.</div></div>
+      <div class="key-row"><div class="key-name">Feature</div><div>A direction in latent space that switches on when the model detects one particular thing, such as "a mechanism with moving parts" or "the word until". An activation is a mix of a few dozen active features.</div></div>
+      <div class="key-row"><div class="key-name">Sparse autoencoder</div><div>The tool that finds the features. It is trained to rewrite any activation as a small number of features. The set used here is Gemma Scope 2, published by Google DeepMind.</div></div>
+      <div class="key-row"><div class="key-name">Feature label</div><div>A short description of a feature, written automatically by another AI model after looking at texts that activate it. Labels are often vague or wrong. A missing label means none was written.</div></div>
+      <div class="key-row"><div class="key-name">Activation strength</div><div>How strongly a feature is switched on. The numbers only compare within one feature.</div></div>
+      <div class="key-row"><div class="key-name">Similarity score</div><div>Cosine similarity between two passages' weighted feature lists. 0 means no shared features and 1 means identical. On this page 0.45 and above is a strong match and below 0.3 is weak.</div></div>
+      <div class="key-row"><div class="key-name">Natural language autoencoder</div><div>A pair of models that translate an activation into a paragraph of English and back. The paragraph is judged by how well the activation can be rebuilt from it. Published by Anthropic in May 2026.</div></div>
     </div>
   </section>
 
   <section>
     <h2>The map</h2>
-    <p class="note">Each dot is one article. Its position comes from the article's embedding, flattened from 384 dimensions to two with a method called UMAP. Dots that are near each other have similar text. Left, right, up and down mean nothing, and distances between far-apart clusters are unreliable. When you open a row below, the map marks the articles involved.</p>
-    <div class="card mapcard" aria-label="Map of articles">
+    <p class="note">Each dot is one passage. Its position comes from its feature list, flattened to two dimensions with UMAP, which is a layout method and not a language model. Dots that sit together share features. Left, right, up and down mean nothing, and the gaps between far-apart groups are unreliable. Opening a row below marks that passage and its matches, and names the passage and its closest match.</p>
+    <div class="card mapcard" aria-label="Map of passages">
       <div class="mapbox">
-        <canvas id="map" tabindex="0" aria-label="Scatter map of 10,009 articles by text similarity. Drag to move, pinch or scroll to zoom, tap a dot for its title."></canvas>
+        <canvas id="map" tabindex="0" aria-label="Scatter map of 107 passages placed by shared model features. Drag to move, pinch or scroll to zoom, tap a dot for its title."></canvas>
         <div class="zoom"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zreset" aria-label="Reset view">⌂</button></div>
         <div class="tip" id="tip" hidden></div>
       </div>
-      <div class="chips" id="legend" role="group" aria-label="Show one group of articles"></div>
+      <div class="chips" id="legend" role="group" aria-label="Show one subject area"></div>
     </div>
-    <p class="small">Tap a group to show only its articles. Tap a dot to see its title.</p>
+    <p class="small">Tap a subject area to show only its passages. Tap a dot to see its title.</p>
   </section>
 
   <section>
     <h2>Results</h2>
     <div class="tabs" role="tablist" aria-label="View">
-      <button class="btn" role="tab" id="tab-nla" aria-selected="true" aria-controls="nlaPanel">Inside a model<small id="nn"></small></button>
-      <button class="btn" role="tab" id="tab-gaps" aria-selected="false" aria-controls="gapsPanel">Gaps<small id="ng"></small></button>
-      <button class="btn" role="tab" id="tab-res" aria-selected="false" aria-controls="resPanel">Research gaps<small id="nr"></small></button>
-      <button class="btn" role="tab" id="tab-pairs" aria-selected="false" aria-controls="pairsPanel">Close pairs<small id="np"></small></button>
+      <button class="btn" role="tab" id="tab-pas" aria-selected="true" aria-controls="pasPanel">Passages<small id="n1"></small></button>
+      <button class="btn" role="tab" id="tab-fea" aria-selected="false" aria-controls="feaPanel">Shared features<small id="n2"></small></button>
     </div>
   </section>
 
-  <!-- INSIDE A MODEL -->
-  <section id="nlaPanel" role="tabpanel" aria-labelledby="tab-nla">
-    <h2>Inside a model</h2>
-    <p class="note">For 107 passages, this shows the category a large language model had in mind after reading the passage. The category is read from the model's activations, before it has written anything.</p>
+  <section id="pasPanel" role="tabpanel" aria-labelledby="tab-pas">
+    <h2>Passages</h2>
+    <p class="note">One row per passage. Open a row to see which other passages the model treats most like it, and which features they share.</p>
     <div class="explain">
-      <div class="card wide">
-        <h3>How it is made</h3>
-        <ol class="steps">
-          <li><div><strong>Pick passages.</strong> 108 passages, 12 from each of nine domains, taken from sections whose heading names a process: Formation, Decline, Spread, Production, Causes and similar. One returned nothing usable.</div></li>
-          <li><div><strong>Ask for a category, and stop short.</strong> Each passage is sent to Gemma 3, an open model from Google with 27 billion parameters, followed by the unfinished sentence "Set the subject aside. In general terms, this is a case of". To finish it the model has to settle on a category.</div></li>
-          <li><div><strong>Read the activation.</strong> At layer 41, roughly two thirds of the way through the model, we take its activation at two tokens: the word "of" that ends our sentence, and the first token of the model's reply. Each is a list of several thousand numbers.</div></li>
-          <li><div><strong>Translate it into English.</strong> A natural language autoencoder writes one paragraph per activation. The paragraph usually names the words the model is about to say, for example: strongly expects a noun like "obsolescence".</div></li>
-          <li><div><strong>Pull out the phrases.</strong> A pattern match collects the quoted candidates from the two paragraphs. These are the phrases shown on each row. A passage usually gets three to six.</div></li>
-          <li><div><strong>Match across domains.</strong> The phrase lists are embedded with the small model and compared. For each passage, the passages from other domains with the most similar phrases are listed as matches.</div></li>
-        </ol>
-      </div>
       <div class="card">
         <h3>How to read a row</h3>
         <div>
-          <div class="key-row"><div class="key-name">Title and heading</div><div>The article and the section the passage came from.</div></div>
-          <div class="key-row"><div class="key-name">Phrases</div><div>The categories the model was about to name, from step 5.</div></div>
-          <div class="key-row"><div class="key-name">Number</div><div>Similarity score between this passage's phrases and those of its best match in another domain. Blank when no match scored 0.45 or more.</div></div>
-          <div class="key-row"><div class="key-name">Opened row</div><div>The passage, both translated paragraphs in full, and the matches.</div></div>
+          <div class="key-row"><div class="key-name">Title and heading</div><div>The Wikipedia article and the section the passage came from.</div></div>
+          <div class="key-row"><div class="key-name">Phrases</div><div>What the 27B model was about to call the passage, from step 6.</div></div>
+          <div class="key-row"><div class="key-name">Number</div><div>Similarity score with the closest passage from a different subject area, from step 5. Blank when none reaches 0.2.</div></div>
+          <div class="key-row"><div class="key-name">Opened row</div><div>The closest passages with the features they share, this passage's strongest features, the passage text, and the translated paragraphs.</div></div>
         </div>
       </div>
       <div class="card">
         <h3>What to distrust</h3>
         <ul class="plain">
-          <li>Each activation was translated once. The translator is random and sometimes invents details, so one row on its own is weak evidence.</li>
-          <li>The unfinished sentence asks for a category. Without it, the activation mostly describes the sentence being read.</li>
-          <li>About a third of passages came back as a text type such as "a definition", and about a third restated their subject.</li>
-          <li>Step 6 uses the small model, so matches follow the wording of the phrases.</li>
+          <li>Feature labels are machine-written guesses. A shared feature is real even when its label looks unrelated.</li>
+          <li>Only the 100 strongest features at "of" are returned for each passage, so weaker shared features are missed.</li>
+          <li>The unfinished sentence shapes the activation. A different sentence would give different matches.</li>
+          <li>With 107 passages, most passages have no true counterpart in the set. Scores below 0.3 are usually noise.</li>
+          <li>The phrases come from a different model than the matches, and each was translated once. The translator sometimes invents details.</li>
         </ul>
       </div>
     </div>
     <div class="controls">
-      <label for="nq"><span class="label">Find a title or phrase</span><input class="in" id="nq" type="search" placeholder="diffusion, obsolescence, Satan" autocomplete="off"></label>
-      <label for="nsort"><span class="label">Order</span><select class="in" id="nsort"><option value="nb">Best match in another domain first</option><option value="az">Title A to Z</option></select></label>
+      <label for="pq"><span class="label">Find a title or phrase</span><input class="in" id="pq" type="search" placeholder="Knight, diffusion, feedback" autocomplete="off"></label>
+      <label for="psort"><span class="label">Order</span><select class="in" id="psort"><option value="x">Closest match in another subject area first</option><option value="az">Title A to Z</option></select></label>
     </div>
-    <p class="count" id="ncount"></p>
-    <div class="card list"><ol class="rows" id="nla"></ol></div>
+    <p class="count" id="pcount"></p>
+    <div class="card list"><ol class="rows" id="pas"></ol></div>
   </section>
 
-  <!-- GAPS -->
-  <section id="gapsPanel" role="tabpanel" aria-labelledby="tab-gaps" hidden>
-    <h2>Gaps</h2>
-    <p class="note">A gap is a topic that an article has no section on, although at least 10 of its 25 nearest neighbours do. Each gap is then checked against research papers to see whether the topic is also thinly studied. This view does not use a model's internals.</p>
+  <section id="feaPanel" role="tabpanel" aria-labelledby="tab-fea" hidden>
+    <h2>Shared features</h2>
+    <p class="note">One row per feature. Each row lists the passages for which that feature was active at the word "of". A feature that is active for passages from several subject areas is the model grouping them under one idea of its own.</p>
     <div class="explain">
-      <div class="card wide">
-        <h3>How it is made</h3>
-        <ol class="steps">
-          <li><div><strong>Embed the articles.</strong> Each article is cut into its lead and top-level sections. The first 150 words or so of each become a passage, 76,592 in all. A small model (all-MiniLM-L6-v2) turns each passage into an embedding. An article's embedding is the average of its passages.</div></li>
-          <li><div><strong>Find neighbours.</strong> For each article, take the 25 articles with the highest similarity score.</div></li>
-          <li><div><strong>Check headings.</strong> There are 22 topics, such as Ethics, Genetics or In other animals. Each has a few key words. An article covers a topic when one of its section headings contains one of those words.</div></li>
-          <li><div><strong>List the gap.</strong> If the article does not cover a topic and 10 or more of its 25 neighbours do, that is a gap. There are 5,818. The 1,628 strongest are listed.</div></li>
-          <li><div><strong>Check research.</strong> For the subject and for each neighbour, OpenAlex is asked for English-language papers with the article title in the paper title, counted by research field. If the fields matching the topic hold a third or less of the share they hold for the neighbours, the gap is marked thin in research too.</div></li>
-        </ol>
-      </div>
       <div class="card">
         <h3>How to read a row</h3>
         <div>
-          <div class="key-row"><div class="key-name">17/25</div><div>17 of the 25 nearest neighbours have a section on this topic.</div></div>
-          <div class="key-row"><div class="key-name">Key words appear</div><div>How often the topic's key words occur anywhere in the article. Zero means the article does not touch the topic at all.</div></div>
-          <div class="key-row"><div class="key-name"><i class="dot ok"></i>Thin in research too</div><div>The subject's share of papers in matching fields is a third or less of its neighbours' median.</div></div>
-          <div class="key-row"><div class="key-name"><i class="dot mid"></i>Somewhat thinner</div><div>Between a third and two thirds.</div></div>
-          <div class="key-row"><div class="key-name">Covered in research</div><div>Two thirds or more. The gap is in Wikipedia only.</div></div>
+          <div class="key-row"><div class="key-name">Label</div><div>The machine-written feature label. "Unlabelled" means no label exists.</div></div>
+          <div class="key-row"><div class="key-name">Number</div><div>How many of the 107 passages the feature was active for.</div></div>
+          <div class="key-row"><div class="key-name">Subject areas</div><div>How many of the nine subject areas those passages come from.</div></div>
+          <div class="key-row"><div class="key-name">Opened row</div><div>Every passage with its activation strength, strongest first, and a link to the feature's page on Neuronpedia.</div></div>
         </div>
       </div>
       <div class="card">
         <h3>What to distrust</h3>
         <ul class="plain">
-          <li>Headings are matched by key word. "Literary criticism" counts as Criticism.</li>
-          <li>An article title is a rough search phrase. Words with several meanings pull in unrelated papers.</li>
-          <li>A low share can still be many papers. Use the paper count in the opened row.</li>
-          <li>1,116 gaps could not be checked: people, places, topics with no matching field, and subjects with too few papers.</li>
+          <li>Judge a feature by the passages listed under it. The label is a guess.</li>
+          <li>Some features respond to how our added sentence is phrased, and some to plain topic, such as "countries and nations".</li>
+          <li>A feature active for three passages out of 107 can be chance. It becomes interesting when the passages share something you can state.</li>
         </ul>
       </div>
     </div>
     <div class="controls">
-      <label for="gq"><span class="label">Find a title</span><input class="in" id="gq" type="search" placeholder="Sin, Pork, Placenta" autocomplete="off"></label>
-      <label for="glens"><span class="label">Missing topic</span><select class="in" id="glens"><option value="-1">Any topic</option></select></label>
-      <label for="gdom"><span class="label">Article domain</span><select class="in" id="gdom"><option value="-1">Any domain</option></select></label>
-      <label for="gchk"><span class="label">Research check</span><select class="in" id="gchk"><option value="t">Thin in research too</option><option value="m">Somewhat thinner in research</option><option value="s">Covered in research</option><option value="u">Not checked</option><option value="">Any result</option></select></label>
-      <label for="gsort"><span class="label">Order</span><select class="in" id="gsort"><option value="sc">Strongest pattern first</option><option value="few">Fewest research papers first</option><option value="ment">Least mentioned in the article first</option></select></label>
-      <div class="checks"><label for="gplace"><input id="gplace" type="checkbox" checked>Leave out places. Cities and countries follow a fixed section template, so their gaps are routine.</label></div>
+      <label for="fq"><span class="label">Find a label or title</span><input class="in" id="fq" type="search" placeholder="feedback, whole and parts, Knight" autocomplete="off"></label>
+      <label for="fmin"><span class="label">Spread</span><select class="in" id="fmin"><option value="3">Three or more subject areas</option><option value="4">Four or more subject areas</option><option value="2">Two or more subject areas</option><option value="1">Any</option></select></label>
+      <label for="fsort"><span class="label">Order</span><select class="in" id="fsort"><option value="few">Fewest passages first</option><option value="many">Most passages first</option><option value="nd">Most subject areas first</option></select></label>
+      <div class="checks"><label for="flab"><input id="flab" type="checkbox" checked>Hide unlabelled features</label></div>
     </div>
-    <p class="count" id="gcount"></p>
-    <div class="card list"><ol class="rows" id="gaps"></ol><button class="btn more" id="gmore" hidden>Show 40 more</button></div>
-  </section>
-
-  <!-- RESEARCH GAPS -->
-  <section id="resPanel" role="tabpanel" aria-labelledby="tab-res" hidden>
-    <h2>Research gaps</h2>
-    <p class="note">A research gap is a field that holds a small share of a subject's papers and a much larger share of its neighbours' papers. This view ignores Wikipedia's headings and does not use a model's internals.</p>
-    <div class="explain">
-      <div class="card wide">
-        <h3>How it is made</h3>
-        <ol class="steps">
-          <li><div><strong>Count papers.</strong> For 6,898 subjects (people and places are skipped), OpenAlex returns the English-language papers with the article title in the paper title, grouped into its 252 research subfields. OpenAlex assigns subfields with its own automatic classifier.</div></li>
-          <li><div><strong>Work out shares.</strong> A subject's share in a subfield is its papers in that subfield divided by all its papers. A paper can count in up to three subfields.</div></li>
-          <li><div><strong>Compare with neighbours.</strong> The neighbours are the same 25 nearest articles as in Gaps. A row is listed when at least 20 of them have three times the subject's share or more.</div></li>
-        </ol>
-      </div>
-      <div class="card">
-        <h3>How to read a row</h3>
-        <div>
-          <div class="key-row"><div class="key-name">Percentage</div><div>The subject's share of papers in the named subfield.</div></div>
-          <div class="key-row"><div class="key-name">Neighbours' median</div><div>The middle value of the same share across the 25 neighbours.</div></div>
-          <div class="key-row"><div class="key-name">Roughly N of M</div><div>The share turned back into a paper count. This is the number to trust when judging whether a field is empty.</div></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>What to distrust</h3>
-        <ul class="plain">
-          <li>Many rows are artefacts of a title that means several things, such as Force or Romance.</li>
-          <li>Laboratory subjects look thin everywhere else. Mouse ecology is 1% of mouse papers and still thousands of papers.</li>
-          <li>The classifier files some work under a neighbouring field.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="controls">
-      <label for="rq"><span class="label">Find a title</span><input class="in" id="rq" type="search" placeholder="Speech synthesis, Hamster" autocomplete="off"></label>
-      <label for="rdom"><span class="label">Subject domain</span><select class="in" id="rdom"><option value="-1">Any domain</option></select></label>
-      <label for="rsort"><span class="label">Order</span><select class="in" id="rsort"><option value="few">Fewest research papers first</option><option value="sc">Strongest pattern first</option></select></label>
-    </div>
-    <p class="count" id="rcount"></p>
-    <div class="card list"><ol class="rows" id="res"></ol><button class="btn more" id="rmore" hidden>Show 40 more</button></div>
-  </section>
-
-  <!-- CLOSE PAIRS -->
-  <section id="pairsPanel" role="tabpanel" aria-labelledby="tab-pairs" hidden>
-    <h2>Close pairs</h2>
-    <p class="note">A close pair is two passages from different articles whose embeddings are close, where neither article links to the other. This was the first experiment. Most pairs turned out to be the same subject written up in two places. It does not use a model's internals.</p>
-    <div class="explain">
-      <div class="card wide">
-        <h3>How it is made</h3>
-        <ol class="steps">
-          <li><div><strong>Embed the passages.</strong> The same 76,592 passages and the same small model as in Gaps.</div></li>
-          <li><div><strong>Keep mutual neighbours.</strong> Two passages count as close when each is among the other's 15 most similar passages from other articles. There are 301,588 such pairs.</div></li>
-          <li><div><strong>Drop linked articles.</strong> 62% of those pairs join articles that already link to each other, directly or through a redirect. They are removed. For two random articles the figure is 1%.</div></li>
-          <li><div><strong>Rank.</strong> The 2,035 strongest remaining pairs are listed, under several orderings.</div></li>
-        </ol>
-      </div>
-      <div class="card">
-        <h3>How to read a row</h3>
-        <div>
-          <div class="key-row"><div class="key-name">Number</div><div>Similarity score between the two passages.</div></div>
-          <div class="key-row"><div class="key-name">Shared links</div><div>How many articles in the set both articles link to or are linked from. Low means the two are far apart in Wikipedia's link network.</div></div>
-          <div class="key-row"><div class="key-name">Shared vocabulary</div><div>Overlap between the two passages' words once common words are removed. Low means the closeness is not explained by shared words.</div></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>What to distrust</h3>
-        <ul class="plain">
-          <li>The small model follows topic and surface form. It matches Derivative (finance) to Differential calculus on the shared word.</li>
-          <li>Passages with the same format score high, such as two lists of climate figures.</li>
-          <li>Only the opening of each section is embedded.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="controls">
-      <label for="q"><span class="label">Find a title</span><input class="in" id="q" type="search" placeholder="Entropy, Jazz, Tokyo" autocomplete="off"></label>
-      <label for="dom"><span class="label">Involving domain</span><select class="in" id="dom"><option value="-1">Any domain</option></select></label>
-      <label for="sort"><span class="label">Order</span><select class="in" id="sort"><option value="words">Different wording first</option><option value="sim">Closest first</option><option value="far">Fewest shared links first</option></select></label>
-      <div class="checks">
-        <label for="cross"><input id="cross" type="checkbox" checked>Different domains only</label>
-        <label for="gen"><input id="gen" type="checkbox" checked>Hide pairs where both passages come from the same stock section, such as History or Etymology</label>
-      </div>
-    </div>
-    <p class="count" id="count"></p>
-    <div class="card list"><ol class="rows" id="pairs"></ol><button class="btn more" id="more" hidden>Show 40 more</button></div>
+    <p class="count" id="fcount"></p>
+    <div class="card list"><ol class="rows" id="fea"></ol><button class="btn more" id="fmore" hidden>Show 40 more</button></div>
   </section>
 
   <footer class="small">
-    <p>Passage text is from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>, used under the <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> licence. Each passage links to its source article. Paper counts are from <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>. Model read-outs are from <a href="https://www.neuronpedia.org/" target="_blank" rel="noopener">Neuronpedia</a>, using the natural language autoencoder for Gemma 3 27B.</p>
+    <p>Passage text is from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> (dump of 1 December 2026), used under the <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> licence. Features, feature labels and translated paragraphs are from <a href="https://www.neuronpedia.org/" target="_blank" rel="noopener">Neuronpedia</a>: Gemma Scope 2 residual features (65k, layer 31) for Gemma 3 12B, and the natural language autoencoder (layer 41) for Gemma 3 27B.</p>
     <p>Every row is a lead to check by reading, and none is a finding. Compiled by <a href="https://f2n.co" target="_blank" rel="noopener">F2N</a> with Claude.</p>
   </footer>
 </div>
@@ -375,36 +270,32 @@ footer { display: flex; flex-direction: column; gap: 8px; max-width: 44rem; }
 (function(){
 const $=id=>document.getElementById(id);
 const BASE=/(^|\.)f2n\.co$/.test(location.hostname)?"latent-space-explorer-data/":"";
-const GROUPS=["People","History","Geography","Arts","Philosophy and religion","Society and everyday life","Biology and health","Physical sciences, maths and technology"];
-const DOM2G={"People":0,"History":1,"Geography":2,"Arts":3,"Philosophy and religion":4,"Society and social sciences":5,"Everyday life":5,"Biology and health sciences":6,"Physical sciences":7,"Mathematics":7,"Technology":7};
 const INK="#1c1d1f", FAINT="#a4a8ae", WHITE="#ffffff", KEY="#27282a";
-let D=null,G=null,R=null,M=null, view={k:1,x:0,y:0}, iso=-1, mark=null;
+const NP="https://www.neuronpedia.org/gemma-3-12b/31-gemmascope-2-res-65k/";
+let D=null, view={k:1,x:0,y:0}, iso=-1, mark=null;
 const cv=$("map"), ctx=cv.getContext("2d");
 const fmt=n=>n.toLocaleString("en-GB");
-const pct=x=>x<0.0995?(100*x).toFixed(1)+"%":Math.round(100*x)+"%";
 const wiki=t=>"https://en.wikipedia.org/wiki/"+encodeURIComponent(t.replace(/ /g,"_"));
 function el(tag,cls,txt){const e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e;}
-function link(t,label){const a=el("a",null,label||t); a.href=wiki(t); a.target="_blank"; a.rel="noopener"; return a;}
+function ext(href,label){const a=el("a",null,label); a.href=href; a.target="_blank"; a.rel="noopener"; return a;}
+const flabel=i=>{const f=D.f[i]; return f&&f.e?f.e:"Unlabelled feature "+i;};
 
-/* map: ink dots; a marked item is a charcoal key dot with thin lines to the articles it is compared with */
 function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);return r;}
-function base(r){const pad=18,s=Math.min((r.width-2*pad)/1000,(r.height-2*pad)/1000);return {s,ox:(r.width-1000*s)/2,oy:(r.height-1000*s)/2};}
-function pt(a,r,b){return [(b.ox+a[2]*b.s)*view.k+view.x,(b.oy+a[3]*b.s)*view.k+view.y];}
-function tag(p,text,r){ctx.font="500 14px Barlow, system-ui, sans-serif"; const w=ctx.measureText(text).width; let tx=p[0]+13,ty=p[1]+5; if(tx+w>r.width-8) tx=p[0]-13-w; tx=Math.max(8,tx); ty=Math.min(Math.max(18,ty),r.height-10);
+function base(r){const pad=34,s=Math.min((r.width-2*pad)/1000,(r.height-2*pad)/1000);return {s,ox:(r.width-1000*s)/2,oy:(r.height-1000*s)/2};}
+function pt(p,r,b){return [(b.ox+p.x*b.s)*view.k+view.x,(b.oy+p.y*b.s)*view.k+view.y];}
+function tag(p,text,r,left,dy){ctx.font="500 14px Barlow, system-ui, sans-serif"; const w=ctx.measureText(text).width; let tx=left?p[0]-12-w:p[0]+12,ty=p[1]+5+(dy||0); if(tx+w>r.width-8) tx=p[0]-12-w; tx=Math.max(8,tx); ty=Math.min(Math.max(18,ty),r.height-10);
   ctx.fillStyle=WHITE; ctx.globalAlpha=.92; ctx.fillRect(tx-5,ty-15,w+10,21); ctx.globalAlpha=1; ctx.fillStyle=INK; ctx.fillText(text,tx,ty);}
 function draw(){ if(!D) return; const r=size(),b=base(r); ctx.clearRect(0,0,r.width,r.height);
-  const rad=Math.max(1.2,Math.min(3.6,1.15*Math.sqrt(view.k)));
-  for(let pass=0;pass<2;pass++) for(const a of D.arts){ const on=iso<0||a[4]===iso; if((pass===0)===on) continue; const p=pt(a,r,b); if(p[0]<-5||p[1]<-5||p[0]>r.width+5||p[1]>r.height+5) continue;
-    ctx.globalAlpha=on?(mark?.28:(iso<0?.42:.8)):.1; ctx.fillStyle=on?INK:FAINT; ctx.beginPath(); ctx.arc(p[0],p[1],rad,0,6.283); ctx.fill(); }
+  D.p.forEach(p=>{ const on=iso<0||p.d===iso; const q=pt(p,r,b); ctx.globalAlpha=on?(mark?.3:.75):.14; ctx.fillStyle=on?INK:FAINT; ctx.beginPath(); ctx.arc(q[0],q[1],4,0,6.283); ctx.fill(); });
   ctx.globalAlpha=1;
-  if(mark){ const S=D.arts[mark.i], ps=pt(S,r,b); ctx.strokeStyle=INK; ctx.lineWidth=1; ctx.globalAlpha=.5;
-    for(const j of mark.w){const q=pt(D.arts[j],r,b); ctx.beginPath(); ctx.moveTo(ps[0],ps[1]); ctx.lineTo(q[0],q[1]); ctx.stroke();}
+  if(mark){ const S=D.p[mark.i], ps=pt(S,r,b); ctx.strokeStyle=INK; ctx.lineWidth=1; ctx.globalAlpha=.5;
+    for(const j of mark.w){const q=pt(D.p[j],r,b); ctx.beginPath(); ctx.moveTo(ps[0],ps[1]); ctx.lineTo(q[0],q[1]); ctx.stroke();}
     ctx.globalAlpha=1;
-    for(const j of mark.w){const q=pt(D.arts[j],r,b); ctx.fillStyle=INK; ctx.strokeStyle=WHITE; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(q[0],q[1],4.5,0,6.283); ctx.fill(); ctx.stroke();}
+    for(const j of mark.w){const q=pt(D.p[j],r,b); ctx.fillStyle=INK; ctx.strokeStyle=WHITE; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(q[0],q[1],5,0,6.283); ctx.fill(); ctx.stroke();}
     ctx.fillStyle=KEY; ctx.strokeStyle=WHITE; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(ps[0],ps[1],8,0,6.283); ctx.fill(); ctx.stroke();
-    if(mark.named) for(const j of mark.w) tag(pt(D.arts[j],r,b),D.arts[j][0],r);
-    tag(ps,S[0],r); } }
-function zoomAt(f,cx,cy){const k=Math.min(40,Math.max(1,view.k*f)); f=k/view.k; view.x=cx-(cx-view.x)*f; view.y=cy-(cy-view.y)*f; view.k=k; if(k===1){view.x=0;view.y=0;} draw();}
+    if(mark.w.length){ const q=pt(D.p[mark.w[0]],r,b); const near=Math.hypot(q[0]-ps[0],q[1]-ps[1])<70; tag(q,D.p[mark.w[0]].t,r,q[0]<ps[0],near?(q[1]<ps[1]?-16:16):0); }
+    tag(ps,S.t,r,mark.w.length&&pt(D.p[mark.w[0]],r,b)[0]>=ps[0]); } }
+function zoomAt(f,cx,cy){const k=Math.min(12,Math.max(1,view.k*f)); f=k/view.k; view.x=cx-(cx-view.x)*f; view.y=cy-(cy-view.y)*f; view.k=k; if(k===1){view.x=0;view.y=0;} draw();}
 const ptrs=new Map(); let moved=0,pinch=0;
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;if(ptrs.size===2){const v=[...ptrs.values()];pinch=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);}});
 cv.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)){ if(e.pointerType==="mouse") hover(e.offsetX,e.offsetY); return; }
@@ -418,117 +309,76 @@ cv.addEventListener("keydown",e=>{const r=cv.getBoundingClientRect(),s=40; if(e.
 $("zin").onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.5,r.width/2,r.height/2);};
 $("zout").onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1/1.5,r.width/2,r.height/2);};
 $("zreset").onclick=()=>{view={k:1,x:0,y:0};draw();};
-function hover(x,y){ if(!D) return; const r=cv.getBoundingClientRect(),b=base(r); let best=null,bd=18*18;
-  for(const a of D.arts){ if(iso>=0&&a[4]!==iso) continue; const p=pt(a,r,b),d=(p[0]-x)**2+(p[1]-y)**2; if(d<bd){bd=d;best=a;} }
-  const t=$("tip"); if(!best){t.hidden=true;return;} t.hidden=false; t.textContent=""; t.append(el("strong",null,best[0]),el("small",null,"  "+D.domains[best[1]])); }
-function legend(){ const L=$("legend"); const n=new Array(8).fill(0); for(const a of D.arts) n[a[4]]++;
-  GROUPS.forEach((g,i)=>{const b=el("button","btn"); b.type="button"; b.setAttribute("aria-pressed","false"); b.append(g,el("small",null,fmt(n[i])));
+function hover(x,y){ if(!D) return; const r=cv.getBoundingClientRect(),b=base(r); let best=null,bd=22*22;
+  for(const p of D.p){ if(iso>=0&&p.d!==iso) continue; const q=pt(p,r,b),d=(q[0]-x)**2+(q[1]-y)**2; if(d<bd){bd=d;best=p;} }
+  const t=$("tip"); if(!best){t.hidden=true;return;} t.hidden=false; t.textContent=""; t.append(el("strong",null,best.t+", "+best.h),el("small",null,"  "+best.l.slice(0,2).join(" · "))); }
+function legend(){ const L=$("legend"); const n=D.domains.map(()=>0); D.p.forEach(p=>n[p.d]++);
+  D.domains.forEach((g,i)=>{const b=el("button","btn"); b.type="button"; b.setAttribute("aria-pressed","false"); b.append(g,el("small",null,String(n[i])));
     b.onclick=()=>{iso=iso===i?-1:i; [...L.children].forEach((x,j)=>x.setAttribute("aria-pressed",j===iso?"true":"false")); $("tip").hidden=true; draw();}; L.append(b);}); }
 
-/* one list renderer shared by the four views */
 function closeOpen(ol){ ol.querySelectorAll(".row[aria-expanded=true]").forEach(x=>{x.setAttribute("aria-expanded","false"); const d=x.nextElementSibling; if(d) d.remove();}); }
 function makeRow(ol,parts,buildDetail,markFor){ const li=el("li"); const b=el("button","row"); b.type="button"; b.setAttribute("aria-expanded","false");
   const nm=el("span","names"); parts.names.forEach(x=>nm.append(typeof x==="string"?x:el("em",null,x.em)));
-  const mt=el("span","meta"); parts.meta.forEach(m=>{ if(!m) return; const s=el("span",m.cls||null); if(m.dot) s.append(el("i","dot "+m.dot)); s.append(m.text); mt.append(s); });
+  const mt=el("span","meta"); parts.meta.forEach(m=>{ if(!m) return; mt.append(el("span",m.cls||null,m.text)); });
   b.append(nm,el("span","score",parts.score||""),mt); li.append(b);
   b.onclick=()=>{ const open=b.getAttribute("aria-expanded")==="true"; closeOpen(ol); if(open){mark=null;draw();return;}
     b.setAttribute("aria-expanded","true"); const d=el("div","detail"); buildDetail(d); li.append(d); mark=markFor(); draw(); };
   ol.append(li); }
 function block(d,label,text){ const w=el("div"); w.append(el("span","label",label),el("p",null,text)); d.append(w); }
-function peers(d,label,items){ d.append(el("span","label",label)); const ul=el("ul"); items.forEach(([t,sub])=>{const it=el("li"); it.append(link(t)); if(sub) it.append(el("span",null,sub)); ul.append(it);}); d.append(ul); }
-function emptyRow(ol,msg){ ol.append(el("li","empty",msg)); }
 
-/* Inside a model */
-function nrender(){ const q=$("nq").value.trim().toLowerCase(), ol=$("nla"); ol.textContent="";
-  const dull=r=>/definition|descripti|taxonomy|classif|explanation|enumerat|listing/.test(r.l.join(" "))?1:0;
-  let L=M.rows.filter(r=>!q||D.arts[r.a][0].toLowerCase().includes(q)||r.l.join(" ").includes(q));
-  if($("nsort").value==="az") L.sort((x,y)=>D.arts[x.a][0].localeCompare(D.arts[y.a][0])); else L.sort((x,y)=>dull(x)-dull(y)||((y.nb[0]||[0,0])[1])-((x.nb[0]||[0,0])[1]));
-  $("ncount").textContent=L.length?fmt(L.length)+" passages. Passages filed as a text type, such as a definition, are listed last.":"";
-  if(!L.length) emptyRow(ol,"No passages match. Clear the search box.");
-  L.forEach(r=>{ const a=D.arts[r.a];
-    makeRow(ol,{names:[a[0],{em:r.h}],score:r.nb.length?r.nb[0][1].toFixed(2):"",meta:[{text:D.domains[a[1]]},{text:r.l.join(" · "),cls:"ph"}]},d=>{
-      block(d,"Passage given to the model",r.t+" Set the subject aside. In general terms, this is a case of");
-      const two=el("div","two"); const c1=el("div"), c2=el("div");
-      c1.append(el("span","label","Activation at the word \"of\", translated"),el("p",null,r.of)); c2.append(el("span","label","Activation at the start of the reply, translated"),el("p",null,r.st)); two.append(c1,c2); d.append(two);
-      d.append(el("p","explainline","Each paragraph is the translator's description of one activation. The quoted words after \"a noun like\" are what the model is expected to say next. Those quoted words are the phrases on the row."));
-      if(r.nb.length) peers(d,"Passages in other domains with the most similar phrases",r.nb.map(n=>{const o=M.rows[n[0]]; return [D.arts[o.a][0],o.h+". "+o.l.join(" · ")+" ("+n[1].toFixed(2)+")"];}));
-      else d.append(el("p","explainline","No passage in another domain had phrases scoring 0.45 or more against these."));
-    },()=>({i:r.a,w:r.nb.map(n=>M.rows[n[0]].a),named:true})); }); }
+function prender(){ const q=$("pq").value.trim().toLowerCase(), ol=$("pas"); ol.textContent="";
+  let L=D.p.map((p,i)=>[p,i]).filter(([p])=>!q||p.t.toLowerCase().includes(q)||p.l.join(" ").includes(q));
+  if($("psort").value==="az") L.sort((a,b)=>a[0].t.localeCompare(b[0].t)); else L.sort((a,b)=>b[0].bx-a[0].bx);
+  $("pcount").textContent=L.length?fmt(L.length)+" passages":"";
+  if(!L.length) ol.append(el("li","empty","No passages match. Clear the search box."));
+  L.forEach(([p,i])=>{
+    makeRow(ol,{names:[p.t,{em:p.h}],score:p.bx>=0.2?p.bx.toFixed(2):"",meta:[{text:D.domains[p.d]},{text:p.l.join(" · "),cls:"ph"}]},d=>{
+      d.append(el("span","label","Closest passages by shared features"));
+      if(!p.nb.length) d.append(el("p","explainline","No other passage scored 0.2 or more against this one."));
+      const ul=el("ul");
+      p.nb.forEach(n=>{ const o=D.p[n[0]]; const it=el("li"); it.append(el("strong",null,o.t+", "+o.h+" ("+n[1].toFixed(2)+")"));
+        it.append(el("span",null,D.domains[o.d]+(o.d===p.d?", same subject area":"")));
+        it.append(el("span",null,"Shared features: "+n[2].map(flabel).join("; "))); ul.append(it); });
+      d.append(ul);
+      d.append(el("span","label","Strongest features for this passage"));
+      const fl=el("ul"); p.top.forEach(([fi,v])=>{ const it=el("li"); it.append(ext(NP+fi,flabel(fi))); it.append(el("span",null,"strength "+fmt(v)+", active for "+D.f[fi].p.length+" of "+D.p.length+" passages")); fl.append(it); }); d.append(fl);
+      d.append(el("p","explainline",p.nf+" of this passage's active features were used for matching. Each feature name links to its page on Neuronpedia."));
+      block(d,"Text given to both models",p.txt+" Set the subject aside. In general terms, this is a case of");
+      const two=el("div","two"), c1=el("div"), c2=el("div");
+      c1.append(el("span","label","27B activation at \"of\", translated"),el("p",null,p.of)); c2.append(el("span","label","27B activation at the start of its reply, translated"),el("p",null,p.st)); two.append(c1,c2); d.append(two);
+      const lp=el("p"); lp.append(ext(wiki(p.t),"Open "+p.t+" on Wikipedia")); d.append(lp);
+    },()=>({i:i,w:p.nb.map(n=>n[0])})); }); }
 
-/* Gaps */
-const VERD={t:"Thin in research too",m:"Somewhat thinner in research",s:"Covered in research",u:"Not checked against research"};
-let glist=[],gshown=40;
-function gapply(){ const q=$("gq").value.trim().toLowerCase(),lens=+$("glens").value,dom=+$("gdom").value,nop=$("gplace").checked,chk=$("gchk").value;
-  glist=G.gaps.filter(g=>{const a=D.arts[g.i]; if(lens>=0&&g.l!==lens) return false; if(dom>=0&&a[1]!==dom) return false; if(nop&&dom!==2&&a[1]===2) return false; if(chk&&g.c!==chk) return false; if(q&&!a[0].toLowerCase().includes(q)) return false; return true;});
-  const s=$("gsort").value; if(s==="ment") glist=glist.slice().sort((x,y)=>x.r-y.r||y.v-x.v); if(s==="few") glist=glist.slice().sort((x,y)=>(x.k===undefined?1e12:x.k)-(y.k===undefined?1e12:y.k)||y.v-x.v);
-  gshown=40; grender(); }
-function grender(){ const ol=$("gaps"); ol.textContent=""; $("gcount").textContent=glist.length?fmt(glist.length)+" gaps match":"";
-  if(!glist.length) emptyRow(ol,"No gaps match these filters. Clear the search box or pick Any topic.");
-  glist.slice(0,gshown).forEach(g=>{ const a=D.arts[g.i], lens=G.lenses[g.l];
-    makeRow(ol,{names:[a[0],{em:"has no section on"},lens],score:g.v+"/25",meta:[{text:D.domains[a[1]]},{text:g.m===0?"key words absent from the article":"key words appear "+g.m+(g.m===1?" time":" times")+" in the article"},{text:VERD[g.c]||VERD.u,dot:g.c==="t"?"ok":g.c==="m"?"mid":null}]},d=>{
-      d.append(el("p",null,g.v+" of the 25 articles most similar to "+a[0]+" have a section whose heading matches "+lens+". "+a[0]+" has none."));
-      if(g.n!==undefined&&g.c!=="u") d.append(el("p",null,"Research check: about "+pct(g.s)+" of the "+fmt(g.n)+" English-language papers with \""+a[0]+"\" in the title are classed in fields matching "+lens+", roughly "+fmt(g.k)+(g.k===1?" paper":" papers")+". Across the "+g.pn+" neighbours checked, the median share is "+pct(g.pm)+". Highest: "+g.pe.slice(0,4).map(e=>D.arts[e[0]][0]+" "+pct(e[1])).join(", ")+"."));
-      else d.append(el("p",null,"Research check not run: "+(g.why||"no data")+"."));
-      peers(d,"Neighbours that have the section, with the heading that matched",g.w.map((j,n)=>[D.arts[j][0],g.x[n]||""]));
-      const p=el("p"); p.append(link(a[0],"Open "+a[0]+" on Wikipedia")); d.append(p);
-    },()=>({i:g.i,w:g.w})); });
-  $("gmore").hidden=gshown>=glist.length; }
-$("gmore").onclick=()=>{gshown+=40;grender();};
-
-/* Research gaps */
-let rlist=[],rshown=40;
-function rapply(){ const q=$("rq").value.trim().toLowerCase(),dom=+$("rdom").value;
-  rlist=R.gaps.filter(g=>{const a=D.arts[g.i]; if(dom>=0&&a[1]!==dom) return false; if(q&&!a[0].toLowerCase().includes(q)) return false; return true;});
-  if($("rsort").value==="few") rlist=rlist.slice().sort((x,y)=>x.k-y.k); rshown=40; rrender(); }
-function rrender(){ const ol=$("res"); ol.textContent=""; $("rcount").textContent=rlist.length?fmt(rlist.length)+" research gaps match":"";
-  if(!rlist.length) emptyRow(ol,"No research gaps match these filters. Clear the search box or pick Any domain.");
-  rlist.slice(0,rshown).forEach(g=>{ const a=D.arts[g.i];
-    makeRow(ol,{names:[a[0],{em:"has a low share in"},g.f],score:pct(g.s),meta:[{text:D.domains[a[1]]},{text:"neighbours' median "+pct(g.pm)},{text:"roughly "+fmt(g.k)+" of "+fmt(g.n)+" papers"}]},d=>{
-      d.append(el("p",null,pct(g.s)+" of the "+fmt(g.n)+" papers with \""+a[0]+"\" in the title are classed under "+g.f+", roughly "+fmt(g.k)+" papers. "+g.more+" of the 25 most similar subjects have at least three times that share."));
-      peers(d,"Neighbours with the highest share in this field",g.pe.map(e=>[D.arts[e[0]][0],pct(e[1])+" of its papers"]));
-      const p=el("p"); p.append(link(a[0],"Open "+a[0]+" on Wikipedia")); d.append(p);
-    },()=>({i:g.i,w:g.pe.map(e=>e[0])})); });
-  $("rmore").hidden=rshown>=rlist.length; }
-$("rmore").onclick=()=>{rshown+=40;rrender();};
-
-/* Close pairs */
-let list=[],shown=40;
-function apply(){ const q=$("q").value.trim().toLowerCase(),dom=+$("dom").value,cross=$("cross").checked,gen=$("gen").checked;
-  list=D.pairs.filter(p=>{ if(cross&&!p.x) return false; if(gen&&p.g) return false; const A=D.arts[p.a],B=D.arts[p.b]; if(dom>=0&&A[1]!==dom&&B[1]!==dom) return false; if(q&&!A[0].toLowerCase().includes(q)&&!B[0].toLowerCase().includes(q)) return false; return true; });
-  const s=$("sort").value; if(s==="far") list=list.slice().sort((a,b)=>a.sh-b.sh||b.s-a.s); if(s==="words") list=list.slice().sort((a,b)=>(b.s-1.5*b.l)-(a.s-1.5*a.l));
-  shown=40; render(); }
-function render(){ const ol=$("pairs"); ol.textContent=""; $("count").textContent=list.length?fmt(list.length)+" pairs match":"";
-  if(!list.length) emptyRow(ol,"No pairs match these filters. Clear the search box or untick a filter.");
-  list.slice(0,shown).forEach(p=>{ const A=D.arts[p.a],B=D.arts[p.b];
-    makeRow(ol,{names:[A[0],{em:"and"},B[0]],score:p.s.toFixed(2),meta:[{text:D.domains[A[1]]+" and "+D.domains[B[1]]},{text:p.sh===0?"no shared links":p.sh+(p.sh===1?" shared link":" shared links")},{text:Math.round(p.l*100)+"% shared vocabulary"}]},d=>{
-      const two=el("div","two");
-      for(const [a,h,t] of [[A,p.ha,p.ta],[B,p.hb,p.tb]]){ const c=el("div"); c.append(el("span","label",a[0]+". "+(h||"Lead section")),el("p",null,t)); const lp=el("p"); lp.append(link(a[0],"Open the article on Wikipedia")); c.append(lp); two.append(c); }
-      d.append(two); d.append(el("p","explainline","The small model scored these two passages "+p.s.toFixed(2)+" out of 1. Neither article links to the other."));
-    },()=>({i:p.a,w:[p.b],named:true})); });
-  $("more").hidden=shown>=list.length; }
-$("more").onclick=()=>{shown+=40;render();};
+let flist=[],fshown=40;
+function fapply(){ const q=$("fq").value.trim().toLowerCase(),min=+$("fmin").value,lab=$("flab").checked;
+  flist=Object.keys(D.f).map(i=>[i,D.f[i]]).filter(([i,f])=>{ if(f.nd<min) return false; if(lab&&!f.e) return false; if(q&&!(f.e||"").toLowerCase().includes(q)&&!f.p.some(x=>D.p[x[0]].t.toLowerCase().includes(q))) return false; return true; });
+  const s=$("fsort").value; flist.sort((a,b)=>s==="few"?(a[1].p.length-b[1].p.length||b[1].nd-a[1].nd):s==="many"?(b[1].p.length-a[1].p.length):(b[1].nd-a[1].nd||a[1].p.length-b[1].p.length));
+  fshown=40; frender(); }
+function frender(){ const ol=$("fea"); ol.textContent=""; $("fcount").textContent=flist.length?fmt(flist.length)+" features match":"";
+  if(!flist.length) ol.append(el("li","empty","No features match these filters. Clear the search box or widen the spread."));
+  flist.slice(0,fshown).forEach(([i,f])=>{
+    makeRow(ol,{names:[flabel(i)],score:String(f.p.length),meta:[{text:f.nd+(f.nd===1?" subject area":" subject areas")},{text:f.p.slice(0,5).map(x=>D.p[x[0]].t).join(" · ")+(f.p.length>5?" …":""),cls:"ph"}]},d=>{
+      d.append(el("p",null,"Feature "+i+" was active at the word \"of\" for "+f.p.length+" of the "+D.p.length+" passages, from "+f.nd+(f.nd===1?" subject area.":" subject areas.")));
+      d.append(el("span","label","Passages, strongest first")); const ul=el("ul");
+      f.p.forEach(([n,v])=>{ const o=D.p[n]; const it=el("li"); it.append(el("strong",null,o.t+", "+o.h)); it.append(el("span",null,D.domains[o.d]+". Strength "+fmt(v))); it.append(el("span",null,o.l.slice(0,3).join(" · "))); ul.append(it); }); d.append(ul);
+      const lp=el("p"); lp.append(ext(NP+i,"Open this feature on Neuronpedia")); d.append(lp);
+    },()=>({i:f.p[0][0],w:f.p.slice(1).map(x=>x[0])})); });
+  $("fmore").hidden=fshown>=flist.length; }
+$("fmore").onclick=()=>{fshown+=40;frender();};
 
 function debounce(id,fn){let t; $(id).addEventListener("input",()=>{clearTimeout(t);t=setTimeout(fn,150);});}
-debounce("nq",nrender); debounce("gq",gapply); debounce("rq",rapply); debounce("q",apply);
-$("nsort").addEventListener("change",nrender);
-for(const id of ["glens","gdom","gsort","gplace","gchk"]) $(id).addEventListener("change",gapply);
-for(const id of ["rdom","rsort"]) $(id).addEventListener("change",rapply);
-for(const id of ["dom","sort","cross","gen"]) $(id).addEventListener("change",apply);
-const TABS=[["nla","nlaPanel"],["gaps","gapsPanel"],["res","resPanel"],["pairs","pairsPanel"]];
+debounce("pq",prender); debounce("fq",fapply); $("psort").addEventListener("change",prender);
+for(const id of ["fmin","fsort","flab"]) $(id).addEventListener("change",fapply);
+const TABS=[["pas","pasPanel"],["fea","feaPanel"]];
 function tab(which){ for(const [t,pn] of TABS){ $("tab-"+t).setAttribute("aria-selected",t===which?"true":"false"); $(pn).hidden=t!==which; } mark=null; document.querySelectorAll("ol.rows").forEach(closeOpen); draw(); }
 TABS.forEach(([t])=>{$("tab-"+t).onclick=()=>tab(t);});
 window.addEventListener("resize",draw);
-
-function stats(){ const S=$("stats"); S.textContent="";
-  const items=[[fmt(D.stats.articles),"Articles on the map"],[fmt(D.stats.chunks),"Passages embedded"],[fmt(M.rows.length),"Passages read from inside a model"],[fmt(G.gaps.filter(g=>g.c==="t").length),"Gaps that are thin in research too"]];
-  for(const [n,l] of items){const c=el("div","card stat-card"); c.append(el("span","label",l),el("span","stat",n)); S.append(c);} }
-Promise.all(["data.json","gaps.json","research.json","model.json"].map(f=>fetch(BASE+f))).then(rs=>{ if(rs.some(r=>!r.ok)) throw new Error("load"); return Promise.all(rs.map(r=>r.json())); }).then(([d,g,r,m])=>{
-  D=d;G=g;R=r;M=m; for(const a of D.arts) a[4]=DOM2G[D.domains[a[1]]];
-  D.domains.forEach((n,i)=>{for(const id of ["dom","gdom","rdom"]){const o=el("option",null,n);o.value=i;$(id).append(o);}});
-  G.lenses.forEach((n,i)=>{const o=el("option",null,n);o.value=i;$("glens").append(o);});
-  $("nn").textContent=fmt(M.rows.length); $("ng").textContent=fmt(G.gaps.length); $("nr").textContent=fmt(R.gaps.length); $("np").textContent=fmt(D.pairs.length);
-  stats(); legend(); nrender(); gapply(); rapply(); apply(); draw(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
-}).catch(()=>{ const S=$("stats"); S.textContent=""; const c=el("div","card stat-card"); c.append(el("span","label","The data files did not load"),el("p",null,"Reload the page to try again.")); S.append(c); });
+function stats(){ const S=$("stats"), s=D.stats; S.textContent="";
+  for(const [n,l] of [[fmt(s.passages),"Passages read"],[fmt(s.per_passage),"Features active per passage, on average"],[fmt(s.used),"Features shared by two or more passages"],[fmt(s.cross3),"Labelled features spanning three or more subject areas"]]){const c=el("div","card stat-card"); c.append(el("span","label",l),el("span","stat",n)); S.append(c);} }
+fetch(BASE+"explorer.json").then(r=>{ if(!r.ok) throw new Error("load"); return r.json(); }).then(d=>{ D=d;
+  $("n1").textContent=fmt(D.p.length); $("n2").textContent=fmt(D.stats.cross3);
+  stats(); legend(); prender(); fapply(); draw(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
+}).catch(()=>{ const S=$("stats"); S.textContent=""; const c=el("div","card stat-card"); c.append(el("span","label","The data file did not load"),el("p",null,"Reload the page to try again.")); S.append(c); });
 })();
 </script>
 </body>
