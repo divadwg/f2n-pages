@@ -1,1 +1,44 @@
-[]
+[
+ {
+  "week": "2026-12-14",
+  "rank": 1,
+  "chain": "A mathematical weakness in public-key cryptography now in use",
+  "change": "New chain. Anthropic and OpenAI say they found weaknesses in deployed public-key cryptography and have not said where. Chrome and Edge will stop trusting P-256 certificate authority keys on 15 March 2027, and Ethereum researchers say the BN254 curve should be treated as insecure. One link is our inference: passkeys that sign with P-256.",
+  "source": "https://research.cafesecurity.com/pqc/december-2026/"
+ },
+ {
+  "week": "2026-12-14",
+  "rank": 2,
+  "chain": "An operator on Hilbert space with no invariant subspace",
+  "change": "New chain. A Lean-checked counterexample to the invariant subspace problem on Hilbert space contradicts the 2023 proofs claimed by Enflo and Neville. Two links are not yet reported: the reflexive Banach space case falls with it, and so does the universal-operator route to a proof.",
+  "source": "https://hexagonmath.org/2612.00240v1"
+ },
+ {
+  "week": "2026-12-14",
+  "rank": 3,
+  "chain": "The smooth Poincaré conjecture is false in four dimensions",
+  "change": "New chain, unverified. OpenAI's preprint claims exotic 4-spheres and an exotic 4-ball. One link is not yet reported: the claim that these spheres always need one-handles would answer an old question on Kirby's problem list.",
+  "source": "https://officechai.com/ai/openai-says-it-has-disproved-the-smooth-4d-poincare-conjecture-the-last-open-piece-of-maths-most-famous-shape-problem/"
+ },
+ {
+  "week": "2026-12-14",
+  "rank": 4,
+  "chain": "Matrix multiplication needs n^2.25 steps",
+  "change": "New chain. OpenAI's lower bound of 9/4 rules out exponent 2 and Strassen's asymptotic rank conjecture. Not yet reported: both conjectures of Cohn, Kleinberg, Szegedy and Umans imply exponent 2, so both would be false.",
+  "source": "https://lilting.ch/en/articles/matrix-multiplication-exponent-nine-fourths-openai"
+ },
+ {
+  "week": "2026-12-14",
+  "rank": 5,
+  "chain": "Navier–Stokes solutions can blow up",
+  "change": "Trigger status. Zhen Lei and Xiao Ren posted a shorter, self-contained written proof of the forced blow-up on 1 December. It is the first account of the result by mathematicians outside OpenAI that does not depend on the Lean files.",
+  "source": "https://arxiv.org/abs/2611.41379"
+ },
+ {
+  "week": "2026-12-14",
+  "rank": 6,
+  "chain": "The Riemann hypothesis is proved, for Dirichlet L-functions too",
+  "change": "Trigger status. An independent rebuild of the Lean archive confirms the theorem is Mathlib's statement and uses only the three standard axioms. It answers one published objection and says it is not a certification of the proof.",
+  "source": "https://arxiv.org/abs/2611.37492"
+ }
+]
