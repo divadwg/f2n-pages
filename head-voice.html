@@ -73,7 +73,8 @@ p { margin: 0; max-width: 62ch; }
 .ticks i.now { height: 14px; background: var(--ink); opacity: .45; }
 .listen { color: var(--ink); font-size: 1.12rem; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 640px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stats .lead { grid-column: 1 / -1; }
+@media (min-width: 640px) { .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } .stats .lead { grid-column: auto; } }
 .stats .card { padding: 14px 12px; gap: 4px; }
 .stat { font-weight: 300; font-size: clamp(30px, 9.5vw, 50px); line-height: 1.05; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .stats .note { font-size: 13.5px; line-height: 1.35; }
@@ -82,7 +83,7 @@ p { margin: 0; max-width: 62ch; }
 .chart .zero { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; }
 .chart .tk { stroke: var(--faint); stroke-width: 1; fill: none; }
 .chart text { fill: var(--muted); font: 500 10px var(--font); letter-spacing: .04em; }
-.tune { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 3.4rem; gap: 10px 12px; align-items: center; }
+.tune { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 3.4rem; gap: 10px 12px; align-items: center; }
 .tune output { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
 input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; margin: 0; }
 @media (max-width: 430px) { .stats { gap: 8px; } .stats .card { padding: 12px 10px; } }
@@ -91,7 +92,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
 </head>
 <body>
 <div class="page">
-  <div class="top"><span class="label">Head voice</span><span class="label">Version 3</span></div>
+  <div class="top"><span class="label">Head voice</span><span class="label">Version 4</span></div>
 
   <div class="intro">
     <h1>Hear your voice the way you hear it</h1>
@@ -104,7 +105,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
       <span class="badge"><i class="dot mid" id="rec-dot"></i><span id="rec-status">No recording yet</span></span>
     </div>
     <div class="card">
-      <p class="msg"><i class="dot bad"></i><span>You need headphones for the listening part. A phone speaker plays nothing below about 300 Hz, and the fuller, chestier part of a voice is all down there.</span></p>
+      <p class="msg"><i class="dot mid"></i><span>Works on a phone speaker or on headphones. A small speaker cannot play low rumble, so the test checks what yours can play and uses that.</span></p>
       <p>Tap Record now and say this in your normal speaking voice. About eight seconds is enough.</p>
       <div class="well say">On Tuesday morning I walked down to the lake, bought two coffees and watched the boats come in.</div>
       <div class="row">
@@ -116,7 +117,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
       <input type="file" id="file-pick" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
     </div>
     <p class="note">The page asks for the microphone once. Your recording is worked on inside this browser and is never uploaded.</p>
-    <p class="note">If your headphones are Bluetooth, connect them after you record. While a phone records over Bluetooth it can drop to phone-call sound, which thins the recording. Uncover your ears when you speak, because blocked ears make your own voice boom.</p>
+    <p class="note">If you use Bluetooth headphones, connect them after you record. While a phone records over Bluetooth it can drop to phone-call sound, which thins the recording.</p>
   </section>
 
   <section id="s-match">
@@ -126,16 +127,16 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
-        <span class="label" id="m-round">Round 1 of 12</span>
+        <span class="label" id="m-round">Round 1 of 15</span>
         <span class="ticks" id="m-ticks" aria-hidden="true"></span>
       </div>
-      <p id="m-intro">Say your sentence out loud, then play both versions. Pick the one closer to what you just heard in your head.</p>
-      <p class="listen" id="m-listen">Listen for depth: the low rumble under your voice.</p>
+      <p id="m-intro">Say your sentence out loud. Play the original recording, then versions 1 and 2. Pick the version that moves the original closer to what you heard in your head.</p>
+      <p class="listen" id="m-listen">Listen for size: how low and big the voice sounds.</p>
+      <button class="btn" id="btn-p0" type="button" disabled><span class="tri"></span>Original recording</button>
       <div class="row">
         <button class="btn play" id="btn-p1" type="button" disabled aria-label="Play version 1"><span class="tri"></span>1</button>
         <button class="btn play" id="btn-p2" type="button" disabled aria-label="Play version 2"><span class="tri"></span>2</button>
       </div>
-      <button class="link" id="btn-p0" type="button" disabled>Play the plain recording, to compare</button>
       <div class="row">
         <button class="btn p grow" id="btn-c1" type="button" disabled>1 is closer</button>
         <button class="btn p grow" id="btn-c2" type="button" disabled>2 is closer</button>
@@ -144,7 +145,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
         <button class="link" id="btn-same" type="button" disabled>I can't tell them apart</button>
         <button class="link" id="btn-back" type="button" disabled>Back one round</button>
       </div>
-      <p class="note" id="m-note">Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, nose and size.</p>
+      <p class="note" id="m-note">Each answer halves a range, like an optician swapping lenses. The rounds settle five things in turn: size, nose, warmth, edge and depth.</p>
     </div>
   </section>
 
@@ -163,12 +164,13 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
     </div>
 
     <div class="stats">
-      <div class="card"><span class="label">Depth</span><span class="stat" id="st-0">0.0</span><span class="note">Low rumble, below 250 Hz</span></div>
-      <div class="card"><span class="label">Nose</span><span class="stat" id="st-2">0.0</span><span class="note">Thin, nasal honk, around 1,200 Hz</span></div>
-      <div class="card"><span class="label">Edge</span><span class="stat" id="st-1">0.0</span><span class="note">Crisp s and t, above 2,500 Hz</span></div>
-      <div class="card"><span class="label">Size, %</span><span class="stat" id="st-3">0.0</span><span class="note">Pitch and speed together</span></div>
+      <div class="card lead"><span class="label">Size, %</span><span class="stat" id="st-0">0.0</span><span class="note">Pitch and resonance together, speed unchanged</span></div>
+      <div class="card"><span class="label">Nose</span><span class="stat" id="st-1">0.0</span><span class="note">Thin, nasal honk, around 1,200 Hz</span></div>
+      <div class="card"><span class="label">Warmth</span><span class="stat" id="st-2">0.0</span><span class="note">Chesty fullness, around 500 Hz</span></div>
+      <div class="card"><span class="label">Edge</span><span class="stat" id="st-3">0.0</span><span class="note">Crisp s and t, above 2,500 Hz</span></div>
+      <div class="card"><span class="label">Depth</span><span class="stat" id="st-4">0.0</span><span class="note">Low rumble, below 250 Hz</span></div>
     </div>
-    <p class="note">The numbers are in decibels (dB), the unit for how much a sound is turned up or down. A change of 6 is obvious and a change of 1 is barely audible. Hz is pitch: a low hum is near 100 and a hiss is near 10,000. Size is in percent: at minus 5 the voice plays 5% lower and 5% slower.</p>
+    <p class="note">Size is in percent: at minus 10 the voice sounds like the same person about 10% bigger, lower in pitch and fuller, speaking at the same speed. The other numbers are in decibels (dB), the unit for how much a sound is turned up or down: a change of 6 is obvious and a change of 1 is barely audible. Hz is pitch: a low hum is near 100 and a hiss is near 10,000.</p>
 
     <div class="card">
       <span class="label">Your setting across the range of pitch</span>
@@ -179,10 +181,11 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
     <div class="card">
       <span class="label">Adjust by hand</span>
       <div class="tune">
-        <label for="sl-0">Depth</label><input type="range" id="sl-0" min="-6" max="18" step="0.5" value="0"><output id="so-0" for="sl-0">0.0</output>
-        <label for="sl-2">Nose</label><input type="range" id="sl-2" min="-16" max="8" step="0.5" value="0"><output id="so-2" for="sl-2">0.0</output>
-        <label for="sl-1">Edge</label><input type="range" id="sl-1" min="-24" max="6" step="0.5" value="0"><output id="so-1" for="sl-1">0.0</output>
-        <label for="sl-3">Size</label><input type="range" id="sl-3" min="-12" max="4" step="0.5" value="0"><output id="so-3" for="sl-3">0.0</output>
+        <label for="sl-0">Size</label><input type="range" id="sl-0" min="-30" max="8" step="0.5" value="0"><output id="so-0" for="sl-0">0.0</output>
+        <label for="sl-1">Nose</label><input type="range" id="sl-1" min="-16" max="8" step="0.5" value="0"><output id="so-1" for="sl-1">0.0</output>
+        <label for="sl-2">Warmth</label><input type="range" id="sl-2" min="-6" max="16" step="0.5" value="0"><output id="so-2" for="sl-2">0.0</output>
+        <label for="sl-3">Edge</label><input type="range" id="sl-3" min="-20" max="6" step="0.5" value="0"><output id="so-3" for="sl-3">0.0</output>
+        <label for="sl-4">Depth</label><input type="range" id="sl-4" min="-6" max="18" step="0.5" value="0"><output id="so-4" for="sl-4">0.0</output>
       </div>
       <p class="note">Move a slider, then play "As you hear you" again.</p>
     </div>
@@ -194,7 +197,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
         <button class="btn grow" id="btn-save-head" type="button">Save the head voice clip</button>
         <button class="btn grow" id="btn-save-json" type="button">Save the setting</button>
       </div>
-      <p class="note">The clips save as MP3. The setting saves as a small text file listing three ordinary tone filters, so any audio editor can copy it.</p>
+      <p class="note">The clips save as MP3. The setting saves as a small text file listing a pitch shift and four ordinary tone filters, so any audio editor can copy it.</p>
       <p class="msg" id="save-msg" hidden><i class="dot mid"></i><span></span></p>
     </div>
 
@@ -535,18 +538,22 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 
   // The three tone filters. Each round of the test narrows one of these ranges (gain in dB).
   var DIMS = [
-    { key: 'depth', type: 'lowshelf', freq: 250, lo: -4, hi: 16, stop: 3, listen: 'Listen for depth: the low rumble under your voice.' },
-    { key: 'edge', type: 'highshelf', freq: 2500, lo: -22, hi: 2, stop: 4, listen: 'Listen for edge: how crisp the s and t sounds are.' },
+    { key: 'size', type: 'rate', lo: -24, hi: 4, stop: 4, listen: 'Listen for size: how low and big the voice sounds.' },
     { key: 'nose', type: 'peaking', freq: 1200, q: 0.9, lo: -14, hi: 6, stop: 3, listen: 'Listen for nose: the thin, honky sound in the middle of your voice.' },
-    { key: 'size', type: 'rate', lo: -10, hi: 2, stop: 2, listen: 'Listen for size: how low and slow the voice is.' }
+    { key: 'warmth', type: 'peaking', freq: 500, q: 0.8, lo: -4, hi: 14, stop: 3, listen: 'Listen for warmth: the full, chesty part of your voice.' },
+    { key: 'edge', type: 'highshelf', freq: 2500, lo: -18, hi: 2, stop: 3, listen: 'Listen for edge: how crisp the s and t sounds are.' },
+    { key: 'depth', type: 'lowshelf', freq: 250, lows: true, lo: -4, hi: 16, stop: 3, listen: 'Listen for depth: the low rumble under your voice.' }
   ];
+  var LOW = 4; // the dial a small speaker cannot play
   var TARGET = 0.045;    // level the plain recording is set to; the versions add to or take from it
   var MAXCLIP = 9;       // seconds of the recording used in the test
-  var STORE = 'headvoice.v3';
+  var STORE = 'headvoice.v4';
 
   /* ---------- search: pure functions ---------- */
-  function newSearch() {
-    return { iv: DIMS.map(function (d) { return { lo: d.lo, hi: d.hi }; }), round: 0, dim: 0, history: [] };
+  function newSearch(noLows) {
+    var s = { iv: DIMS.map(function (d) { return noLows && d.lows ? { lo: 0, hi: 0 } : { lo: d.lo, hi: d.hi }; }), round: 0, dim: 0, history: [] };
+    s.total = s.iv.reduce(function (n, v, k) { var w = v.hi - v.lo; return n + (w < DIMS[k].stop ? 0 : Math.floor(Math.log(w / DIMS[k].stop) / Math.LN2 + 1e-9) + 1); }, 0);
+    return s;
   }
   function estimate(s) { return s.iv.map(function (v) { return (v.lo + v.hi) / 2; }); }
   function isDone(s) { return s.iv.every(function (v, k) { return v.hi - v.lo < DIMS[k].stop; }); }
@@ -574,10 +581,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     s.iv = h.iv; s.round = h.round; s.dim = h.dim;
     return s;
   }
-  function totalRounds() {
-    return DIMS.reduce(function (n, d) { return n + Math.floor(Math.log((d.hi - d.lo) / d.stop) / Math.LN2 + 1e-9) + 1; }, 0);
-  }
-  var TOTAL = totalRounds();
+  var TOTAL = newSearch(false).total;
 
   /* ---------- audio ---------- */
   var actx = null;
@@ -625,10 +629,50 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     var lvl = Math.min(TARGET / (Math.sqrt(sum / len) || 1e-6), 0.5 / pk); for (i = 0; i < len; i++) o[i] *= lvl;
     return out;
   }
-  // Run the clip through a setting. The level is left alone, so more depth really is more low sound.
+  // Change the length of a sound without changing its pitch. It is cut into slices of about 40 ms that overlap,
+  // and each slice is lined up with the one before it so the ripples of the voice stay in step.
+  function wsola(x, sr, alpha) {
+    if (Math.abs(alpha - 1) < 0.004) return x;
+    var N = Math.round(0.04 * sr); N -= N % 2;
+    var Hs = N / 2, tol = Math.round(0.012 * sr), D = sr >= 32000 ? 8 : 4, L = x.length;
+    var outLen = Math.floor(L * alpha), out = new Float32Array(outLen + N), win = new Float32Array(N), i, k, n;
+    for (i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    function score(c, ref, step) {
+      var num = 0, den = 1e-9;
+      for (var m = 0; m < N; m += step) { var a = x[c + m], b = x[ref + m]; num += a * b; den += a * a; }
+      return num / Math.sqrt(den);
+    }
+    var pos = 0;
+    for (k = 0; k * Hs < outLen; k++) {
+      var ideal = Math.round(k * Hs / alpha), best = Math.min(Math.max(0, ideal), Math.max(0, L - N)), ref = pos + Hs;
+      if (k > 0 && ref + N <= L) {
+        var lo = Math.max(0, ideal - tol), hi = Math.min(L - N, ideal + tol), bs = -Infinity, c, sc;
+        for (c = lo; c <= hi; c += D) { sc = score(c, ref, D); if (sc > bs) { bs = sc; best = c; } }
+        var lo2 = Math.max(lo, best - D), hi2 = Math.min(hi, best + D); bs = -Infinity;
+        for (c = lo2; c <= hi2; c++) { sc = score(c, ref, 4); if (sc > bs) { bs = sc; best = c; } }
+      }
+      var at = k * Hs;
+      for (n = 0; n < N && best + n < L; n++) out[at + n] += x[best + n] * win[n];
+      pos = best;
+    }
+    return out.subarray(0, outLen);
+  }
+  var stretchCache = new WeakMap();
+  function stretched(src, alpha) {
+    if (Math.abs(alpha - 1) < 0.004) return src;
+    var m = stretchCache.get(src); if (!m) { m = { keys: [] }; stretchCache.set(src, m); }
+    var key = alpha.toFixed(4);
+    if (!m[key]) {
+      var y = wsola(src.getChannelData(0), src.sampleRate, alpha), b = ac().createBuffer(1, y.length, src.sampleRate);
+      b.getChannelData(0).set(y); m[key] = b; m.keys.push(key);
+      if (m.keys.length > 10) delete m[m.keys.shift()];
+    }
+    return m[key];
+  }
+  // Run the clip through a setting. The level is left alone, so more warmth really is more sound.
   function render(src, p) {
-    var sr = src.sampleRate, rate = rateOf(p), o = new OfflineAudioContext(1, Math.ceil(src.length / rate), sr);
-    var s = o.createBufferSource(); s.buffer = src; s.playbackRate.value = rate;
+    var sr = src.sampleRate, rate = rateOf(p), pre = stretched(src, rate), o = new OfflineAudioContext(1, src.length, sr);
+    var s = o.createBufferSource(); s.buffer = pre; s.playbackRate.value = rate;
     var ch = chain(o, p); s.connect(ch.input); ch.output.connect(o.destination); s.start();
     return o.startRendering().then(function (r) {
       var x = r.getChannelData(0), peak = 0, i;
@@ -639,8 +683,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
   // Run a whole file through a setting at 44.1 kHz mono, for export.
   function renderFile(src, p) {
-    var sr = 44100, rate = rateOf(p), len = Math.ceil(src.duration * sr / rate), o = new OfflineAudioContext(1, len, sr);
-    var s = o.createBufferSource(); s.buffer = src; s.playbackRate.value = rate;
+    var sr = 44100, rate = rateOf(p), n = src.length, nc = src.numberOfChannels, mono = new Float32Array(n), c, i;
+    for (c = 0; c < nc; c++) { var d = src.getChannelData(c); for (i = 0; i < n; i++) mono[i] += d[i] / nc; }
+    var y = wsola(mono, src.sampleRate, rate), pre = ac().createBuffer(1, y.length, src.sampleRate); pre.getChannelData(0).set(y);
+    var o = new OfflineAudioContext(1, Math.ceil(src.duration * sr), sr), s = o.createBufferSource();
+    s.buffer = pre; s.playbackRate.value = rate;
     var ch = chain(o, p); s.connect(ch.input); ch.output.connect(o.destination); s.start();
     return o.startRendering().then(function (r) {
       var x = r.getChannelData(0), peak = 0, i;
@@ -718,7 +765,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
 
   /* ---------- state ---------- */
-  var clip = null, isRobot = false, search = null, cur = null, profile = null, rawBuf = null, headBuf = null, applied = null, busy = false, checking = false;
+  var clip = null, isRobot = false, search = null, cur = null, profile = null, rawBuf = null, headBuf = null, applied = null, busy = false, checking = false, noLows = false;
 
   function say(el, text, kind) {
     if (!text) { el.hidden = true; return; }
@@ -819,23 +866,24 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     $('s-result').hidden = true;
     return render(clip, zeros()).then(function (r) { rawBuf = r; return soundCheck(); });
   }
-  var INTRO = 'Say your sentence out loud, then play both versions. Pick the one closer to what you just heard in your head.';
-  var NOTE = 'Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, nose and size.';
+  var INTRO = 'Say your sentence out loud. Play the original recording, then versions 1 and 2. Pick the version that moves the original closer to what you heard in your head.';
+  var NOTE = 'Each answer halves a range, like an optician swapping lenses. The rounds settle five things in turn: size, nose, warmth, edge and depth.';
+  var NOTE_SPK = 'Your speaker cannot play the low rumble, so the test leaves that dial alone. The rounds settle the four things a small speaker can play: size, nose, warmth and edge.';
   function labels(check) {
     $('btn-c1').textContent = check ? 'Yes, clearly' : '1 is closer';
     $('btn-c2').textContent = check ? 'No, about the same' : '2 is closer';
     $('btn-same').textContent = "I can't tell them apart";
     $('btn-same').hidden = $('btn-back').hidden = $('btn-p0').hidden = check;
     $('m-intro').textContent = check ? 'First, check that what you are listening on can play the part of the sound this test changes.' : INTRO;
-    $('m-note').textContent = NOTE;
+    $('m-note').textContent = noLows && !check ? NOTE_SPK : NOTE;
   }
   // 1 is the plain recording, 2 has the low part turned far up. Hearing no difference means the headphones or speaker cannot play low sound.
   function soundCheck() {
-    checking = true; busy = true; cur = null; labels(true); setMatchEnabled(false);
+    checking = true; noLows = false; busy = true; cur = null; labels(true); setMatchEnabled(false);
     $('m-round').textContent = 'Sound check'; drawTicks(-1);
     $('m-dot').className = 'dot mid'; $('m-status').textContent = 'Preparing';
-    $('m-listen').textContent = '1 is your plain recording. 2 has the low rumble turned far up. Can you hear a clear difference?';
-    var p = zeros(); p[0] = 16;
+    $('m-listen').textContent = '1 is your plain recording. 2 has the low rumble turned far up. Can you hear a clear difference? On a phone speaker the honest answer is usually no, and the test adapts.';
+    var p = zeros(); p[LOW] = 16;
     return render(clip, p).then(function (b) {
       cur = { bufs: { 1: rawBuf, 2: b }, flip: false, played: { 1: false, 2: false } };
       busy = false; $('m-status').textContent = 'Play 1 and 2'; setMatchEnabled(true);
@@ -865,12 +913,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!cur || busy) return;
     stopPlay();
     if (checking) {
-      if (n === 2) {
-        $('m-dot').className = 'dot bad'; $('m-status').textContent = 'Low sound not heard';
-        $('m-note').textContent = 'What you are listening on is not playing the low part of the sound, so the test cannot work on it. Phone speakers and many small earbuds are like this. Switch to over-ear or well-sealed in-ear headphones, then play 1 and 2 again.';
-        $('btn-same').hidden = false; $('btn-same').textContent = 'Run the test anyway';
-        return;
-      }
+      noLows = n === 2;
+      search = newSearch(noLows); TOTAL = search.total;
       nextRound(); return;
     }
     var pick = n === 0 ? 'same' : ((n === 1) !== cur.flip ? 'a' : 'b');
@@ -944,12 +988,17 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     toMp3(buf).then(function (blob) { return saveFile(name, blob, msg); }).catch(function () { say(msg, 'The MP3 could not be made on this device.', 'bad'); });
   }
   function settingJson() {
+    var size = 0, filters = [];
+    DIMS.forEach(function (d, k) {
+      if (d.type === 'rate') { size = profile[k]; return; }
+      var o = { part: d.key, type: d.type, frequencyHz: d.freq, gainDb: profile[k] }; if (d.q) o.q = d.q; filters.push(o);
+    });
     return JSON.stringify({
       name: 'Head voice setting', made: new Date().toISOString().slice(0, 10),
-      note: 'Three tone filters applied one after the other. Gains are in decibels.',
-      filters: [0, 2, 1].map(function (k) { var d = DIMS[k], o = { part: d.key, type: d.type, frequencyHz: d.freq, gainDb: profile[k] }; if (d.q) o.q = d.q; return o; }),
-      speedPercent: profile[3],
-      speedNote: 'Play the audio at 100 plus speedPercent percent of normal speed with no pitch correction, so pitch and speed drop together.'
+      sizePercent: size, sizeSemitones: +(12 * Math.log(1 + size / 100) / Math.LN2).toFixed(2),
+      sizeNote: 'Shift pitch and resonance together by sizePercent, keeping speed. In an audio editor this is a plain pitch shift of sizeSemitones with formant preservation switched off.',
+      filtersNote: 'Tone filters applied after the shift, one after the other. Gains are in decibels.',
+      filters: filters
     }, null, 2);
   }
 
