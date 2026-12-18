@@ -18,6 +18,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG = '<script src="/pages-nav.js" defer></script>'
+TOP = 3  # how many of the projects kept on f2n.co stay above the pages hosted here
 
 NAV_JS = r"""/* Built by _build/nav.py from _build/pages.json. Edit those, not this file. */
 (function () {
@@ -169,11 +170,14 @@ __CSS__</style>
   </header>
 
   <div id="projects">
+    <div id="projects-top">
+__TOP__
+    </div>
     <div id="projects-here">
 __LOCAL__
     </div>
-    <div id="projects-f2n">
-__F2N__
+    <div id="projects-rest">
+__REST__
     </div>
   </div>
 </main>
@@ -185,8 +189,9 @@ __F2N__
 </footer>
 
 <script>
-/* The second half of the list is kept on f2n.co and edited at f2n.co/addproject.
-   The copy above was current when this page was built; this swaps in the live list. */
+/* The projects kept on f2n.co are edited at f2n.co/addproject. The first __TOPN__ of them lead the
+   list and the others follow the pages hosted here. The copy above was current when this page
+   was built; this swaps in the live list. */
 (function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -197,7 +202,7 @@ __F2N__
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (list) {
       if (!Array.isArray(list) || !list.length) return;
-      document.getElementById("projects-f2n").innerHTML = list.map(function (p) {
+      var draw = function (p) {
         var href = p.page ? "https://f2n.co/" + p.page : (p.url || "");
         var attrs = p.page ? ' class="is-local"' : ' target="_blank" rel="noopener"';
         var name = href
@@ -205,7 +210,9 @@ __F2N__
           : esc(p.name);
         return '<article class="plist__item"><h2 class="plist__name">' + name +
                '</h2><p class="plist__desc">' + esc(p.description) + "</p></article>";
-      }).join("");
+      };
+      document.getElementById("projects-top").innerHTML = list.slice(0, __TOPN__).map(draw).join("");
+      document.getElementById("projects-rest").innerHTML = list.slice(__TOPN__).map(draw).join("");
     })
     .catch(function () {});
 })();
@@ -256,12 +263,15 @@ def main():
     with open(os.path.join(ROOT, "_build", "f2n-site.css"), encoding="utf-8") as f:
         css = f.read()
     local = "\n".join(item(p["title"], p.get("description") or p["blurb"], "/" + p["slug"], True) for p in pages)
-    others = "\n".join(
+    others = [
         item(p["name"], p.get("description", ""), "https://f2n.co/" + p["page"] if p.get("page") else p.get("url", ""), bool(p.get("page")))
         for p in f2n_projects()
-    )
+    ]
+    page = (INDEX.replace("__CSS__", css).replace("__LOCAL__", local)
+            .replace("__TOP__", "\n".join(others[:TOP])).replace("__REST__", "\n".join(others[TOP:]))
+            .replace("__TOPN__", str(TOP)))
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(INDEX.replace("__CSS__", css).replace("__LOCAL__", local).replace("__F2N__", others))
+        f.write(page)
 
     added = []
     for p in pages:

@@ -316,6 +316,14 @@ button {
   </header>
 
   <div id="projects">
+    <div id="projects-top">
+      <article class="plist__item"><h2 class="plist__name"><a href="https://oxano.co/" target="_blank" rel="noopener">Oxano</a></h2><p class="plist__desc">Oxano is a shared drive for AI agents. It holds your facts, recipes, runs and outputs as files any model can read and update. Each kind of file has a schema, and the drive comes with the tools that act on them, run a recipe, verify an answer, choose a model, and the views that show them. People use the same drive through those views, in Oxano&#x27;s chat and camera or inside Claude, ChatGPT, Gemini and Grok. For companies it is how AI rolls out with data sovereignty, any model without lock-in, token cost allocation and carbon reporting.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://f2n.co/narrative-spectrum" target="_blank" rel="noopener">Narrative Spectrum Investment</a></h2><p class="plist__desc">With a decade of experience tracking trends and theses for Venture Capital, this is an attempt to look at the shape of the narratives  for each of our current theses and apply them as a whole to our portfolio in public markets.
+
+Its based on an idea outlined here:
+https://newsletter.f2n.co/p/f2n-narrative-spectrum-investment</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://evolvingagent.f2n.co" target="_blank" rel="noopener">Evolving Agent</a></h2><p class="plist__desc">A continuing project testing various methods of automatic self-improvement of AI LLM systems at the inference side.</p></article>
+    </div>
     <div id="projects-here">
       <article class="plist__item"><h2 class="plist__name"><a href="/ai-diffusion-race" class="is-local">AI diffusion race</a></h2><p class="plist__desc">An animated race from 2027 to 2042 showing how fast AI&#x27;s output reaches eight sectors of the real economy, from houses and lawsuits to medicines and mines. Each sector lets work through only as fast as its slowest stage, so most of what AI prepares waits in a queue. A funnel for each sector shows where it gets stuck.</p></article>
       <article class="plist__item"><h2 class="plist__name"><a href="/ai-discovery-ledger" class="is-local">Knock-on Ledger</a></h2><p class="plist__desc">When an AI system proves or finds something, other claims that people relied on can stop being true. This page follows those chains: the result, what it makes false, and what loses its footing after that. Updated weekly.</p></article>
@@ -326,13 +334,7 @@ button {
       <article class="plist__item"><h2 class="plist__name"><a href="/dot-by-dot" class="is-local">Dot by Dot</a></h2><p class="plist__desc">A maths practice game for people who see numbers as patterns and for people with dyscalculia (number dyslexia). Nine untimed mini-games cover number sense, adding and taking away, multiplication, money, clock reading, unit conversion and simple equations. Every number is shown as countable dots.</p></article>
       <article class="plist__item"><h2 class="plist__name"><a href="/top-microdrama-plots" class="is-local">Top Microdrama Plots</a></h2><p class="plist__desc">Which microdrama plots chart most and score best in late 2026, with evidence, market differences and what is changing.</p></article>
     </div>
-    <div id="projects-f2n">
-      <article class="plist__item"><h2 class="plist__name"><a href="https://oxano.co/" target="_blank" rel="noopener">Oxano</a></h2><p class="plist__desc">Oxano is a shared drive for AI agents. It holds your facts, recipes, runs and outputs as files any model can read and update. Each kind of file has a schema, and the drive comes with the tools that act on them, run a recipe, verify an answer, choose a model, and the views that show them. People use the same drive through those views, in Oxano&#x27;s chat and camera or inside Claude, ChatGPT, Gemini and Grok. For companies it is how AI rolls out with data sovereignty, any model without lock-in, token cost allocation and carbon reporting.</p></article>
-      <article class="plist__item"><h2 class="plist__name"><a href="https://f2n.co/narrative-spectrum" target="_blank" rel="noopener">Narrative Spectrum Investment</a></h2><p class="plist__desc">With a decade of experience tracking trends and theses for Venture Capital, this is an attempt to look at the shape of the narratives  for each of our current theses and apply them as a whole to our portfolio in public markets.
-
-Its based on an idea outlined here:
-https://newsletter.f2n.co/p/f2n-narrative-spectrum-investment</p></article>
-      <article class="plist__item"><h2 class="plist__name"><a href="https://evolvingagent.f2n.co" target="_blank" rel="noopener">Evolving Agent</a></h2><p class="plist__desc">A continuing project testing various methods of automatic self-improvement of AI LLM systems at the inference side.</p></article>
+    <div id="projects-rest">
       <article class="plist__item"><h2 class="plist__name"><a href="http://swysiwyg.com" target="_blank" rel="noopener">SWYSIWYG</a></h2><p class="plist__desc">This app takes the simplicity of slide presentation creation (specifically the functionality developed for Steve Jobs for Keynote) but for HTML websites, allowing for true graphic design and pixel perfect rendering by challenging some of the core assumptions of responsive design.</p></article>
       <article class="plist__item"><h2 class="plist__name"><a href="https://djai.f2n.co" target="_blank" rel="noopener">DJAI</a></h2><p class="plist__desc">An example of an interface to steer generative AI in realtime. It allows mixing of music between two decks that stream music from prompts using Google&#x27;s Lyria.</p></article>
       <article class="plist__item"><h2 class="plist__name"><a href="https://cookette.com" target="_blank" rel="noopener">Cookette</a></h2><p class="plist__desc">Most recipes are variants on a theme, so trawling through them with a regular search engine is massively inefficient. Cookette analyses  more than 100,000 recipes and reduces them to a number of archetypes and variations by ingredient popularity and geography, achieving an effective compression ratio of 200:1 and providing a much better interface.</p></article>
@@ -364,8 +366,9 @@ https://newsletter.f2n.co/p/f2n-narrative-spectrum-investment</p></article>
 </footer>
 
 <script>
-/* The second half of the list is kept on f2n.co and edited at f2n.co/addproject.
-   The copy above was current when this page was built; this swaps in the live list. */
+/* The projects kept on f2n.co are edited at f2n.co/addproject. The first 3 of them lead the
+   list and the others follow the pages hosted here. The copy above was current when this page
+   was built; this swaps in the live list. */
 (function () {
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -376,7 +379,7 @@ https://newsletter.f2n.co/p/f2n-narrative-spectrum-investment</p></article>
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (list) {
       if (!Array.isArray(list) || !list.length) return;
-      document.getElementById("projects-f2n").innerHTML = list.map(function (p) {
+      var draw = function (p) {
         var href = p.page ? "https://f2n.co/" + p.page : (p.url || "");
         var attrs = p.page ? ' class="is-local"' : ' target="_blank" rel="noopener"';
         var name = href
@@ -384,7 +387,9 @@ https://newsletter.f2n.co/p/f2n-narrative-spectrum-investment</p></article>
           : esc(p.name);
         return '<article class="plist__item"><h2 class="plist__name">' + name +
                '</h2><p class="plist__desc">' + esc(p.description) + "</p></article>";
-      }).join("");
+      };
+      document.getElementById("projects-top").innerHTML = list.slice(0, 3).map(draw).join("");
+      document.getElementById("projects-rest").innerHTML = list.slice(3).map(draw).join("");
     })
     .catch(function () {});
 })();

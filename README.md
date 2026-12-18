@@ -6,11 +6,11 @@ Each page is one self-contained HTML file in the repo root. `name.html` is serve
 
 ## Navigation between pages, and the Projects page
 
-The site is served at `projects.f2n.co` and at the older `pages.f2n.co`. Both show the same files.
+The site is served at `projects.f2n.co`. The older `pages.f2n.co` address redirects there, path kept (`vercel.json`).
 
 Every public page ends with one line, `<script src="/pages-nav.js" defer></script>`, which adds a bar at the top and a list at the foot linking to the other pages and back to the full list.
 
-`index.html` is the Projects page that the f2n.co menu points to. It has the f2n.co site look (masthead, list of name and description) and holds one merged list: the pages in this repo first, then the projects kept on f2n.co. That second half is edited at `f2n.co/addproject`. The page carries a copy of it from build time (`_build/f2n-projects.json`) and swaps in the live list from `f2n.co/api/projects` when it loads, so an edit there shows up without a rebuild.
+`index.html` is the Projects page that the f2n.co menu points to. It has the f2n.co site look (masthead, list of name and description) and holds one merged list: the first three projects kept on f2n.co (`TOP` in `_build/nav.py`), then the pages in this repo, then the other f2n.co projects. The f2n.co part is edited at `f2n.co/addproject`. The page carries a copy of it from build time (`_build/f2n-projects.json`) and swaps in the live list from `f2n.co/api/projects` when it loads, so an edit there shows up without a rebuild.
 
 Both files are built from `_build/pages.json` (slug, title, one-line blurb for the bar, longer description for the Projects page):
 
