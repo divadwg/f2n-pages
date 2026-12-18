@@ -1,0 +1,8 @@
+{
+  "name": "f2n-pages",
+  "private": true,
+  "description": "Standalone pages published at pages.f2n.co. The only dependency is the storage library used by api/head-voice.js.",
+  "dependencies": {
+    "@vercel/blob": "^3.0.0"
+  }
+}

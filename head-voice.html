@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Head voice</title>
-<meta name="description" content="Tune a recording of your voice until it sounds the way you hear yourself. Record one sentence, then move six dials by ear (pitch, size, nose, warmth, edge, depth) or let a one-or-two listening test narrow them down. Save the result as MP3, save the setting, and run other audio through it. Everything runs in the browser.">
+<meta name="description" content="Tune a recording of your voice until it sounds the way you hear yourself. Record one sentence, then move eight dials by ear (pitch, size, chest, nose, warmth, edge, depth, room) or let a one-or-two listening test narrow them down. Save the result as MP3, save the setting, and run other audio through it. Everything runs in the browser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). */
@@ -80,6 +80,14 @@ p { max-width: 62ch; }
 .dial input, .dial .note { grid-column: 1 / -1; }
 .dial .note { font-size: 14px; line-height: 1.35; }
 input[type=range] { width: 100%; accent-color: var(--ink); min-height: 36px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 560px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.in { background: var(--well); border: 0; border-radius: 12px; box-shadow: var(--sh-well); padding: 10px 12px; font: 400 16px/1.3 var(--font); color: var(--ink); width: 100%; min-height: 44px; }
+.in:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--ink); }
+.check input { width: 18px; height: 18px; accent-color: var(--ink); flex: none; }
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
 .chart .pt { fill: var(--ink); }
 .chart .zero { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; }
@@ -90,7 +98,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 36px; }
 </head>
 <body>
 <div class="page">
-  <div class="top"><span class="label">Head voice</span><span class="label">Version 5</span></div>
+  <div class="top"><span class="label">Head voice</span><span class="label">Version 6</span></div>
 
   <div class="intro">
     <h1>Hear your voice the way you hear it</h1>
@@ -127,12 +135,14 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 36px; }
         <button class="btn grow" id="btn-raw" type="button" disabled><span class="tri"></span>Original</button>
         <button class="btn p grow" id="btn-head" type="button" disabled><span class="tri"></span>Tuned</button>
       </div>
+      <button class="btn" id="btn-preset" type="button" disabled>Start from the typical setting</button>
+      <p class="note" id="p-note">Looking for shared settings.</p>
     </div>
     <div class="card">
       <div class="row apart"><span class="label">Dials</span><button class="link" id="btn-reset" type="button">Set all back to the original</button></div>
       <div class="dials" id="dials"></div>
     </div>
-    <p class="note">Pitch and size are in percent. The other four are in decibels (dB), the unit for how much a sound is turned up or down: a change of 6 is obvious and a change of 1 is barely audible.</p>
+    <p class="note">Pitch, size, chest and room are in percent. The other four are in decibels (dB), the unit for how much a sound is turned up or down: a change of 6 is obvious and a change of 1 is barely audible.</p>
   </section>
 
   <section id="s-match">
@@ -180,8 +190,28 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 36px; }
         <button class="btn grow" id="btn-save-head" type="button" disabled>Save the tuned clip</button>
         <button class="btn grow" id="btn-save-json" type="button">Save the setting</button>
       </div>
-      <p class="note">The clips save as MP3. The setting saves as a small text file listing a pitch shift, a formant shift (the audio editors' name for the size dial) and four ordinary tone filters, so any audio editor can copy it.</p>
+      <p class="note">The clips save as MP3. The setting saves as a small text file listing every dial in audio editors' terms, so an editor can copy most of it.</p>
       <p class="msg" id="save-msg" hidden><i class="dot mid"></i><span></span></p>
+    </div>
+
+    <div class="card">
+      <span class="label">Add your setting to the shared record</span>
+      <p>Settings that people share teach this page better starting points for voices like theirs. Answer what you like and leave the rest.</p>
+      <div class="fields">
+        <div class="field"><label for="ab-sex">Sex</label>
+          <select class="in" id="ab-sex"><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="ab-age">Age</label>
+          <select class="in" id="ab-age"><option value="">Prefer not to say</option><option value="under 20">Under 20</option><option value="20s">20s</option><option value="30s">30s</option><option value="40s">40s</option><option value="50s">50s</option><option value="60s">60s</option><option value="70 plus">70 or over</option></select></div>
+        <div class="field"><label for="ab-listening">Listening on</label>
+          <select class="in" id="ab-listening"><option value="">Prefer not to say</option><option value="phone speaker">Phone speaker</option><option value="earbuds">Earbuds</option><option value="headphones">Headphones</option><option value="computer speakers">Computer speakers</option></select></div>
+        <div class="field"><label for="ab-close">How close is the tuned voice to the one in your head?</label>
+          <select class="in" id="ab-close"><option value="">Not answered</option><option value="1">Not close</option><option value="2">Partly</option><option value="3">Close</option><option value="4">Spot on</option></select></div>
+      </div>
+      <button class="btn p" id="btn-share" type="button" disabled>Share my setting</button>
+      <label class="check"><input type="checkbox" id="ab-auto">Also share each time I save the setting</label>
+      <p class="note">What is sent: the eight dial values, your answers above, eight numbers measured from your recording (its pitch and how its sound is spread from low to high), today's date, and a random code kept in this browser so that a later share replaces your earlier one. Your recording never leaves this device and nothing identifies you.</p>
+      <button class="link" id="btn-unshare" type="button">Remove what I shared</button>
+      <p class="msg" id="share-msg" hidden><i class="dot mid"></i><span></span></p>
     </div>
 
     <div class="card">
@@ -528,6 +558,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       hint: 'How low the note of your voice is. Minus 10 is nearly two piano keys lower.', listen: 'Listen for pitch: how low the note of the voice is.' },
     { key: 'size', name: 'Size', type: 'size', unit: '%', min: -30, max: 10, lo: -20, hi: 4, stop: 4,
       hint: 'How big the chest and throat behind the voice sound. Lower is bigger and fuller, on the same note.', listen: 'Listen for size: how big the chest behind the voice sounds.' },
+    { key: 'chest', name: 'Chest', type: 'chest', unit: '%', plain: true, step: 5, min: 0, max: 100, lo: 0, hi: 100, stop: 26,
+      hint: 'Rebuilds the low part of your voice as overtones that a small speaker can play. The fullness dial for phone speakers.', listen: 'Listen for chest: how much body sits under the voice.' },
     { key: 'nose', name: 'Nose', type: 'peaking', freq: 1200, q: 0.9, unit: ' dB', min: -16, max: 8, lo: -14, hi: 6, stop: 3,
       hint: 'The thin, honky sound in the middle of a voice. Lower takes it out.', listen: 'Listen for nose: the thin, honky sound in the middle of your voice.' },
     { key: 'warmth', name: 'Warmth', type: 'peaking', freq: 500, q: 0.8, unit: ' dB', min: -6, max: 16, lo: -4, hi: 14, stop: 3,
@@ -535,16 +567,19 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     { key: 'edge', name: 'Edge', type: 'highshelf', freq: 2500, unit: ' dB', min: -20, max: 6, lo: -18, hi: 2, stop: 3,
       hint: 'How crisp the s and t sounds are. Lower is softer.', listen: 'Listen for edge: how crisp the s and t sounds are.' },
     { key: 'depth', name: 'Depth', type: 'lowshelf', freq: 250, lows: true, unit: ' dB', min: -6, max: 18, lo: -4, hi: 16, stop: 3,
-      hint: 'Low rumble under the voice. Only headphones and big speakers play it.', listen: 'Listen for depth: the low rumble under your voice.' }
+      hint: 'Low rumble under the voice. Only headphones and big speakers play it.', listen: 'Listen for depth: the low rumble under your voice.' },
+    { key: 'room', name: 'Room', type: 'room', unit: '%', plain: true, step: 5, min: 0, max: 100, lo: 0, hi: 0, stop: 26, test: false,
+      hint: 'Fades the echo of the room between words. The voice in your head has no room in it.' }
   ];
-  var PITCH = 0, SIZE = 1, LOW = 5;
+  var PITCH = 0, SIZE = 1, CHEST = 2, LOW = 6, ROOM = 7;
   var TARGET = 0.045;    // level the recording is set to; the dials add to or take from it
+  var CHEST_GAIN = 0.75;  // how loud the chest overtones are at 100%
   var MAXCLIP = 9;       // seconds of the recording used
-  var STORE = 'headvoice.v5';
+  var STORE = 'headvoice.v6', ABOUT = 'headvoice.about.v1';
 
   /* ---------- the test's search: pure functions ---------- */
   function newSearch(noLows) {
-    var s = { iv: DIMS.map(function (d) { return noLows && d.lows ? { lo: 0, hi: 0 } : { lo: d.lo, hi: d.hi }; }), round: 0, dim: 0, history: [] };
+    var s = { iv: DIMS.map(function (d) { return d.test === false || (noLows && d.lows) ? { lo: 0, hi: 0 } : { lo: d.lo, hi: d.hi }; }), round: 0, dim: 0, history: [] };
     s.total = s.iv.reduce(function (n, v, k) { var w = v.hi - v.lo; return n + (w < DIMS[k].stop ? 0 : Math.floor(Math.log(w / DIMS[k].stop) / Math.LN2 + 1e-9) + 1); }, 0);
     return s;
   }
@@ -725,14 +760,59 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return out;
   }
 
+  // Fade the echo of the room between words. The loudness is tracked over 10 ms stretches; wherever it falls well below
+  // the level of the speech itself (the gaps, where only the room is still ringing) the sound is turned down further.
+  function dryUp(x, sr, amount) {
+    if (amount < 0.01) return x;
+    var L = x.length, win = Math.max(8, Math.round(0.01 * sr)), env = new Float32Array(L), acc = 0, i, samp = [];
+    for (i = 0; i < L; i++) { acc += x[i] * x[i]; if (i >= win) acc -= x[i - win] * x[i - win]; env[i] = Math.sqrt(Math.max(0, acc) / win); if (i % 97 === 0) samp.push(env[i]); }
+    samp.sort(function (a, b) { return a - b; });
+    var ref = samp[Math.floor(samp.length * 0.9)] || 1e-6, th = ref * 0.3, k = 1.4 * amount, floor = Math.pow(10, -26 * amount / 20);
+    var up = 1 - Math.exp(-1 / (0.004 * sr)), dn = 1 - Math.exp(-1 / (0.07 * sr)), g = 1, out = new Float32Array(L), half = win >> 1;
+    for (i = 0; i < L; i++) {
+      var e = env[Math.min(L - 1, i + half)], tgt = e >= th ? 1 : Math.max(floor, Math.pow(e / th, k));
+      g += (tgt - g) * (tgt > g ? up : dn); out[i] = x[i] * g;
+    }
+    return out;
+  }
+
+  // A few numbers that describe a voice: its usual pitch, how far the pitch moves, and how its sound is spread from low to high.
+  function voiceFeatures(x, sr, an) {
+    var f = [], i, k;
+    for (i = 0; i < an.nf; i++) if (an.vo[i]) f.push(sr / an.per[i]);
+    f.sort(function (a, b) { return a - b; });
+    var med = f.length ? f[f.length >> 1] : 0, spread = f.length > 9 ? 12 * Math.log(f[Math.floor(f.length * 0.9)] / f[Math.floor(f.length * 0.1)]) / Math.LN2 : 0;
+    var N = 2048, re = new Float64Array(N), im = new Float64Array(N), acc = new Float64Array(N / 2), frames = 0, s, len, j;
+    for (s = 0; s + N <= x.length; s += N) {
+      for (i = 0; i < N; i++) { re[i] = x[s + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N)); im[i] = 0; }
+      for (i = 1, j = 0; i < N; i++) { var bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; } }
+      for (len = 2; len <= N; len <<= 1) {
+        var ang = -2 * Math.PI / len;
+        for (i = 0; i < N; i += len) for (k = 0; k < len / 2; k++) {
+          var c = Math.cos(ang * k), sn = Math.sin(ang * k), a = i + k, b = a + len / 2, tr = re[b] * c - im[b] * sn, ti = re[b] * sn + im[b] * c;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+      for (k = 1; k < N / 2; k++) acc[k] += re[k] * re[k] + im[k] * im[k];
+      frames++;
+    }
+    var band = [0, 0, 0, 0], tot = 0, cen = 0;
+    for (k = 1; k < N / 2; k++) { var hz = k * sr / N; if (hz > 8000) break; band[hz < 250 ? 0 : hz < 1000 ? 1 : hz < 2500 ? 2 : 3] += acc[k]; tot += acc[k]; cen += acc[k] * hz; }
+    var db = function (v) { return Math.round(10 * Math.log(v / (tot || 1) + 1e-9) / Math.LN10 * 10) / 10; }, r1 = function (v) { return Math.round(v * 10) / 10; };
+    return { pitchHz: r1(med), spreadSt: r1(spread), low: db(band[0]), mid: db(band[1]), upper: db(band[2]), top: db(band[3]), centroidHz: Math.round(cen / (tot || 1)), secs: r1(x.length / sr) };
+  }
+
   // Pitch and size are done on the samples before the tone filters. To move the resonances by `size` while the note
   // moves by `pitch`: shift the note by pitch / size, shorten the sound by size, then play it slower by size.
-  var markCache = new WeakMap(), preCache = new WeakMap();
-  function marksOf(src) {
-    var m = markCache.get(src);
-    if (!m) { var x = src.getChannelData(0); m = pitchMarks(x, analyse(x, src.sampleRate)); markCache.set(src, m); }
+  var infoCache = new WeakMap(), preCache = new WeakMap();
+  function infoOf(src) {
+    var m = infoCache.get(src);
+    if (!m) { var x = src.getChannelData(0), an = analyse(x, src.sampleRate); m = { marks: pitchMarks(x, an), feat: voiceFeatures(x, src.sampleRate, an) }; infoCache.set(src, m); }
     return m;
   }
+  function marksOf(src) { return infoOf(src).marks; }
+  // The curve that turns a low hum into overtones: it bends the wave unevenly, which adds notes at 2, 3, 4 times the pitch.
+  var CHEST_CURVE = (function () { var n = 2049, c = new Float32Array(n); for (var i = 0; i < n; i++) { var x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(2.5 * (x + 0.6 * Math.abs(x))); } return c; })();
   function ratios(p) { var pr = 1 + p[PITCH] / 100, sz = 1 + p[SIZE] / 100; return { beta: pr / sz, size: sz }; }
   function prepared(src, r) {
     if (Math.abs(r.beta - 1) < 0.004 && Math.abs(r.size - 1) < 0.004) return src;
@@ -745,20 +825,31 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     }
     return m[key];
   }
-  function run(o, pre, rate, p) {
+  function run(o, pre, rate, p, level) {
     var s = o.createBufferSource(); s.buffer = pre; s.playbackRate.value = rate;
-    var ch = chain(o, p); s.connect(ch.input); ch.output.connect(o.destination); s.start();
+    var ch = chain(o, p), sum = o.createGain(); s.connect(ch.input); ch.output.connect(sum);
+    var c = p[CHEST] / 100;
+    if (c > 0.005) {
+      // take only the low part, bend it into overtones, keep the overtones a small speaker can play, and add them in
+      var mk = function (type, f) { var b = o.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = 0.707; return b; };
+      var l1 = mk('lowpass', 260), l2 = mk('lowpass', 260), h1 = mk('highpass', 300), h2 = mk('highpass', 300), l3 = mk('lowpass', 950);
+      var drive = o.createGain(), ws = o.createWaveShaper(), g = o.createGain(), k = TARGET / (level || TARGET);
+      drive.gain.value = 3 * k; ws.curve = CHEST_CURVE; ws.oversample = '4x'; g.gain.value = c * CHEST_GAIN / k;
+      s.connect(l1); l1.connect(l2); l2.connect(drive); drive.connect(ws); ws.connect(h1); h1.connect(h2); h2.connect(l3); l3.connect(g); g.connect(sum);
+    }
+    sum.connect(o.destination); s.start();
     return o.startRendering().then(function (r) {
       var x = r.getChannelData(0), peak = 0, i;
+      if (p[ROOM] > 0.5) x.set(dryUp(x, r.sampleRate, p[ROOM] / 100));
       for (i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > peak) peak = a; }
-      if (peak > 0.98) { var g = 0.98 / peak; for (i = 0; i < x.length; i++) x[i] *= g; }
+      if (peak > 0.98) { var gn = 0.98 / peak; for (i = 0; i < x.length; i++) x[i] *= gn; }
       return r;
     });
   }
   // Run the clip through a setting. The level is left alone, so more warmth really is more sound.
   function render(src, p) {
     var r = ratios(p);
-    return run(new OfflineAudioContext(1, src.length, src.sampleRate), prepared(src, r), r.size, p);
+    return run(new OfflineAudioContext(1, src.length, src.sampleRate), prepared(src, r), r.size, p, TARGET);
   }
   // Run a whole file through a setting at 44.1 kHz mono, for export.
   function renderFile(src, p) {
@@ -767,8 +858,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     var y = mono;
     if (Math.abs(r.beta - 1) >= 0.004) y = psola(y, r.beta, pitchMarks(y, analyse(y, sr)));
     y = wsola(y, sr, r.size);
-    var pre = ac().createBuffer(1, y.length, sr); pre.getChannelData(0).set(y);
-    return run(new OfflineAudioContext(1, Math.ceil(src.duration * 44100), 44100), pre, r.size, p);
+    var pre = ac().createBuffer(1, y.length, sr), sq = 0; pre.getChannelData(0).set(y);
+    for (i = 0; i < n; i += 4) sq += mono[i] * mono[i];
+    return run(new OfflineAudioContext(1, Math.ceil(src.duration * 44100), 44100), pre, r.size, p, Math.sqrt(sq / (n / 4)) || TARGET);
   }
   function resample(buf, sr) {
     var o = new OfflineAudioContext(1, Math.ceil(buf.duration * sr), sr), s = o.createBufferSource();
@@ -849,7 +941,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     el.hidden = false; el.querySelector('span').textContent = text;
     el.querySelector('.dot').className = 'dot ' + (kind || 'mid');
   }
-  function fmt(k, v) { var r = Math.round(v * 2) / 2; return (r > 0 ? '+' : r < 0 ? '\u2212' : '') + Math.abs(r).toFixed(1) + DIMS[k].unit; }
+  function fmt(k, v) { if (DIMS[k].plain) return Math.round(v) + '%'; var r = Math.round(v * 2) / 2; return (r > 0 ? '+' : r < 0 ? '\u2212' : '') + Math.abs(r).toFixed(1) + DIMS[k].unit; }
   function goTo(id) { $(id).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   function untouched() { return profile.every(function (v) { return v === 0; }); }
 
@@ -858,7 +950,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     var h = '';
     DIMS.forEach(function (d, k) {
       h += '<div class="dial"><label for="sl-' + k + '">' + d.name + '</label><output id="so-' + k + '" for="sl-' + k + '"></output>' +
-        '<input type="range" id="sl-' + k + '" min="' + d.min + '" max="' + d.max + '" step="0.5" value="0"><span class="note">' + d.hint + '</span></div>';
+        '<input type="range" id="sl-' + k + '" min="' + d.min + '" max="' + d.max + '" step="' + (d.step || 0.5) + '" value="0"><span class="note">' + d.hint + '</span></div>';
     });
     $('dials').innerHTML = h;
     DIMS.forEach(function (d, k) {
@@ -873,6 +965,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       : isRobot ? 'This is the robot voice. Move a dial and the tuned version plays when you let go. Record your own sentence in step 1 to tune yourself.'
       : 'Play the original, then move a dial. The tuned version plays each time you let go.';
     $('btn-raw').disabled = $('btn-head').disabled = $('btn-save-both').disabled = $('btn-save-head').disabled = !clip;
+    $('btn-share').disabled = !clip || isRobot;
   }
   function paint() {
     DIMS.forEach(function (d, k) { $('sl-' + k).value = profile[k]; $('so-' + k).textContent = fmt(k, profile[k]); });
@@ -967,8 +1060,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 
   /* ---------- step 3: the optional test ---------- */
   var INTRO = 'Say your sentence out loud. Play the original recording, then versions 1 and 2. Pick the version that moves the original closer to what you heard in your head.';
-  var NOTE = 'Each answer halves one dial\'s range. The rounds go through the dials in turn: pitch, size, nose, warmth, edge and depth.';
-  var NOTE_SPK = 'Your speaker cannot play the low rumble, so the test leaves the depth dial alone. The rounds go through the other five in turn: pitch, size, nose, warmth and edge.';
+  var NOTE = 'Each answer halves one dial\'s range. The rounds go through the dials in turn: pitch, size, chest, nose, warmth, edge and depth. Room is left for you to set by hand.';
+  var NOTE_SPK = 'Your speaker cannot play the low rumble, so the test leaves the depth dial alone. The rounds go through pitch, size, chest, nose, warmth and edge. Room is left for you to set by hand.';
   function drawTicks(done) {
     var h = ''; for (var i = 0; i < TOTAL; i++) h += '<i class="' + (i < done ? 'done' : i === done ? 'now' : '') + '"></i>';
     $('m-ticks').innerHTML = h;
@@ -1045,7 +1138,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   function finish() {
     cur = null; setMatchEnabled(false);
     var est = estimate(search).map(function (v) { return Math.round(v * 2) / 2; });
-    if (noLows) est[LOW] = profile[LOW];
+    DIMS.forEach(function (d, k) { if (d.test === false || (noLows && d.lows)) est[k] = profile[k]; });
     profile = est; store(profile); paint();
     $('m-live').hidden = true; $('m-start').hidden = false;
     $('m-start-text').textContent = 'Done. The result is on the dials in step 2. Fine-tune it there by ear.';
@@ -1101,9 +1194,81 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       pitchNote: 'Shift the pitch by pitchSemitones with formants preserved, so speed and resonance stay as they were.',
       sizePercent: profile[SIZE], sizeSemitones: semis(profile[SIZE]),
       sizeNote: 'Then shift the formants (the resonances of throat and chest) by sizeSemitones, keeping pitch and speed. Audio editors call this a formant shift.',
-      filtersNote: 'Tone filters applied last, one after the other. Gains are in decibels.',
-      filters: filters
+      chestPercent: profile[CHEST],
+      chestNote: 'Overtones made from the part of the voice below 260 Hz and added between 300 and 950 Hz. Audio editors call this bass enhancement or a harmonic exciter on the low band.',
+      filtersNote: 'Tone filters applied to the main voice, one after the other. Gains are in decibels.',
+      filters: filters,
+      roomPercent: profile[ROOM],
+      roomNote: 'Applied last: a downward expander that turns the sound down in the gaps between words. 100 is up to 26 dB of reduction.'
     }, null, 2);
+  }
+
+  /* ---------- the shared record ---------- */
+  var about = (function () { try { return JSON.parse(localStorage.getItem(ABOUT) || '{}') || {}; } catch (e) { return {}; } })();
+  if (typeof about.cid !== 'string' || !/^[a-z0-9]{16}$/.test(about.cid)) {
+    var abc = 'abcdefghijklmnopqrstuvwxyz0123456789', rnd = new Uint8Array(16), code = '';
+    (window.crypto || window.msCrypto).getRandomValues(rnd);
+    for (var ci = 0; ci < 16; ci++) code += abc[rnd[ci] % 36];
+    about.cid = code;
+  }
+  function saveAbout() { try { localStorage.setItem(ABOUT, JSON.stringify(about)); } catch (e) {} }
+  var presets = null, presetsFailed = false;
+  var CLASS = { 'phone speaker': 'speaker', 'computer speakers': 'speaker', 'earbuds': 'phones', 'headphones': 'phones' };
+  function pickPreset() {
+    if (!presets || !presets.groups) return null;
+    var L = CLASS[about.listening] || null, S = about.sex === 'female' || about.sex === 'male' ? about.sex : null, A = about.age || null;
+    var tries = [L && S && A ? L + '|' + S + '|' + A : null, L && S ? L + '|' + S : null, S && A ? S + '|' + A : null, L, S, 'all'];
+    for (var i = 0; i < tries.length; i++) if (tries[i] && presets.groups[tries[i]]) return { key: tries[i], g: presets.groups[tries[i]] };
+    return null;
+  }
+  function describe(key, n) {
+    if (key === 'all') return 'Typical for all ' + n + ' people who have shared a setting.';
+    var who = 'people', age = '', on = '';
+    key.split('|').forEach(function (part) {
+      if (part === 'male') who = 'men'; else if (part === 'female') who = 'women';
+      else if (part === 'speaker') on = ' listening on speakers'; else if (part === 'phones') on = ' listening on headphones';
+      else if (part === 'under 20') age = ' under 20'; else if (part === '70 plus') age = ' aged 70 or over'; else age = ' in their ' + part;
+    });
+    return 'Typical for ' + n + ' ' + who + age + on + ' who have shared a setting.';
+  }
+  function presetStatus() {
+    var pk = pickPreset();
+    $('btn-preset').disabled = !pk;
+    $('p-note').textContent = pk ? describe(pk.key, pk.g.n)
+      : presetsFailed ? 'Shared settings could not be loaded just now.'
+      : !presets ? 'Looking for shared settings.'
+      : 'No typical setting yet. ' + (presets.shared || 0) + ' shared so far, and one appears once ' + (presets.minGroup || 3) + ' people have shared.';
+  }
+  function loadPresets() {
+    fetch('/api/head-voice').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { presets = j; presetsFailed = false; presetStatus(); })
+      .catch(function () { presetsFailed = true; presetStatus(); });
+  }
+  function usePreset() {
+    var pk = pickPreset(); if (!pk) return;
+    DIMS.forEach(function (d, k) { var v = Number(pk.g.dials[d.key]); if (isFinite(v)) profile[k] = Math.min(d.max, Math.max(d.min, v)); });
+    store(profile); paint(); stopPlay(); renderHead(true);
+  }
+  function post(body) {
+    return fetch('/api/head-voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
+  function share() {
+    var msg = $('share-msg');
+    if (!clip || isRobot) { say(msg, 'Record your own voice first. The robot voice is not shared.', 'bad'); return Promise.resolve(); }
+    var dials = {}; DIMS.forEach(function (d, k) { dials[d.key] = profile[k]; });
+    say(msg, 'Sharing');
+    return post({ cid: about.cid, sex: about.sex || null, age: about.age || null, listening: about.listening || null, close: about.close || null, dials: dials, voice: infoOf(clip).feat })
+      .then(function () { say(msg, 'Shared. It replaces anything you shared before from this browser.', 'ok'); },
+            function () { say(msg, 'Sharing did not work just now. Nothing was sent.', 'bad'); });
+  }
+  function unshare() {
+    var msg = $('share-msg'); say(msg, 'Removing');
+    post({ cid: about.cid, remove: true }).then(function () { say(msg, 'Removed. Nothing from this browser is in the shared record.', 'ok'); },
+      function () { say(msg, 'Removing did not work just now. Try again in a minute.', 'bad'); });
+  }
+  function paintAbout() {
+    ['sex', 'age', 'listening', 'close'].forEach(function (k) { $('ab-' + k).value = about[k] == null ? '' : String(about[k]); });
+    $('ab-auto').checked = !!about.auto;
   }
 
   /* ---------- use on other audio ---------- */
@@ -1154,14 +1319,21 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   });
   $('btn-save-head').addEventListener('click', function () { saveClip(headBuf, 'head-voice.mp3'); });
   $('btn-save-both').addEventListener('click', function () { if (clip && headBuf) saveClip(joinClips(clip, headBuf), 'as-others-hear-me-then-as-i-hear-me.mp3'); });
-  $('btn-save-json').addEventListener('click', function () { saveFile('head-voice-setting.json', settingJson(), $('save-msg')); });
+  $('btn-save-json').addEventListener('click', function () { saveFile('head-voice-setting.json', settingJson(), $('save-msg')); if (about.auto && clip && !isRobot) share(); });
+  $('btn-preset').addEventListener('click', usePreset);
+  $('btn-share').addEventListener('click', share);
+  $('btn-unshare').addEventListener('click', unshare);
+  ['sex', 'age', 'listening', 'close'].forEach(function (k) {
+    $('ab-' + k).addEventListener('change', function () { var v = $('ab-' + k).value; about[k] = v === '' ? null : k === 'close' ? Number(v) : v; saveAbout(); presetStatus(); });
+  });
+  $('ab-auto').addEventListener('change', function () { about.auto = $('ab-auto').checked; saveAbout(); });
   $('btn-apply').addEventListener('click', function () { ac(); $('file-apply').click(); });
   $('file-apply').addEventListener('change', onApplyFile);
   $('btn-apply-play').addEventListener('click', function () { if (applied) play(applied.buf, $('btn-apply-play')); });
   $('btn-apply-save').addEventListener('click', function () { if (applied) saveFile(applied.name, applied.blob, $('apply-msg')); });
 
   /* ---------- first paint ---------- */
-  buildDials(); paint(); resetTest();
+  buildDials(); paint(); resetTest(); paintAbout(); saveAbout(); presetStatus(); loadPresets();
 })();
 </script>
 
