@@ -4,6 +4,18 @@ Standalone pages published at pages.f2n.co.
 
 Each page is one self-contained HTML file in the repo root. `name.html` is served at `pages.f2n.co/name`. Pushing to `main` deploys through Vercel.
 
+## Navigation between pages
+
+Every public page ends with one line, `<script src="/pages-nav.js" defer></script>`, which adds a bar at the top and a list at the foot linking to the other pages. `index.html`, served at `pages.f2n.co/`, lists them all. Both are built from `_build/pages.json` (slug, title and one-line blurb for each page):
+
+    python3 -I _build/nav.py
+
+To add a page: put `name.html` in the root, add it to `_build/pages.json`, and run the command. It rewrites `pages-nav.js` and `index.html` and adds the line to any listed page that lacks it. A page left out of `pages.json` is never linked and gets no bar; `ai-architects-ahmm.html`, which is password protected, is left out on purpose.
+
+## AI diffusion race
+
+`ai-diffusion-race.html` is an animated dot race of how fast AI's output reaches eight sectors of the real economy. The stage lengths, pass rates and sources are in the `SECTORS` list in the page's script; there is no build script in this repo.
+
 ## Crypto Break Canary Watch
 
 `crypto-break-canary-watch.html` is rebuilt each morning from the Crypto Break Canary Watch dashboard by `_build/canary.py`:

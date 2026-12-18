@@ -382,6 +382,7 @@ def build(data, log):
 
 </div>
 <script>{JS}</script>
+<script src="/pages-nav.js" defer></script>
 </body>
 </html>
 """

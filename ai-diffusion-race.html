@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI diffusion race</title>
+<meta name="description" content="An animated dot race from 2027 to 2042 showing how fast AI's output reaches eight sectors of the real economy, with a funnel for each sector showing where work gets stuck.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
+<style>
+/* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). */
+/* Atlas 3D Simple. Two layers: a warm desk and white raised cards. Barlow only. Colour only in small status dots.
+   Layout: a sticky clock, one race card, then a grid of sector funnels. */
+:root{
+  --desk:#f7f6f3; --card:#ffffff; --well:#e9eaec; --line:#e2e3e6;
+  --ink:#1c1d1f; --body:#45484d; --muted:#6b6f76; --faint:#a4a8ae;
+  --key:#27282a; --key-top:#3a3b3e; --lime:#c8f04a; --alert:#f0502e;
+  --sh-card:0 1px 0 #fff inset,0 1px 2px rgba(20,22,26,.04),0 10px 24px -8px rgba(20,22,26,.10);
+  --sh-well:inset 0 1px 2px rgba(20,22,26,.08),inset 0 0 0 1px rgba(20,22,26,.03);
+  --sh-key:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.35),0 1px 2px rgba(20,22,26,.25),0 8px 16px -6px rgba(20,22,26,.35);
+  --lab:108px; --gut:52px;
+  color-scheme:light;
+}
+body{background:var(--desk);color:var(--body);font:400 17px/1.5 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--desk)}
+.page *{box-sizing:border-box}
+.page{max-width:70rem;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:2.75rem}
+.sec{display:flex;flex-direction:column;gap:12px;min-width:0;scroll-margin-top:120px}
+.page h1{font-weight:300;font-size:clamp(38px,8vw,60px);line-height:1.02;letter-spacing:-.02em;color:var(--ink);margin:0;text-wrap:balance}
+.page h2{font-weight:500;font-size:22px;line-height:1.2;color:var(--ink);margin:0;text-wrap:balance}
+.page p{margin:0;max-width:64ch}
+.lede{font-size:20px;line-height:1.4;color:var(--ink)}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;line-height:1.3}
+.small{font-size:14px;color:var(--muted)}
+.card{background:var(--card);border:0;border-radius:18px;box-shadow:var(--sh-card);padding:14px 16px;min-width:0}
+.stat{font-weight:300;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+.page a{color:var(--ink);text-decoration-color:var(--faint);text-underline-offset:3px}
+
+.btn{font:500 14px/1 'Barlow',system-ui,sans-serif;border:0;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:var(--sh-card);padding:9px 14px;cursor:pointer;white-space:nowrap}
+.btn.p,.btn[aria-pressed="true"]{background:linear-gradient(180deg,var(--key-top),var(--key));color:#fff;box-shadow:var(--sh-key)}
+.btn:focus-visible,.page input:focus-visible,.page summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.page input[type=range]{width:100%;margin:0;accent-color:var(--ink);min-width:0;height:24px}
+
+.clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:10px 16px}
+.clock .btn{min-width:84px;padding:12px 18px;font-size:16px}
+.clock-date{display:flex;align-items:baseline;gap:8px}
+.clock-year{font-size:40px}
+@media (max-width:560px){.clock{grid-template-columns:auto minmax(0,1fr)}.clock input{grid-column:1 / -1}}
+
+.dot{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);background:var(--card)}
+.dot.ok{background:var(--lime);box-shadow:inset 0 0 0 1px rgba(77,107,0,.45)}
+.dot.mid{border:2px solid var(--ink)}
+.dot.bad{background:var(--alert)}
+.key-dot{position:static;display:inline-block;transform:none;vertical-align:baseline;margin-right:5px;flex:none}
+
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;column-gap:10px;min-height:24px}
+.rl{font-size:14px;line-height:1.15;color:var(--body);overflow-wrap:anywhere}
+.rl.end{color:var(--ink);font-weight:500}
+.tr{position:relative;height:22px;margin-right:var(--gut)}
+.tr::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.tk{position:absolute;top:calc(50% - 4px);width:1px;height:8px;background:var(--faint);opacity:.55}
+.stem{position:absolute;left:0;top:calc(50% - 1px);height:2px;background:var(--ink);border-radius:1px}
+.v{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;line-height:1;color:var(--ink);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--card);padding:2px 3px;margin-left:-3px;z-index:1}
+.dot{z-index:2}
+.axis{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);column-gap:10px}
+.axis-tr{position:relative;height:14px;margin-right:var(--gut)}
+.axis-tr span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;line-height:1;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.race{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);list-style:none;margin:0;padding:0}
+.legend li{display:flex;align-items:center}
+.badge{display:inline-flex;align-items:center;align-self:flex-start;background:var(--card);border-radius:999px;box-shadow:var(--sh-card);color:var(--ink);font-size:14px;padding:6px 12px;gap:2px;font-variant-numeric:tabular-nums}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:18px;align-items:start}
+.funnel{display:flex;flex-direction:column;gap:10px}
+.fhead{display:flex;flex-direction:column;gap:2px}
+.fname{font-weight:500;color:var(--ink);font-size:18px;line-height:1.2}
+.fstat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fstat .stat{font-size:42px}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px 28px;align-items:end}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+
+.notes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.scroll{overflow-x:auto}
+.tbl{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;font-size:15px}
+.tbl th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left}
+.tbl th,.tbl td{border-bottom:1px dotted var(--faint);padding:9px 12px 9px 0;vertical-align:top;overflow-wrap:anywhere}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="sec" id="top">
+    <span class="label">Speed limits on AI, 2027 to 2042</span>
+    <h1>AI diffusion race</h1>
+    <p class="lede">AI diffusion is how fast AI's output reaches the real economy. Each sector lets it through only as fast as its slowest stage, so most of what AI prepares waits in a queue.</p>
+    <p>Example: say AI can design a house in an afternoon. A US house still takes <span data-fill="house-total"></span> months to permit and build, and a new medicine takes <span data-fill="medicine-total"></span> years to get through trials and review.</p>
+  </header>
+
+  <div class="card clock" id="clock">
+    <button type="button" class="btn p" id="play" aria-label="Play or pause the race">Play</button>
+    <div class="clock-date"><span class="stat clock-year" id="year">2027</span><span class="label" id="month">January</span></div>
+    <input type="range" id="time" min="0" max="15" step="0.01" value="0" aria-label="Date, from January 2027 to January 2042">
+  </div>
+
+  <section class="sec" id="race-sec">
+    <h2>The race</h2>
+    <p class="small">Every number is a count of items finished since the clock started in January 2027. AI's stage counts what AI has got ready, such as drug candidates designed. Each sector counts what has come out the far end, such as medicines approved.</p>
+    <p class="small">The counts are scaled so the sectors can be compared: in each one, 100 items a year enter the first slow stage today. Press Play to run one month every half second.</p>
+    <div class="card race" id="race" role="group" aria-label="Dot race: work prepared by AI against work delivered in eight sectors, January 2027 to January 2042">
+      <ul class="legend">
+        <li><i class="dot ok key-dot"></i>prepared by AI</li>
+        <li><i class="dot mid key-dot"></i>delivered</li>
+        <li><i class="dot bad key-dot"></i>nothing out yet</li>
+      </ul>
+      <div class="rows" id="race-rows"></div>
+      <div class="axis"><span></span><div class="axis-tr" id="race-axis"></div></div>
+      <span class="badge"><i class="dot bad key-dot"></i>queue at each first stage&nbsp;<b id="queue" style="font-weight:500"></b></span>
+    </div>
+    <p class="small" id="scale-note"></p>
+  </section>
+
+  <section class="sec" id="funnels-sec">
+    <h2>Inside each sector</h2>
+    <p class="small">Read each card top to bottom. A stage can only pass on what reached it, and trials or queues drop part of what they handle, so the dots step left. The big number is the share of AI's output that has come out the far end.</p>
+    <div class="grid" id="funnels"></div>
+  </section>
+
+  <section class="sec" id="speeds-sec">
+    <h2>Change the speeds</h2>
+    <div class="card">
+      <div class="controls">
+        <label class="ctl" for="ai-months"><span>AI's stage doubles its pace every <output id="ai-val" for="ai-months"></output> months</span>
+          <input type="range" id="ai-months" min="2" max="36" step="0.2" value="3.6"></label>
+        <label class="ctl" for="gate-pct"><span>The slow stages get <output id="gate-val" for="gate-pct"></output>% faster each year</span>
+          <input type="range" id="gate-pct" min="0" max="100" step="1" value="0"></label>
+        <div class="btnrow" role="group" aria-label="Scale and reset">
+          <button type="button" class="btn" id="squeeze" aria-pressed="true">Squeezed scale</button>
+          <button type="button" class="btn" id="true" aria-pressed="false">True scale</button>
+          <button type="button" class="btn" id="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    <p class="small">AI starts at 3.6 months, the newest measured doubling time for the length of software task it can finish (METR, November 2026).</p>
+  </section>
+
+  <section class="sec" id="notes-sec">
+    <h2>Measured and assumed</h2>
+    <ul class="notes">
+      <li>Measured: the length of every slow stage and the pass rates, copied from the reports below.</li>
+      <li>Assumed: AI's stage in every sector speeds up as fast as AI's task length. Nobody has measured that, so it is a slider.</li>
+      <li>Assumed: the slow stages keep today's pace unless you move the second slider. Grid connection and planning consent have been getting slower.</li>
+      <li>Simplified: only work that starts in January 2027 is counted. Work already under way keeps coming out at today's pace and is left off.</li>
+      <li>Three figures cover the whole journey with no split: power plants, crop sprays and mines. Each is drawn as one slow stage.</li>
+    </ul>
+    <div class="card">
+      <div class="scroll">
+        <table class="tbl">
+          <colgroup><col style="width:22%"><col style="width:43%"><col style="width:35%"></colgroup>
+          <thead><tr><th>Sector</th><th>Slow stages</th><th>Source</th></tr></thead>
+          <tbody id="sources"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  const START = 2027, T_END = 15, YEARS_PER_SECOND = 1 / 6, BASE = 100;   // one month every half second
+  const UNITS = {house: 'homes', lawsuit: 'cases', consent: 'projects', fab: 'factories', grid: 'power plants', medicine: 'drug candidates', crop: 'products', mine: 'mines'};
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  // Stage lengths in months and pass rates, as published. Sources are listed in the table at the foot of the page.
+  const SECTORS = [
+    {id: 'house', short: 'House', name: 'A new house', place: 'United States', ai: 'Designed by AI',
+      stages: [{label: 'Building started', what: 'permit to start', months: 1.4}, {label: 'Built', what: 'build', months: 7.4}],
+      src: [['NAHB, from the Census Survey of Construction, 2025', 'https://eyeonhousing.org/2026/09/single-family-home-construction-time-declines-in-2025/']]},
+    {id: 'lawsuit', short: 'Lawsuit', name: 'A civil lawsuit', place: 'US federal courts', ai: 'Filed with AI',
+      stages: [{label: 'Case closed', what: 'filing to case closed, median', months: 7.0}],
+      note: 'Cases that go to trial take a median 33 months.',
+      src: [['US Courts, national profile, year to Sep 2026', 'https://www.uscourts.gov/sites/default/files/document/fcms_na_distprofile0930.2026.pdf']]},
+    {id: 'consent', short: 'Planning consent', name: 'A major infrastructure project', place: 'England and Wales', ai: 'Drafted by AI',
+      stages: [{label: 'Exam opened', what: 'wait for examination', months: 4.68}, {label: 'Examined', what: 'examination', months: 5.78}, {label: 'Recommended', what: 'inspector\'s recommendation', months: 2.85}],
+      src: [['Planning Inspectorate, July 2026', 'https://www.gov.uk/government/statistics/planning-inspectorate-ad-hoc-analysis-and-statistics/planning-inspectorate-management-information-nationally-significant-infrastructure-projects-july-2026']]},
+    {id: 'fab', short: 'Chip factory', name: 'A chip factory', place: 'United States', ai: 'Designed by AI',
+      stages: [{label: 'In production', what: 'start of building to first production, 736 days', months: 24.2, given: true}],
+      src: [['CSET, No Permits, No Fabs (factories built 1990 to 2020)', 'https://cset.georgetown.edu/wp-content/uploads/CSET-No-Permits-No-Fabs.pdf']]},
+    {id: 'grid', short: 'Power plant', name: 'A new power plant', place: 'United States', ai: 'Designed by AI',
+      stages: [{label: 'Connected', what: 'grid request to switch-on, median', months: 61, pass: 0.13}],
+      src: [['Berkeley Lab, Queued Up 2026', 'https://emp.lbl.gov/publications/queued-2026-edition-characteristics'], ['Berkeley Lab, 13% of requested capacity built', 'https://emp.lbl.gov/news/backlog-power-plants-seeking-transmission-grid-connection-eased-somewhat-2025-amidst']]},
+    {id: 'medicine', short: 'Medicine', name: 'A new medicine', place: 'United States', ai: 'Designed by AI',
+      stages: [{label: 'Passed Phase 1', what: 'Phase 1', months: 27.8, pass: 0.52}, {label: 'Passed Phase 2', what: 'Phase 2', months: 34.0, pass: 0.29}, {label: 'Passed Phase 3', what: 'Phase 3', months: 38.0, pass: 0.58}, {label: 'Approved', what: 'FDA review', months: 16.2, pass: 0.91}],
+      src: [['HHS ASPE, stage lengths', 'https://www.ncbi.nlm.nih.gov/books/NBK611884/'], ['BIO, success rates 2011 to 2020', 'https://www.bio.org/clinical-development-success-rates-and-contributing-factors-2011-2020']]},
+    {id: 'crop', short: 'Crop spray', name: 'A new crop protection product', place: 'Worldwide', ai: 'Proposed by AI',
+      stages: [{label: 'On the market', what: 'discovery to market, 11.4 years', months: 136.8, given: true}],
+      src: [['AgbioInvestor for CropLife International, 2026', 'https://www.seedtoday.com/article/1142519/crop-protection-product-development-averages-11-4-years-study-finds']]},
+    {id: 'mine', short: 'Mine', name: 'A new metals mine', place: 'Worldwide', ai: 'Found by AI',
+      stages: [{label: 'Producing', what: 'discovery to production, 15.7 years', months: 188.4, given: true}],
+      src: [['S&P Global, 127 mines', 'https://www.spglobal.com/marketintelligence/en/news-insights/research/discovery-to-production-averages-15-7-years-for-127-mines']]},
+  ];
+
+  SECTORS.forEach((s) => {
+    let lag = 0, pass = 1;
+    s.stages.forEach((st) => { lag += st.months; pass *= st.pass === undefined ? 1 : st.pass; st.lag = lag / 12; st.cum = pass; });
+    s.total = lag;
+    const whole = Math.round(lag);
+    s.firstOut = MON[whole % 12] + ' ' + (START + Math.floor(whole / 12));
+  });
+  SECTORS.sort((a, b) => a.total - b.total);
+
+  const state = {t: 0, playing: false, squeeze: true, D: 3.6, g: 0};
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const $ = (id) => document.getElementById(id);
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  // ---- Model ----
+  // ai(x): work AI's stage has finished x years in, starting at 1 a year and doubling its pace every D months.
+  // gate(x): work a slow stage can have started, at 1 a year growing g a year. A stage passes on the smaller of the two.
+  const ai = (x) => (x <= 0 ? 0 : (state.D / 12) / Math.LN2 * (Math.pow(2, 12 * x / state.D) - 1));
+  const gate = (x) => (x <= 0 ? 0 : state.g > 0 ? (Math.pow(1 + state.g, x) - 1) / Math.log(1 + state.g) : x);
+  const through = (x) => Math.min(ai(x), gate(x));
+  const prepared = (t) => BASE * ai(t);
+  const passed = (st, t) => BASE * st.cum * through(t - st.lag);
+
+  // ---- Number formats ----
+  const SUP = {'0': '\u2070', '1': '\u00b9', '2': '\u00b2', '3': '\u00b3', '4': '\u2074', '5': '\u2075', '6': '\u2076', '7': '\u2077', '8': '\u2078', '9': '\u2079'};
+  const pow10 = (e) => '10' + String(e).split('').map((c) => SUP[c]).join('');
+  function short(n) {
+    const two = (x) => String(Number(x.toPrecision(2)));
+    if (n >= 1e15) { const e = Math.floor(Math.log10(n)); const m = Math.round(n / Math.pow(10, e)); return (m === 1 ? '' : m === 10 ? '' : m + '\u00d7') + pow10(m === 10 ? e + 1 : e); }
+    if (n >= 1e12) return two(n / 1e12) + 'T';
+    if (n >= 1e9) return two(n / 1e9) + 'B';
+    if (n >= 1e6) return two(n / 1e6) + 'M';
+    if (n >= 1e3) return two(n / 1e3) + 'K';
+    return String(Math.round(n));
+  }
+  const fmt = (v) => (v < 0.05 ? '0' : v < 10 ? (Math.round(v * 10) / 10).toFixed(1) : v < 1000 ? String(Math.round(v)) : short(v));
+  const share = (part, whole) => {
+    if (!(whole > 0) || !(part > 0)) return '0%';
+    const p = part / whole * 100;
+    return p >= 99.5 ? '100%' : p >= 10 ? Math.round(p) + '%' : p >= 1 ? (Math.round(p * 10) / 10).toFixed(1) + '%' : p >= 0.01 ? (Math.round(p * 100) / 100).toFixed(2) + '%' : '<0.01%';
+  };
+
+  // ---- Build the page once ----
+  const tracks = [];   // every dot row: {value(t), dot, stem, val, track, isAi}
+  function makeRow(label, strong, isAi, value) {
+    const row = h('div', 'row');
+    const tr = h('div', 'tr');
+    const stem = h('i', 'stem');
+    const dot = h('i', 'dot ' + (isAi ? 'ok' : 'bad'));
+    const val = h('span', 'v');
+    tr.append(stem, dot, val);
+    row.append(h('div', 'rl' + (strong ? ' end' : ''), label), tr);
+    tracks.push({value, dot, stem, val, track: tr, isAi});
+    return row;
+  }
+
+  const raceRows = $('race-rows');
+  raceRows.append(makeRow('AI\'s stage', true, true, (t) => prepared(t)));
+  SECTORS.forEach((s) => {
+    const last = s.stages[s.stages.length - 1];
+    raceRows.append(makeRow(s.short, false, false, (t) => passed(last, t)));
+  });
+
+  const funnels = $('funnels');
+  const funnelStats = [];
+  SECTORS.forEach((s) => {
+    const card = h('article', 'card funnel');
+    card.id = 'sector-' + s.id;
+    const head = h('div', 'fhead');
+    head.append(h('span', 'label', s.place), h('span', 'fname', s.name));
+    const stat = h('div', 'fstat');
+    const num = h('span', 'stat');
+    stat.append(num, h('span', 'label', 'of AI\'s output delivered'));
+    const rows = h('div', 'rows');
+    rows.append(makeRow(s.ai, false, true, (t) => prepared(t)));
+    s.stages.forEach((st, i) => rows.append(makeRow(st.label, i === s.stages.length - 1, false, (t) => passed(st, t))));
+    const axis = h('div', 'axis');
+    const axisTr = h('div', 'axis-tr');
+    axis.append(h('span'), axisTr);
+    const foot = h('p', 'small', 'Numbers count ' + UNITS[s.id] + '. First one out ' + s.firstOut + '.' + (s.note ? ' ' + s.note : ''));
+    card.append(head, stat, rows, axis, foot);
+    funnels.append(card);
+    const last = s.stages[s.stages.length - 1];
+    funnelStats.push({num, last, axisTr});
+  });
+
+  const srcBody = $('sources');
+  SECTORS.forEach((s) => {
+    const tr = h('tr');
+    const what = s.stages.map((st) => st.what.charAt(0).toUpperCase() + st.what.slice(1) + (st.given ? '' : ' ' + st.months + ' months') + (st.pass === undefined ? '' : ', ' + Math.round(st.pass * 100) + '% pass')).join('. ') + '.';
+    const srcTd = h('td');
+    s.src.forEach((pair, i) => { const a = h('a', '', pair[0]); a.href = pair[1]; a.target = '_blank'; a.rel = 'noopener'; if (i) srcTd.append(h('br')); srcTd.append(a); });
+    tr.append(h('td', '', s.name + ', ' + s.place), h('td', '', what), srcTd);
+    srcBody.append(tr);
+  });
+  const aiRow = h('tr');
+  const aiSrc = h('td');
+  const aiA = h('a', '', 'METR, Q4 2026 capability update'); aiA.href = 'https://metr.org/blog/2026-11-20-q4-2026-capability-update/'; aiA.target = '_blank'; aiA.rel = 'noopener';
+  aiSrc.append(aiA);
+  aiRow.append(h('td', '', 'AI\'s stage'), h('td', '', 'Length of software task AI can finish doubles every 3.6 months.'), aiSrc);
+  srcBody.append(aiRow);
+
+  document.querySelectorAll('[data-fill]').forEach((el) => {
+    const [id, what] = el.dataset.fill.split('-');
+    const s = SECTORS.find((x) => x.id === id);
+    if (s && what === 'total') el.textContent = id === 'medicine' ? (Math.round(s.total / 12 * 10) / 10).toFixed(1) : (Math.round(s.total * 10) / 10).toFixed(1);
+  });
+
+  // ---- Scale: squeezed (each tick a thousand times the last) or true ----
+  let top = 1;
+  const squeezed = (v) => (top > 0 ? Math.log1p(v) / top : 0);
+  function layout() {
+    top = Math.log1p(prepared(T_END));
+    const ticks = [];
+    for (let e = 0; Math.pow(10, e) <= prepared(T_END) && e <= 60; e += 3) ticks.push(e);
+    const lab = (e) => (e === 0 ? '1' : e === 3 ? '1K' : e === 6 ? '1M' : e === 9 ? '1B' : e === 12 ? '1T' : pow10(e));
+    const every = Math.max(1, Math.ceil(ticks.length / 5));
+    tracks.forEach((r) => {
+      r.track.querySelectorAll('.tk').forEach((n) => n.remove());
+      if (!state.squeeze) return;
+      ticks.forEach((e) => { const tk = h('i', 'tk'); tk.style.left = squeezed(Math.pow(10, e)) * 100 + '%'; r.track.prepend(tk); });
+    });
+    const axes = [$('race-axis')].concat(funnelStats.map((f) => f.axisTr));
+    axes.forEach((ax) => {
+      ax.replaceChildren();
+      if (!state.squeeze) return;
+      ticks.forEach((e, i) => { if (i % every) return; const sp = h('span', '', lab(e)); sp.style.left = squeezed(Math.pow(10, e)) * 100 + '%'; ax.append(sp); });
+    });
+    $('scale-note').textContent = state.squeeze
+      ? 'Squeezed scale: each tick is a thousand times the one before, so the slow dots stay visible. Read the numbers for the real gap.'
+      : 'True scale: distances are in proportion, so everything except AI\'s dot is pressed against the start.';
+    $('squeeze').setAttribute('aria-pressed', String(state.squeeze));
+    $('true').setAttribute('aria-pressed', String(!state.squeeze));
+    $('ai-val').textContent = String(state.D);
+    $('gate-val').textContent = String(Math.round(state.g * 100));
+  }
+
+  function render() {
+    const t = state.t;
+    const made = prepared(t);
+    const pos = state.squeeze ? squeezed : (v) => (made > 0 ? v / made : 0);
+    tracks.forEach((r) => {
+      const v = r.value(t);
+      const pc = Math.max(0, Math.min(1, pos(v))) * 100;
+      r.dot.style.left = pc + '%';
+      r.stem.style.width = pc + '%';
+      r.val.style.left = 'calc(' + pc + '% + 10px)';
+      r.val.textContent = fmt(v);
+      if (!r.isAi) r.dot.className = 'dot ' + (v >= 0.05 ? 'mid' : 'bad');
+    });
+    funnelStats.forEach((f) => { f.num.textContent = share(passed(f.last, t), made); });
+    $('queue').textContent = fmt(Math.max(0, BASE * (ai(t) - through(t))));
+    const months = Math.min(T_END * 12, Math.floor(t * 12 + 1e-6));
+    $('year').textContent = String(START + Math.floor(months / 12));
+    $('month').textContent = MONTHS[months % 12];
+  }
+
+  // ---- Controls ----
+  let raf = 0, timer = 0, last = 0;
+  const syncTime = () => { $('time').value = String(state.t); };
+  const syncPlay = () => { $('play').textContent = state.playing ? 'Pause' : 'Play'; };
+  function stop() { state.playing = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = 0; timer = 0; syncPlay(); }
+  function frame(now) {
+    if (!state.playing) return;
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    state.t = Math.min(T_END, state.t + dt * YEARS_PER_SECOND);
+    syncTime(); render();
+    if (state.t >= T_END) { stop(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function step() {
+    if (!state.playing) return;
+    state.t = Math.min(T_END, Math.floor(state.t + 1e-6) + 1);
+    syncTime(); render();
+    if (state.t >= T_END) { stop(); return; }
+    timer = setTimeout(step, 6000);
+  }
+  function play() {
+    if (state.t >= T_END - 1e-6) state.t = 0;
+    state.playing = true;
+    syncPlay(); syncTime(); render();
+    if (reduce) timer = setTimeout(step, 6000); else { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+
+  $('play').addEventListener('click', () => { if (state.playing) stop(); else play(); });
+  $('time').addEventListener('input', (ev) => { if (state.playing) stop(); state.t = Math.max(0, Math.min(T_END, Number(ev.target.value) || 0)); render(); });
+  $('ai-months').addEventListener('input', (ev) => { state.D = Number(ev.target.value) || 3.6; layout(); render(); });
+  $('gate-pct').addEventListener('input', (ev) => { state.g = (Number(ev.target.value) || 0) / 100; layout(); render(); });
+  $('squeeze').addEventListener('click', () => { state.squeeze = true; layout(); render(); });
+  $('true').addEventListener('click', () => { state.squeeze = false; layout(); render(); });
+  $('reset').addEventListener('click', () => { state.D = 3.6; state.g = 0; state.squeeze = true; $('ai-months').value = '3.6'; $('gate-pct').value = '0'; layout(); render(); });
+
+  layout(); syncTime(); syncPlay(); render();
+})();
+</script>
+<script src="/pages-nav.js" defer></script>
+</body>
+</html>

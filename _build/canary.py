@@ -254,6 +254,7 @@ page = '''<!doctype html>
 <body>
 %s
 <script type="application/json" id="cw-state">%s</script>
+<script src="/pages-nav.js" defer></script>
 </body>
 </html>
 ''' % (tally['latest'], css, body, json.dumps(state, separators=(',', ':')).replace('<', '\\u003c'))

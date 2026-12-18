@@ -381,5 +381,6 @@ fetch(BASE+"explorer.json").then(r=>{ if(!r.ok) throw new Error("load"); return 
 }).catch(()=>{ const S=$("stats"); S.textContent=""; const c=el("div","card stat-card"); c.append(el("span","label","The data file did not load"),el("p",null,"Reload the page to try again.")); S.append(c); });
 })();
 </script>
+<script src="/pages-nav.js" defer></script>
 </body>
 </html>
