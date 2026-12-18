@@ -1,50 +1,394 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>F2N pages</title>
-<meta name="description" content="Live pages from F2N, a systems design studio in Geneva.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@200;300;400;500;600&display=swap" />
+<link rel="shortcut icon" href="https://f2n.co/assets/f2n-logo.png" />
+<title>F2N Projects</title>
+<meta name="description" content="Projects by F2N, a systems design studio in Geneva." />
 <style>
-/* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). Built by _build/nav.py. */
-:root{--desk:#f7f6f3;--card:#fff;--ink:#1c1d1f;--body:#45484d;--muted:#6b6f76;--faint:#a4a8ae;
-  --sh-card:0 1px 0 #fff inset,0 1px 2px rgba(20,22,26,.04),0 10px 24px -8px rgba(20,22,26,.10);color-scheme:light}
-*{box-sizing:border-box}
-body{background:var(--desk);color:var(--body);font:400 17px/1.5 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;margin:0}
-.page{max-width:70rem;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:2.75rem}
-header{display:flex;flex-direction:column;gap:12px}
-h1{font-weight:300;font-size:clamp(38px,8vw,60px);line-height:1.02;letter-spacing:-.02em;color:var(--ink);margin:0}
-p{margin:0;max-width:64ch}
-.lede{font-size:20px;line-height:1.4;color:var(--ink)}
-.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:18px;list-style:none;margin:0;padding:0}
-.grid li{display:flex}
-.card{flex:1;display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:18px;box-shadow:var(--sh-card);padding:16px 18px;text-decoration:none}
-.card b{font-weight:500;font-size:20px;line-height:1.2;color:var(--ink)}
-.card span{color:var(--muted)}
-a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.by a{color:var(--ink);text-decoration-color:var(--faint);text-underline-offset:3px}
+/* Built by _build/nav.py. Styles are in _build/f2n-site.css. */
+/* Copied from the f2n.co site's style.css (divadwg/f2nWebsite) so this page matches f2n.co/projects.
+   If the site's look changes, copy the same blocks again. */
+/* ---------- tokens ---------- */
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --ink: #161616;
+  --ink-2: #3d3d3d;
+  --ink-3: #6b6b6b;
+  --ink-4: #9a9a9a;
+  --line: #e2e0db;
+  --line-strong: #bbbbbb;
+  --accent: #F7941D;
+
+  --font: "Barlow", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-round: var(--font);
+
+  --max: 1240px;
+  --gutter: 32px;
+
+  --t-xxs: 11px;
+  --t-xs:  12px;
+  --t-sm:  14px;
+  --t-base: 16px;
+  --t-md:  18px;
+  --t-lg:  22px;
+  --t-xl:  32px;
+  --t-2xl: 48px;
+  --t-3xl: 72px;
+
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- reset ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-base);
+  font-weight: 300;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  /* sticky footer: push .site-footer to the viewport bottom on short pages */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* flex items with auto margins (.wrap) shrink-wrap; keep them full-width */
+body > * { width: 100%; }
+
+img, video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---------- layout ---------- */
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- site header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(247, 246, 243, 0.82);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: 14px;
+}
+
+/* keyboard-key logo, as on the consulting page: tracked Barlow in a thin key */
+.brand-key {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  height: 46px;
+  min-width: 62px;
+  padding: 0 .55rem .5rem .6rem;
+  border: 1.5px solid #000;
+  border-radius: 9px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #000;
+  line-height: 1;
+  transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+
+.brand:hover .brand-key {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  gap: 28px;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.nav a {
+  color: var(--ink-3);
+  transition: color .15s var(--ease);
+}
+
+.nav a:hover { color: var(--ink); }
+.nav a.is-active { color: var(--ink); }
+
+/* hamburger, shown on small screens only */
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-right: -10px;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: transform .2s var(--ease), opacity .2s var(--ease);
+}
+
+.nav-toggle.is-open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-toggle.is-open span:nth-child(2) { opacity: 0; }
+.nav-toggle.is-open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+@media (max-width: 600px) {
+  .site-header .wrap { position: relative; padding-inline: 16px; }
+  .nav-toggle { display: flex; }
+  .nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 16px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-base);
+  }
+  .nav.is-open { display: flex; }
+  .nav a { padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink); }
+}
+
+/* ---------- page title ---------- */
+.project__title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+/* ---------- projects list ---------- */
+.plist {
+  max-width: 824px;
+  padding-top: 56px;
+  padding-bottom: 96px;
+  min-height: 55vh;
+}
+
+.plist__head {
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.plist__item {
+  padding-block: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.plist__name {
+  margin: 0 0 10px;
+  font-size: var(--t-lg);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.plist__name a {
+  color: var(--ink);
+  transition: color .15s var(--ease);
+}
+
+.plist__name a:hover { color: var(--accent); }
+
+.plist__name a.is-local::after { content: " →"; }
+
+.plist__name a::after {
+  content: " ↗";
+  font-size: 0.75em;
+  color: var(--ink-4);
+}
+
+.plist__desc {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.65;
+  max-width: 640px;
+}
+
+.plist__status {
+  margin: 0;
+  padding-block: 40px;
+  color: var(--ink-3);
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 10px 12px;
+  margin-top: auto;
+}
+
+.site-footer .wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+.site-footer a {
+  color: var(--ink-3);
+  transition: color .15s var(--ease);
+}
+
+.site-footer a:hover { color: var(--ink); }
 </style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <span class="label">pages.f2n.co</span>
-    <h1>F2N pages</h1>
-    <p class="lede">Live pages from F2N, a systems design studio in Geneva.</p>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="https://f2n.co/" aria-label="F2N home"><span class="brand-key">F2N</span></a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="primary">
+      <a href="https://f2n.co/consulting">Consulting</a>
+      <a class="is-active" href="/" aria-current="page">Projects</a>
+      <a href="https://oxano.co">Oxano</a>
+      <a href="https://newsletter.f2n.co/">Newsletter</a>
+      <a href="mailto:davidpa@mail.grokbot.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){var b=document.querySelector('.nav-toggle'),n=document.getElementById('site-nav');if(!b||!n)return;b.addEventListener('click',function(){var o=n.classList.toggle('is-open');b.classList.toggle('is-open',o);b.setAttribute('aria-expanded',o?'true':'false');});})();</script>
+
+<main class="wrap plist">
+  <header class="plist__head">
+    <h1 class="project__title">Projects</h1>
   </header>
-  <ul class="grid">
-    <li><a class="card" href="/ai-diffusion-race"><b>AI diffusion race</b><span>How fast AI&#x27;s output reaches eight sectors of the real economy, 2027 to 2042.</span></a></li>
-    <li><a class="card" href="/ai-discovery-ledger"><b>Knock-on Ledger</b><span>What stops being true when an AI system proves or finds something. Updated weekly.</span></a></li>
-    <li><a class="card" href="/crypto-break-canary-watch"><b>Crypto Break Canary Watch</b><span>Warning signs of a quiet AI-led break in encryption. Read daily.</span></a></li>
-    <li><a class="card" href="/latent-space-explorer"><b>Latent space explorer</b><span>Wikipedia passages from different subjects that a language model treats as close.</span></a></li>
-    <li><a class="card" href="/emergent-coalition-model"><b>Emergent Coalition Model</b><span>A simulation where sex differences in group behaviour emerge from identical starts, or fail to.</span></a></li>
-    <li><a class="card" href="/head-voice"><b>Head voice</b><span>A listening test that makes a recording sound the way you hear your own voice.</span></a></li>
-    <li><a class="card" href="/dot-by-dot"><b>Dot by Dot</b><span>Maths practice for people who see numbers as patterns, and for people with dyscalculia.</span></a></li>
-    <li><a class="card" href="/top-microdrama-plots"><b>Top Microdrama Plots</b><span>Which microdrama plots chart most and score best in late 2026.</span></a></li>
-  </ul>
-  <p class="by">More about the studio at <a href="https://f2n.co">f2n.co</a>.</p>
-</div>
+
+  <div id="projects">
+    <div id="projects-here">
+      <article class="plist__item"><h2 class="plist__name"><a href="/ai-diffusion-race" class="is-local">AI diffusion race</a></h2><p class="plist__desc">An animated race from 2027 to 2042 showing how fast AI&#x27;s output reaches eight sectors of the real economy, from houses and lawsuits to medicines and mines. Each sector lets work through only as fast as its slowest stage, so most of what AI prepares waits in a queue. A funnel for each sector shows where it gets stuck.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="/ai-discovery-ledger" class="is-local">Knock-on Ledger</a></h2><p class="plist__desc">When an AI system proves or finds something, other claims that people relied on can stop being true. This page follows those chains: the result, what it makes false, and what loses its footing after that. Updated weekly.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="/crypto-break-canary-watch" class="is-local">Crypto Break Canary Watch</a></h2><p class="plist__desc">Action-only warning signs of a quiet AI-led break in RSA, elliptic curves, lattices or hashes and ciphers. Read daily.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="/latent-space-explorer" class="is-local">Latent space explorer</a></h2><p class="plist__desc">Reads what a large open language model holds internally after reading each of 107 Wikipedia passages, and lists passages from different subjects that share internal features. Built on Gemma 3 with sparse autoencoder features and a natural language autoencoder.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="/emergent-coalition-model" class="is-local">Emergent Coalition Model</a></h2><p class="plist__desc">An evolutionary simulation in which males and females start with identical behaviour, biology is fixed to published figures, and sex differences in leaving home, fighting, competition and captive-taking emerge or fail to.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="/head-voice" class="is-local">Head voice</a></h2><p class="plist__desc">Tune a recording of your voice until it sounds the way you hear yourself. Record one sentence, then move the dials by ear or let a one-or-two listening test narrow them down. Everything runs in the browser.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="/dot-by-dot" class="is-local">Dot by Dot</a></h2><p class="plist__desc">A maths practice game for people who see numbers as patterns and for people with dyscalculia (number dyslexia). Nine untimed mini-games cover number sense, adding and taking away, multiplication, money, clock reading, unit conversion and simple equations. Every number is shown as countable dots.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="/top-microdrama-plots" class="is-local">Top Microdrama Plots</a></h2><p class="plist__desc">Which microdrama plots chart most and score best in late 2026, with evidence, market differences and what is changing.</p></article>
+    </div>
+    <div id="projects-f2n">
+      <article class="plist__item"><h2 class="plist__name"><a href="https://oxano.co/" target="_blank" rel="noopener">Oxano</a></h2><p class="plist__desc">Oxano is a shared drive for AI agents. It holds your facts, recipes, runs and outputs as files any model can read and update. Each kind of file has a schema, and the drive comes with the tools that act on them, run a recipe, verify an answer, choose a model, and the views that show them. People use the same drive through those views, in Oxano&#x27;s chat and camera or inside Claude, ChatGPT, Gemini and Grok. For companies it is how AI rolls out with data sovereignty, any model without lock-in, token cost allocation and carbon reporting.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://f2n.co/narrative-spectrum" target="_blank" rel="noopener">Narrative Spectrum Investment</a></h2><p class="plist__desc">With a decade of experience tracking trends and theses for Venture Capital, this is an attempt to look at the shape of the narratives  for each of our current theses and apply them as a whole to our portfolio in public markets.
+
+Its based on an idea outlined here:
+https://newsletter.f2n.co/p/f2n-narrative-spectrum-investment</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://evolvingagent.f2n.co" target="_blank" rel="noopener">Evolving Agent</a></h2><p class="plist__desc">A continuing project testing various methods of automatic self-improvement of AI LLM systems at the inference side.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="http://swysiwyg.com" target="_blank" rel="noopener">SWYSIWYG</a></h2><p class="plist__desc">This app takes the simplicity of slide presentation creation (specifically the functionality developed for Steve Jobs for Keynote) but for HTML websites, allowing for true graphic design and pixel perfect rendering by challenging some of the core assumptions of responsive design.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://djai.f2n.co" target="_blank" rel="noopener">DJAI</a></h2><p class="plist__desc">An example of an interface to steer generative AI in realtime. It allows mixing of music between two decks that stream music from prompts using Google&#x27;s Lyria.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://cookette.com" target="_blank" rel="noopener">Cookette</a></h2><p class="plist__desc">Most recipes are variants on a theme, so trawling through them with a regular search engine is massively inefficient. Cookette analyses  more than 100,000 recipes and reduces them to a number of archetypes and variations by ingredient popularity and geography, achieving an effective compression ratio of 200:1 and providing a much better interface.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://jacked.f2n.co" target="_blank" rel="noopener">Jacked</a></h2><p class="plist__desc">Similar to what we did with food at Cookette, looking for recipe archetypes and variants, we have looked at the million and one different exercise and nutrition guides online and distilled them into themes and variants. We&#x27;ve built in a simple muscle group interface and the ability to select things like  isometric or weights or bands variants and build a session.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://trialmate.f2n.co" target="_blank" rel="noopener">Trial Mate</a></h2><p class="plist__desc">This is an implementation of the UI innovation for lifetimers  (hybrid of calendar, to do list and timers) applied to people managing participants based on a protocol in a research study.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://livetubemap.f2n.co/" target="_blank" rel="noopener">London Underground Live</a></h2><p class="plist__desc">A live view of every train on the London Underground. There are other versions of this, but this one morphs between the famous topological and geographic representations.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="http://simplevideo.f2n.co" target="_blank" rel="noopener">SVideo</a></h2><p class="plist__desc">An extremely constrained and minimalist slideshow video maker using default presets for motion and audio.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://plotlines.f2n.co" target="_blank" rel="noopener">Plotlines</a></h2><p class="plist__desc">Plotlines draws the plot of a book or film as one vertical causal chain. You scroll it the way you would read the story: each row is a beat, a single event, one thing happening, and the black spine running down the page is the chain of cause and effect that links them. Around the spine the page keeps score. How much tension is open at any moment, which questions the story has raised for its audience, and where each one is answered.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://isposs.com" target="_blank" rel="noopener">IsPoss</a></h2><p class="plist__desc">This is an extremely minimalist markdown file note taker that is persistent, loginless and works within a browser or as an app.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="http://viberaphone.f2n.co" target="_blank" rel="noopener">Viberaphone</a></h2><p class="plist__desc">AI music interfaces tend to one shot things based on a single prompt, however there has been a recent move to extracting stems which are then individually adjusted. This app looks at the Strudel model of realtime &#x27;algorave&#x27; DJing from code, puts an interface on it and combines it with agent based coding as a step towards realtime agent assisted composing.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://musicdna.f2n.co" target="_blank" rel="noopener">Music DNA</a></h2><p class="plist__desc">Bob Marley&#x27;s No Woman No Cry is structurally similar to the Beatles&#x27; Let it Be, although both songs don&#x27;t superficially sound the same. This attempts to extract the DNA of a song from its structural components rather than subjective experience and to provide similar songs that may not have any commonality in terms of genre or superficial style.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="http://patternlanguage.f2n.co" target="_blank" rel="noopener">A Combined Pattern Language</a></h2><p class="plist__desc">Christopher Alexander developed recipes for cities, which are a fundamentally more useful and compressed form of design than blueprints. This takes Alexander&#x27;s original patterns and  merges them into a graph  where the design guidelines of other urban theorists from Mumford to Jacobs are blended in.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://gamesatlas.f2n.co" target="_blank" rel="noopener">Games Atlas</a></h2><p class="plist__desc">This is an attempt to create a family tree of games, primarily from their rules.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://toolgenealogy.f2n.co/" target="_blank" rel="noopener">Tool Genealogy</a></h2><p class="plist__desc">In The Selfish Gene, Dawkins suggested that selection operated on the genes not the organism, (the phenotype).  When we analyse human progress we often look at the products of tools rather than the tools themselves (the genes of culture). This is a simple visualisation of what tools produced what tools from a flint axe to a chip lithography machine in a handful of steps.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="http://stapler.f2n.co" target="_blank" rel="noopener">Stapler</a></h2><p class="plist__desc">We live in an era where we have too much rather than too little choice and where supermarkets are overwhelming. This project imagines a supermarket where there are only two choices for each item, a value one and a premium one.  For basics (i.e items that are recurring purchases) it compares the two products and recommends whether the premium is really worth it on a non-subjective basis. It then calculates the costs savings based on household size and estimated use.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://lifetimers.f2n.co/" target="_blank" rel="noopener">Lifetimers</a></h2><p class="plist__desc">An application that is a blend of a to do list and recurring calendar, it builds a list of countdown timers for all recurring tasks to manage you health and wellbeing, home, car, pets and lifestyle.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://f2n.co/creative-engine" class="is-local">Creative Engine</a></h2><p class="plist__desc">A Claude interface that uses a technique similar to Brian Eno&#x27;s Oblique Strategy cards to inject real novelty and creativity in AI output.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://rewritinghistory.f2n.co/" target="_blank" rel="noopener">Rewriting History</a></h2><p class="plist__desc">A scientific approach to historical claims. We model competing narratives as hypotheses, weigh evidence using Bayesian inference, and surface where official histories diverge from the evidence.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://f2n.co/better-chat" class="is-local">Better Chat</a></h2><p class="plist__desc">A redesigned AI chat interface for Claude which allows setting verbosity and clarity, asking questions inline on a response, clipping from responses and automatically organizing and synthesizing clippings into documents.</p></article>
+      <article class="plist__item"><h2 class="plist__name"><a href="https://f2n.co/pages/violence-balance.html" target="_blank" rel="noopener">Minimizing Societal Violence</a></h2><p class="plist__desc">Societies are least violent when the groups at each level, from household to state, are held in check by the groups around them, and when people belong to several groups at once whose boundaries do not line up. The amount of order a society has, and the amount of freedom people have to resist it, do not predict how violent it is.</p></article>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 F2N</span>
+  </div>
+</footer>
+
+<script>
+/* The second half of the list is kept on f2n.co and edited at f2n.co/addproject.
+   The copy above was current when this page was built; this swaps in the live list. */
+(function () {
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  fetch("https://f2n.co/api/projects")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (list) {
+      if (!Array.isArray(list) || !list.length) return;
+      document.getElementById("projects-f2n").innerHTML = list.map(function (p) {
+        var href = p.page ? "https://f2n.co/" + p.page : (p.url || "");
+        var attrs = p.page ? ' class="is-local"' : ' target="_blank" rel="noopener"';
+        var name = href
+          ? '<a href="' + esc(href) + '"' + attrs + ">" + esc(p.name) + "</a>"
+          : esc(p.name);
+        return '<article class="plist__item"><h2 class="plist__name">' + name +
+               '</h2><p class="plist__desc">' + esc(p.description) + "</p></article>";
+      }).join("");
+    })
+    .catch(function () {});
+})();
+</script>
+
 </body>
 </html>

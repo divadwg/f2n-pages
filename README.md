@@ -4,13 +4,21 @@ Standalone pages published at pages.f2n.co.
 
 Each page is one self-contained HTML file in the repo root. `name.html` is served at `pages.f2n.co/name`. Pushing to `main` deploys through Vercel.
 
-## Navigation between pages
+## Navigation between pages, and the Projects page
 
-Every public page ends with one line, `<script src="/pages-nav.js" defer></script>`, which adds a bar at the top and a list at the foot linking to the other pages. `index.html`, served at `pages.f2n.co/`, lists them all. Both are built from `_build/pages.json` (slug, title and one-line blurb for each page):
+The site is served at `projects.f2n.co` and at the older `pages.f2n.co`. Both show the same files.
+
+Every public page ends with one line, `<script src="/pages-nav.js" defer></script>`, which adds a bar at the top and a list at the foot linking to the other pages and back to the full list.
+
+`index.html` is the Projects page that the f2n.co menu points to. It has the f2n.co site look (masthead, list of name and description) and holds one merged list: the pages in this repo first, then the projects kept on f2n.co. That second half is edited at `f2n.co/addproject`. The page carries a copy of it from build time (`_build/f2n-projects.json`) and swaps in the live list from `f2n.co/api/projects` when it loads, so an edit there shows up without a rebuild.
+
+Both files are built from `_build/pages.json` (slug, title, one-line blurb for the bar, longer description for the Projects page):
 
     python3 -I _build/nav.py
 
 To add a page: put `name.html` in the root, add it to `_build/pages.json`, and run the command. It rewrites `pages-nav.js` and `index.html` and adds the line to any listed page that lacks it. A page left out of `pages.json` is never linked and gets no bar; `ai-architects-ahmm.html`, which is password protected, is left out on purpose.
+
+The Projects page's styles are in `_build/f2n-site.css`, copied from `style.css` in the f2n.co site repo (`divadwg/f2nWebsite`). If the site's look changes, copy the same blocks again.
 
 ## AI diffusion race
 

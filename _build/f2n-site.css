@@ -1,0 +1,280 @@
+/* Copied from the f2n.co site's style.css (divadwg/f2nWebsite) so this page matches f2n.co/projects.
+   If the site's look changes, copy the same blocks again. */
+/* ---------- tokens ---------- */
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --ink: #161616;
+  --ink-2: #3d3d3d;
+  --ink-3: #6b6b6b;
+  --ink-4: #9a9a9a;
+  --line: #e2e0db;
+  --line-strong: #bbbbbb;
+  --accent: #F7941D;
+
+  --font: "Barlow", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-round: var(--font);
+
+  --max: 1240px;
+  --gutter: 32px;
+
+  --t-xxs: 11px;
+  --t-xs:  12px;
+  --t-sm:  14px;
+  --t-base: 16px;
+  --t-md:  18px;
+  --t-lg:  22px;
+  --t-xl:  32px;
+  --t-2xl: 48px;
+  --t-3xl: 72px;
+
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- reset ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-base);
+  font-weight: 300;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  /* sticky footer: push .site-footer to the viewport bottom on short pages */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* flex items with auto margins (.wrap) shrink-wrap; keep them full-width */
+body > * { width: 100%; }
+
+img, video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---------- layout ---------- */
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- site header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(247, 246, 243, 0.82);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: 14px;
+}
+
+/* keyboard-key logo, as on the consulting page: tracked Barlow in a thin key */
+.brand-key {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  height: 46px;
+  min-width: 62px;
+  padding: 0 .55rem .5rem .6rem;
+  border: 1.5px solid #000;
+  border-radius: 9px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #000;
+  line-height: 1;
+  transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+
+.brand:hover .brand-key {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  gap: 28px;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.nav a {
+  color: var(--ink-3);
+  transition: color .15s var(--ease);
+}
+
+.nav a:hover { color: var(--ink); }
+.nav a.is-active { color: var(--ink); }
+
+/* hamburger, shown on small screens only */
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-right: -10px;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: transform .2s var(--ease), opacity .2s var(--ease);
+}
+
+.nav-toggle.is-open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-toggle.is-open span:nth-child(2) { opacity: 0; }
+.nav-toggle.is-open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+@media (max-width: 600px) {
+  .site-header .wrap { position: relative; padding-inline: 16px; }
+  .nav-toggle { display: flex; }
+  .nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 16px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-base);
+  }
+  .nav.is-open { display: flex; }
+  .nav a { padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink); }
+}
+
+/* ---------- page title ---------- */
+.project__title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+/* ---------- projects list ---------- */
+.plist {
+  max-width: 824px;
+  padding-top: 56px;
+  padding-bottom: 96px;
+  min-height: 55vh;
+}
+
+.plist__head {
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.plist__item {
+  padding-block: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.plist__name {
+  margin: 0 0 10px;
+  font-size: var(--t-lg);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.plist__name a {
+  color: var(--ink);
+  transition: color .15s var(--ease);
+}
+
+.plist__name a:hover { color: var(--accent); }
+
+.plist__name a.is-local::after { content: " →"; }
+
+.plist__name a::after {
+  content: " ↗";
+  font-size: 0.75em;
+  color: var(--ink-4);
+}
+
+.plist__desc {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.65;
+  max-width: 640px;
+}
+
+.plist__status {
+  margin: 0;
+  padding-block: 40px;
+  color: var(--ink-3);
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 10px 12px;
+  margin-top: auto;
+}
+
+.site-footer .wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+.site-footer a {
+  color: var(--ink-3);
+  transition: color .15s var(--ease);
+}
+
+.site-footer a:hover { color: var(--ink); }

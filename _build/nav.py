@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Shared navigation for pages.f2n.co.
+"""Shared navigation and the Projects page for projects.f2n.co (also served at pages.f2n.co).
 
 Reads _build/pages.json (slug, title, blurb for every public page) and writes:
   pages-nav.js  the bar and footer that every page loads, so each page links to the others
-  index.html    the list of all pages, served at pages.f2n.co/
+  index.html    the Projects page in the f2n.co site look: these pages, then the list kept on f2n.co
 It also adds the one line that loads pages-nav.js to any listed page that lacks it.
 
     python3 -I _build/nav.py
@@ -69,6 +69,7 @@ NAV_JS = r"""/* Built by _build/nav.py from _build/pages.json. Edit those, not t
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  var ALL = {slug: "", title: "All projects", blurb: "Everything F2N has built, on one page."};
   function link(p, cls) {
     var a = el("a", cls);
     a.href = "/" + p.slug;
@@ -91,13 +92,14 @@ NAV_JS = r"""/* Built by _build/nav.py from _build/pages.json. Edit those, not t
   var menuBox;
   var top = host("bar", function () {
     var nav = el("nav", "wrap bar");
-    nav.setAttribute("aria-label", "F2N pages");
-    var home = el("a", "label", "F2N pages");
+    nav.setAttribute("aria-label", "F2N projects");
+    var home = el("a", "label", "F2N projects");
     home.href = "/";
     menuBox = el("details");
-    menuBox.appendChild(el("summary", "", "More pages"));
+    menuBox.appendChild(el("summary", "", "More projects"));
     var menu = el("div", "menu");
     others.forEach(function (p) { menu.appendChild(link(p, "")); });
+    menu.appendChild(link(ALL, ""));
     menuBox.appendChild(menu);
     nav.appendChild(home);
     nav.appendChild(menuBox);
@@ -110,10 +112,11 @@ NAV_JS = r"""/* Built by _build/nav.py from _build/pages.json. Edit those, not t
   /* Footer: the other pages, laid out in full. */
   var foot = host("footer", function () {
     var nav = el("nav", "wrap foot");
-    nav.setAttribute("aria-label", "More pages from F2N");
+    nav.setAttribute("aria-label", "More projects from F2N");
     nav.appendChild(el("span", "label", "More from F2N"));
     var grid = el("div", "grid");
     others.forEach(function (p) { grid.appendChild(link(p, "card")); });
+    grid.appendChild(link(ALL, "card"));
     nav.appendChild(grid);
     var by = el("p", "by");
     by.appendChild(document.createTextNode("Made at "));
@@ -131,47 +134,112 @@ NAV_JS = r"""/* Built by _build/nav.py from _build/pages.json. Edit those, not t
 INDEX = """<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>F2N pages</title>
-<meta name="description" content="Live pages from F2N, a systems design studio in Geneva.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@200;300;400;500;600&display=swap" />
+<link rel="shortcut icon" href="https://f2n.co/assets/f2n-logo.png" />
+<title>F2N Projects</title>
+<meta name="description" content="Projects by F2N, a systems design studio in Geneva." />
 <style>
-/* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). Built by _build/nav.py. */
-:root{--desk:#f7f6f3;--card:#fff;--ink:#1c1d1f;--body:#45484d;--muted:#6b6f76;--faint:#a4a8ae;
-  --sh-card:0 1px 0 #fff inset,0 1px 2px rgba(20,22,26,.04),0 10px 24px -8px rgba(20,22,26,.10);color-scheme:light}
-*{box-sizing:border-box}
-body{background:var(--desk);color:var(--body);font:400 17px/1.5 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;margin:0}
-.page{max-width:70rem;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:2.75rem}
-header{display:flex;flex-direction:column;gap:12px}
-h1{font-weight:300;font-size:clamp(38px,8vw,60px);line-height:1.02;letter-spacing:-.02em;color:var(--ink);margin:0}
-p{margin:0;max-width:64ch}
-.lede{font-size:20px;line-height:1.4;color:var(--ink)}
-.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:18px;list-style:none;margin:0;padding:0}
-.grid li{display:flex}
-.card{flex:1;display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:18px;box-shadow:var(--sh-card);padding:16px 18px;text-decoration:none}
-.card b{font-weight:500;font-size:20px;line-height:1.2;color:var(--ink)}
-.card span{color:var(--muted)}
-a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.by a{color:var(--ink);text-decoration-color:var(--faint);text-underline-offset:3px}
-</style>
+/* Built by _build/nav.py. Styles are in _build/f2n-site.css. */
+__CSS__</style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <span class="label">pages.f2n.co</span>
-    <h1>F2N pages</h1>
-    <p class="lede">Live pages from F2N, a systems design studio in Geneva.</p>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="https://f2n.co/" aria-label="F2N home"><span class="brand-key">F2N</span></a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="primary">
+      <a href="https://f2n.co/consulting">Consulting</a>
+      <a class="is-active" href="/" aria-current="page">Projects</a>
+      <a href="https://oxano.co">Oxano</a>
+      <a href="https://newsletter.f2n.co/">Newsletter</a>
+      <a href="mailto:davidpa@mail.grokbot.com">Contact</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){var b=document.querySelector('.nav-toggle'),n=document.getElementById('site-nav');if(!b||!n)return;b.addEventListener('click',function(){var o=n.classList.toggle('is-open');b.classList.toggle('is-open',o);b.setAttribute('aria-expanded',o?'true':'false');});})();</script>
+
+<main class="wrap plist">
+  <header class="plist__head">
+    <h1 class="project__title">Projects</h1>
   </header>
-  <ul class="grid">
-__CARDS__
-  </ul>
-  <p class="by">More about the studio at <a href="https://f2n.co">f2n.co</a>.</p>
-</div>
+
+  <div id="projects">
+    <div id="projects-here">
+__LOCAL__
+    </div>
+    <div id="projects-f2n">
+__F2N__
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 F2N</span>
+  </div>
+</footer>
+
+<script>
+/* The second half of the list is kept on f2n.co and edited at f2n.co/addproject.
+   The copy above was current when this page was built; this swaps in the live list. */
+(function () {
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  fetch("https://f2n.co/api/projects")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (list) {
+      if (!Array.isArray(list) || !list.length) return;
+      document.getElementById("projects-f2n").innerHTML = list.map(function (p) {
+        var href = p.page ? "https://f2n.co/" + p.page : (p.url || "");
+        var attrs = p.page ? ' class="is-local"' : ' target="_blank" rel="noopener"';
+        var name = href
+          ? '<a href="' + esc(href) + '"' + attrs + ">" + esc(p.name) + "</a>"
+          : esc(p.name);
+        return '<article class="plist__item"><h2 class="plist__name">' + name +
+               '</h2><p class="plist__desc">' + esc(p.description) + "</p></article>";
+      }).join("");
+    })
+    .catch(function () {});
+})();
+</script>
+
 </body>
 </html>
 """
+
+
+def item(name, description, href, local):
+    esc = html.escape
+    attrs = ' class="is-local"' if local else ' target="_blank" rel="noopener"'
+    link = '<a href="%s"%s>%s</a>' % (esc(href, quote=True), attrs, esc(name)) if href else esc(name)
+    return ('      <article class="plist__item"><h2 class="plist__name">%s</h2>'
+            '<p class="plist__desc">%s</p></article>' % (link, esc(description)))
+
+
+def f2n_projects():
+    """The list kept on f2n.co. Uses the live list when it can be reached, and saves it as the fallback copy."""
+    path = os.path.join(ROOT, "_build", "f2n-projects.json")
+    try:
+        import urllib.request
+        with urllib.request.urlopen("https://f2n.co/api/projects", timeout=8) as r:
+            live = json.load(r)
+        if isinstance(live, list) and live:
+            keep = [{k: p[k] for k in ("name", "description", "url", "page") if p.get(k)} for p in live]
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(keep, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+    except Exception:
+        pass
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def main():
@@ -185,13 +253,15 @@ def main():
     with open(os.path.join(ROOT, "pages-nav.js"), "w", encoding="utf-8") as f:
         f.write(NAV_JS.replace("__PAGES__", data))
 
-    cards = "\n".join(
-        '    <li><a class="card" href="/%s"><b>%s</b><span>%s</span></a></li>'
-        % (html.escape(p["slug"], quote=True), html.escape(p["title"]), html.escape(p["blurb"]))
-        for p in pages
+    with open(os.path.join(ROOT, "_build", "f2n-site.css"), encoding="utf-8") as f:
+        css = f.read()
+    local = "\n".join(item(p["title"], p.get("description") or p["blurb"], "/" + p["slug"], True) for p in pages)
+    others = "\n".join(
+        item(p["name"], p.get("description", ""), "https://f2n.co/" + p["page"] if p.get("page") else p.get("url", ""), bool(p.get("page")))
+        for p in f2n_projects()
     )
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(INDEX.replace("__CARDS__", cards))
+        f.write(INDEX.replace("__CSS__", css).replace("__LOCAL__", local).replace("__F2N__", others))
 
     added = []
     for p in pages:
