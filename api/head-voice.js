@@ -3,7 +3,7 @@
 // A record holds dial values, a few answers, and numbers measured from a recording. No audio and no address is stored.
 const { put, get, list, del } = require('@vercel/blob');
 
-const DIALS = { pitch: [-40, 10], size: [-30, 10], chest: [0, 100], depth: [-6, 18], nose: [-16, 8], warmth: [-6, 16], edge: [-20, 6], diction: [0, 100], pace: [-15, 25], lively: [-50, 100], room: [0, 100] };
+const DIALS = { pitch: [-40, 10], size: [-30, 10], chest: [0, 100], depth: [-6, 18], nose: [-16, 8], warmth: [-6, 16], edge: [-20, 6], diction: [0, 100], pace: [-15, 25], lively: [-50, 100] };
 const SEX = ['female', 'male', 'other'];
 const AGE = ['under 20', '20s', '30s', '40s', '50s', '60s', '70 plus'];
 const LISTEN = { 'phone speaker': 'speaker', 'computer speakers': 'speaker', 'earbuds': 'phones', 'headphones': 'phones' };

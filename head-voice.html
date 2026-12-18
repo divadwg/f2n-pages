@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Head voice</title>
-<meta name="description" content="Tune a recording of your voice until it sounds the way you hear yourself. Record one sentence, then move eleven dials by ear, covering how deep the voice is, its tone, and how the words are said or let a one-or-two listening test narrow them down. Save the result as MP3, save the setting, and run other audio through it. Everything runs in the browser.">
+<meta name="description" content="Tune a recording of your voice until it sounds the way you hear yourself. Record one sentence, then move ten dials by ear, covering how deep the voice is, its tone, and how the words are said or let a one-or-two listening test narrow them down. Save the result as MP3, save the setting, and run other audio through it. Everything runs in the browser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). */
@@ -98,7 +98,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 36px; }
 </head>
 <body>
 <div class="page">
-  <div class="top"><span class="label">Head voice</span><span class="label">Version 7</span></div>
+  <div class="top"><span class="label">Head voice</span><span class="label">Version 8</span></div>
 
   <div class="intro">
     <h1>Hear your voice the way you hear it</h1>
@@ -573,16 +573,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     { key: 'pace', name: 'Pace', type: 'pace', unit: '%', min: -15, max: 25, lo: 0, hi: 0, stop: 4, test: false,
       hint: 'How briskly you speak, with the pitch left alone. Plus 10 is a tenth quicker.' },
     { key: 'lively', name: 'Lively', type: 'lively', unit: '%', step: 5, min: -50, max: 100, lo: 0, hi: 0, stop: 26, test: false,
-      hint: 'How much your pitch rises and falls as you speak. Higher sounds more awake, lower sounds flatter.' },
-    { key: 'room', group: 'The recording', name: 'Room', type: 'room', unit: '%', plain: true, step: 5, min: 0, max: 100, lo: 0, hi: 0, stop: 26, test: false,
-      hint: 'Fades the echo of the room between words. The voice in your head has no room in it.' }
+      hint: 'How much your pitch rises and falls as you speak. Higher sounds more awake, lower sounds flatter.' }
   ];
   var IX = {}; DIMS.forEach(function (d, k) { IX[d.key] = k; });
-  var PITCH = IX.pitch, SIZE = IX.size, CHEST = IX.chest, LOW = IX.depth, DICTION = IX.diction, PACE = IX.pace, LIVELY = IX.lively, ROOM = IX.room;
+  var PITCH = IX.pitch, SIZE = IX.size, CHEST = IX.chest, LOW = IX.depth, DICTION = IX.diction, PACE = IX.pace, LIVELY = IX.lively;
   var TARGET = 0.045;    // level the recording is set to; the dials add to or take from it
   var CHEST_GAIN = 0.75;  // how loud the chest overtones are at 100%
   var MAXCLIP = 9;       // seconds of the recording used
-  var STORE = 'headvoice.v7', ABOUT = 'headvoice.about.v1';
+  var STORE = 'headvoice.v8', ABOUT = 'headvoice.about.v1';
 
   /* ---------- the test's search: pure functions ---------- */
   function newSearch(noLows) {
@@ -792,21 +790,6 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return out;
   }
 
-  // Fade the echo of the room between words. The loudness is tracked over 10 ms stretches; wherever it falls well below
-  // the level of the speech itself (the gaps, where only the room is still ringing) the sound is turned down further.
-  function dryUp(x, sr, amount) {
-    if (amount < 0.01) return x;
-    var L = x.length, win = Math.max(8, Math.round(0.01 * sr)), env = new Float32Array(L), acc = 0, i, samp = [];
-    for (i = 0; i < L; i++) { acc += x[i] * x[i]; if (i >= win) acc -= x[i - win] * x[i - win]; env[i] = Math.sqrt(Math.max(0, acc) / win); if (i % 97 === 0) samp.push(env[i]); }
-    samp.sort(function (a, b) { return a - b; });
-    var ref = samp[Math.floor(samp.length * 0.9)] || 1e-6, th = ref * 0.3, k = 1.4 * amount, floor = Math.pow(10, -26 * amount / 20);
-    var up = 1 - Math.exp(-1 / (0.004 * sr)), dn = 1 - Math.exp(-1 / (0.07 * sr)), g = 1, out = new Float32Array(L), half = win >> 1;
-    for (i = 0; i < L; i++) {
-      var e = env[Math.min(L - 1, i + half)], tgt = e >= th ? 1 : Math.max(floor, Math.pow(e / th, k));
-      g += (tgt - g) * (tgt > g ? up : dn); out[i] = x[i] * g;
-    }
-    return out;
-  }
 
   // A few numbers that describe a voice: its usual pitch, how far the pitch moves, and how its sound is spread from low to high.
   function voiceFeatures(x, sr, an) {
@@ -879,7 +862,6 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return o.startRendering().then(function (r) {
       var x = r.getChannelData(0), peak = 0, i;
       if (p[DICTION] > 0.5) x.set(crisp(x, r.sampleRate, p[DICTION] / 100));
-      if (p[ROOM] > 0.5) x.set(dryUp(x, r.sampleRate, p[ROOM] / 100));
       for (i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > peak) peak = a; }
       if (peak > 0.98) { var gn = 0.98 / peak; for (i = 0; i < x.length; i++) x[i] *= gn; }
       return r;
@@ -970,7 +952,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
 
   /* ---------- state ---------- */
-  function loadStored() { try { var j = JSON.parse(localStorage.getItem(STORE) || 'null'); if (j && Array.isArray(j.p) && j.p.length === DIMS.length && j.p.every(function (x) { return typeof x === 'number' && isFinite(x); })) return j.p; } catch (e) {} return null; }
+  function loadStored() {
+    var ok = function (x) { return typeof x === 'number' && isFinite(x); }, keys = [STORE, 'headvoice.v7'];
+    for (var i = 0; i < keys.length; i++) {
+      try { var j = JSON.parse(localStorage.getItem(keys[i]) || 'null'); if (j && Array.isArray(j.p) && j.p.length >= DIMS.length && j.p.every(ok)) return j.p.slice(0, DIMS.length); } catch (e) {}
+    }
+    return null;
+  }
   function store(p) { try { localStorage.setItem(STORE, JSON.stringify({ p: p })); } catch (e) {} }
   var clip = null, isRobot = false, profile = loadStored() || zeros(), headBuf = null, seq = 0, applied = null;
   var search = null, cur = null, busy = false, checking = false, noLows = false, TOTAL = newSearch(false).total;
@@ -1100,8 +1088,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 
   /* ---------- step 3: the optional test ---------- */
   var INTRO = 'Say your sentence out loud. Play the original recording, then versions 1 and 2. Pick the version that moves the original closer to what you heard in your head.';
-  var NOTE = 'Each answer halves one dial\'s range. The rounds go through the dials in turn: pitch, size, chest, nose, warmth, edge and depth. The dials for how you say it, and room, are left for you to set by hand.';
-  var NOTE_SPK = 'Your speaker cannot play the low rumble, so the test leaves the depth dial alone. The rounds go through pitch, size, chest, nose, warmth and edge. The dials for how you say it, and room, are left for you to set by hand.';
+  var NOTE = 'Each answer halves one dial\'s range. The rounds go through the dials in turn: pitch, size, chest, nose, warmth, edge and depth. The dials for how you say it are left for you to set by hand.';
+  var NOTE_SPK = 'Your speaker cannot play the low rumble, so the test leaves the depth dial alone. The rounds go through pitch, size, chest, nose, warmth and edge. The dials for how you say it are left for you to set by hand.';
   function drawTicks(done) {
     var h = ''; for (var i = 0; i < TOTAL; i++) h += '<i class="' + (i < done ? 'done' : i === done ? 'now' : '') + '"></i>';
     $('m-ticks').innerHTML = h;
@@ -1243,9 +1231,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       pacePercent: profile[PACE],
       paceNote: 'The speech is this many percent quicker, with the pitch kept. Audio editors call this a time stretch.',
       livelyPercent: profile[LIVELY],
-      livelyNote: 'The rise and fall of the pitch around its usual value is stretched by this many percent.',
-      roomPercent: profile[ROOM],
-      roomNote: 'Applied last: a downward expander that turns the sound down in the gaps between words. 100 is up to 26 dB of reduction.'
+      livelyNote: 'The rise and fall of the pitch around its usual value is stretched by this many percent.'
     }, null, 2);
   }
 
