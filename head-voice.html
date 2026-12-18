@@ -91,7 +91,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
 </head>
 <body>
 <div class="page">
-  <div class="top"><span class="label">Head voice</span></div>
+  <div class="top"><span class="label">Head voice</span><span class="label">Version 3</span></div>
 
   <div class="intro">
     <h1>Hear your voice the way you hear it</h1>
@@ -104,6 +104,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
       <span class="badge"><i class="dot mid" id="rec-dot"></i><span id="rec-status">No recording yet</span></span>
     </div>
     <div class="card">
+      <p class="msg"><i class="dot bad"></i><span>You need headphones for the listening part. A phone speaker plays nothing below about 300 Hz, and the fuller, chestier part of a voice is all down there.</span></p>
       <p>Tap Record now and say this in your normal speaking voice. About eight seconds is enough.</p>
       <div class="well say">On Tuesday morning I walked down to the lake, bought two coffees and watched the boats come in.</div>
       <div class="row">
@@ -115,7 +116,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
       <input type="file" id="file-pick" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
     </div>
     <p class="note">The page asks for the microphone once. Your recording is worked on inside this browser and is never uploaded.</p>
-    <p class="note">Listen on headphones. A phone speaker cannot play the low part of a voice, and most of the difference is down there. Uncover your ears when you speak, because blocked ears make your own voice boom.</p>
+    <p class="note">If your headphones are Bluetooth, connect them after you record. While a phone records over Bluetooth it can drop to phone-call sound, which thins the recording. Uncover your ears when you speak, because blocked ears make your own voice boom.</p>
   </section>
 
   <section id="s-match">
@@ -143,7 +144,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
         <button class="link" id="btn-same" type="button" disabled>I can't tell them apart</button>
         <button class="link" id="btn-back" type="button" disabled>Back one round</button>
       </div>
-      <p class="note" id="m-note">Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, body and size.</p>
+      <p class="note" id="m-note">Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, nose and size.</p>
     </div>
   </section>
 
@@ -163,7 +164,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
 
     <div class="stats">
       <div class="card"><span class="label">Depth</span><span class="stat" id="st-0">0.0</span><span class="note">Low rumble, below 250 Hz</span></div>
-      <div class="card"><span class="label">Body</span><span class="stat" id="st-2">0.0</span><span class="note">Boxy middle, around 800 Hz</span></div>
+      <div class="card"><span class="label">Nose</span><span class="stat" id="st-2">0.0</span><span class="note">Thin, nasal honk, around 1,200 Hz</span></div>
       <div class="card"><span class="label">Edge</span><span class="stat" id="st-1">0.0</span><span class="note">Crisp s and t, above 2,500 Hz</span></div>
       <div class="card"><span class="label">Size, %</span><span class="stat" id="st-3">0.0</span><span class="note">Pitch and speed together</span></div>
     </div>
@@ -179,7 +180,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
       <span class="label">Adjust by hand</span>
       <div class="tune">
         <label for="sl-0">Depth</label><input type="range" id="sl-0" min="-6" max="18" step="0.5" value="0"><output id="so-0" for="sl-0">0.0</output>
-        <label for="sl-2">Body</label><input type="range" id="sl-2" min="-10" max="14" step="0.5" value="0"><output id="so-2" for="sl-2">0.0</output>
+        <label for="sl-2">Nose</label><input type="range" id="sl-2" min="-16" max="8" step="0.5" value="0"><output id="so-2" for="sl-2">0.0</output>
         <label for="sl-1">Edge</label><input type="range" id="sl-1" min="-24" max="6" step="0.5" value="0"><output id="so-1" for="sl-1">0.0</output>
         <label for="sl-3">Size</label><input type="range" id="sl-3" min="-12" max="4" step="0.5" value="0"><output id="so-3" for="sl-3">0.0</output>
       </div>
@@ -536,12 +537,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   var DIMS = [
     { key: 'depth', type: 'lowshelf', freq: 250, lo: -4, hi: 16, stop: 3, listen: 'Listen for depth: the low rumble under your voice.' },
     { key: 'edge', type: 'highshelf', freq: 2500, lo: -22, hi: 2, stop: 4, listen: 'Listen for edge: how crisp the s and t sounds are.' },
-    { key: 'body', type: 'peaking', freq: 800, q: 0.7, lo: -8, hi: 12, stop: 3, listen: 'Listen for body: the boxy hum in the middle of your voice.' },
+    { key: 'nose', type: 'peaking', freq: 1200, q: 0.9, lo: -14, hi: 6, stop: 3, listen: 'Listen for nose: the thin, honky sound in the middle of your voice.' },
     { key: 'size', type: 'rate', lo: -10, hi: 2, stop: 2, listen: 'Listen for size: how low and slow the voice is.' }
   ];
   var TARGET = 0.045;    // level the plain recording is set to; the versions add to or take from it
   var MAXCLIP = 9;       // seconds of the recording used in the test
-  var STORE = 'headvoice.v2';
+  var STORE = 'headvoice.v3';
 
   /* ---------- search: pure functions ---------- */
   function newSearch() {
@@ -819,7 +820,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return render(clip, zeros()).then(function (r) { rawBuf = r; return soundCheck(); });
   }
   var INTRO = 'Say your sentence out loud, then play both versions. Pick the one closer to what you just heard in your head.';
-  var NOTE = 'Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, body and size.';
+  var NOTE = 'Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, nose and size.';
   function labels(check) {
     $('btn-c1').textContent = check ? 'Yes, clearly' : '1 is closer';
     $('btn-c2').textContent = check ? 'No, about the same' : '2 is closer';
