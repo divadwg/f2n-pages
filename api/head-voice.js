@@ -3,7 +3,7 @@
 // A record holds dial values, a few answers, and numbers measured from a recording. No audio and no address is stored.
 const { put, get, list, del } = require('@vercel/blob');
 
-const DIALS = { pitch: [-40, 10], size: [-30, 10], chest: [0, 100], nose: [-16, 8], warmth: [-6, 16], edge: [-20, 6], depth: [-6, 18], room: [0, 100] };
+const DIALS = { pitch: [-40, 10], size: [-30, 10], chest: [0, 100], depth: [-6, 18], nose: [-16, 8], warmth: [-6, 16], edge: [-20, 6], diction: [0, 100], pace: [-15, 25], lively: [-50, 100], room: [0, 100] };
 const SEX = ['female', 'male', 'other'];
 const AGE = ['under 20', '20s', '30s', '40s', '50s', '60s', '70 plus'];
 const LISTEN = { 'phone speaker': 'speaker', 'computer speakers': 'speaker', 'earbuds': 'phones', 'headphones': 'phones' };
@@ -16,12 +16,17 @@ function num(v, lo, hi) { v = Number(v); return Number.isFinite(v) ? Math.min(hi
 function clean(b) {
   if (!b || typeof b !== 'object' || !b.dials || typeof b.dials !== 'object') return null;
   const dials = {};
-  for (const k in DIALS) { const v = num(b.dials[k], DIALS[k][0], DIALS[k][1]); if (v === null) return null; dials[k] = v; }
+  let given = 0;
+  for (const k in DIALS) {
+    if (b.dials[k] === undefined) { dials[k] = 0; continue; } // a dial added after someone's copy of the page was made counts as untouched
+    const v = num(b.dials[k], DIALS[k][0], DIALS[k][1]); if (v === null) return null; dials[k] = v; given++;
+  }
+  if (given < 4) return null;
   const voice = {}, bv = b.voice && typeof b.voice === 'object' ? b.voice : {};
   for (const k in VOICE) voice[k] = bv[k] === null || bv[k] === undefined ? null : num(bv[k], VOICE[k][0], VOICE[k][1]);
   const close = [1, 2, 3, 4].indexOf(Number(b.close)) >= 0 ? Number(b.close) : null;
   return {
-    v: 1, day: new Date().toISOString().slice(0, 10),
+    v: 2, day: new Date().toISOString().slice(0, 10),
     sex: SEX.indexOf(b.sex) >= 0 ? b.sex : null, age: AGE.indexOf(b.age) >= 0 ? b.age : null,
     listening: Object.prototype.hasOwnProperty.call(LISTEN, b.listening) ? b.listening : null,
     close, dials, voice
