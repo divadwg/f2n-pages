@@ -72,7 +72,8 @@ p { margin: 0; max-width: 62ch; }
 .ticks i.done { height: 14px; background: var(--ink); }
 .ticks i.now { height: 14px; background: var(--ink); opacity: .45; }
 .listen { color: var(--ink); font-size: 1.12rem; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .stats .card { padding: 14px 12px; gap: 4px; }
 .stat { font-weight: 300; font-size: clamp(30px, 9.5vw, 50px); line-height: 1.05; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .stats .note { font-size: 13.5px; line-height: 1.35; }
@@ -124,15 +125,16 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
-        <span class="label" id="m-round">Round 1 of 15</span>
+        <span class="label" id="m-round">Round 1 of 12</span>
         <span class="ticks" id="m-ticks" aria-hidden="true"></span>
       </div>
-      <p>Say your sentence out loud, then play both versions. Pick the one closer to what you just heard in your head.</p>
+      <p id="m-intro">Say your sentence out loud, then play both versions. Pick the one closer to what you just heard in your head.</p>
       <p class="listen" id="m-listen">Listen for depth: the low rumble under your voice.</p>
       <div class="row">
         <button class="btn play" id="btn-p1" type="button" disabled aria-label="Play version 1"><span class="tri"></span>1</button>
         <button class="btn play" id="btn-p2" type="button" disabled aria-label="Play version 2"><span class="tri"></span>2</button>
       </div>
+      <button class="link" id="btn-p0" type="button" disabled>Play the plain recording, to compare</button>
       <div class="row">
         <button class="btn p grow" id="btn-c1" type="button" disabled>1 is closer</button>
         <button class="btn p grow" id="btn-c2" type="button" disabled>2 is closer</button>
@@ -141,7 +143,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
         <button class="link" id="btn-same" type="button" disabled>I can't tell them apart</button>
         <button class="link" id="btn-back" type="button" disabled>Back one round</button>
       </div>
-      <p class="note" id="m-note">The two versions are set to the same loudness, so you are judging tone only. Each answer narrows the range, like an optician swapping lenses.</p>
+      <p class="note" id="m-note">Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, body and size.</p>
     </div>
   </section>
 
@@ -161,23 +163,25 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
 
     <div class="stats">
       <div class="card"><span class="label">Depth</span><span class="stat" id="st-0">0.0</span><span class="note">Low rumble, below 250 Hz</span></div>
-      <div class="card"><span class="label">Body</span><span class="stat" id="st-2">0.0</span><span class="note">Boxy middle, around 900 Hz</span></div>
-      <div class="card"><span class="label">Edge</span><span class="stat" id="st-1">0.0</span><span class="note">Crisp s and t, above 2,800 Hz</span></div>
+      <div class="card"><span class="label">Body</span><span class="stat" id="st-2">0.0</span><span class="note">Boxy middle, around 800 Hz</span></div>
+      <div class="card"><span class="label">Edge</span><span class="stat" id="st-1">0.0</span><span class="note">Crisp s and t, above 2,500 Hz</span></div>
+      <div class="card"><span class="label">Size, %</span><span class="stat" id="st-3">0.0</span><span class="note">Pitch and speed together</span></div>
     </div>
-    <p class="note">The numbers are in decibels (dB), the unit for how much a sound is turned up or down. A change of 6 is obvious and a change of 1 is barely audible. Hz is pitch: a low hum is near 100 and a hiss is near 10,000.</p>
+    <p class="note">The numbers are in decibels (dB), the unit for how much a sound is turned up or down. A change of 6 is obvious and a change of 1 is barely audible. Hz is pitch: a low hum is near 100 and a hiss is near 10,000. Size is in percent: at minus 5 the voice plays 5% lower and 5% slower.</p>
 
     <div class="card">
       <span class="label">Your setting across the range of pitch</span>
       <svg class="chart" id="chart" viewBox="0 0 320 150" role="img" aria-label="Tone curve of your setting"></svg>
-      <p class="note">Each dot is one pitch, low on the left and high on the right. Dots above the dotted line are turned up, dots below are turned down.</p>
+      <p class="note">Each dot is one pitch, low on the left and high on the right. Dots above the dotted line are turned up, dots below are turned down. Size is not drawn here.</p>
     </div>
 
     <div class="card">
       <span class="label">Adjust by hand</span>
       <div class="tune">
-        <label for="sl-0">Depth</label><input type="range" id="sl-0" min="-6" max="16" step="0.5" value="0"><output id="so-0" for="sl-0">0.0</output>
-        <label for="sl-2">Body</label><input type="range" id="sl-2" min="-9" max="12" step="0.5" value="0"><output id="so-2" for="sl-2">0.0</output>
-        <label for="sl-1">Edge</label><input type="range" id="sl-1" min="-16" max="6" step="0.5" value="0"><output id="so-1" for="sl-1">0.0</output>
+        <label for="sl-0">Depth</label><input type="range" id="sl-0" min="-6" max="18" step="0.5" value="0"><output id="so-0" for="sl-0">0.0</output>
+        <label for="sl-2">Body</label><input type="range" id="sl-2" min="-10" max="14" step="0.5" value="0"><output id="so-2" for="sl-2">0.0</output>
+        <label for="sl-1">Edge</label><input type="range" id="sl-1" min="-24" max="6" step="0.5" value="0"><output id="so-1" for="sl-1">0.0</output>
+        <label for="sl-3">Size</label><input type="range" id="sl-3" min="-12" max="4" step="0.5" value="0"><output id="so-3" for="sl-3">0.0</output>
       </div>
       <p class="note">Move a slider, then play "As you hear you" again.</p>
     </div>
@@ -530,36 +534,36 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 
   // The three tone filters. Each round of the test narrows one of these ranges (gain in dB).
   var DIMS = [
-    { key: 'depth', type: 'lowshelf', freq: 250, lo: -3, hi: 14, listen: 'Listen for depth: the low rumble under your voice.' },
-    { key: 'edge', type: 'highshelf', freq: 2800, lo: -14, hi: 3, listen: 'Listen for edge: how crisp the s and t sounds are.' },
-    { key: 'body', type: 'peaking', freq: 900, q: 0.8, lo: -6, hi: 9, listen: 'Listen for body: the boxy hum in the middle of your voice.' }
+    { key: 'depth', type: 'lowshelf', freq: 250, lo: -4, hi: 16, stop: 3, listen: 'Listen for depth: the low rumble under your voice.' },
+    { key: 'edge', type: 'highshelf', freq: 2500, lo: -22, hi: 2, stop: 4, listen: 'Listen for edge: how crisp the s and t sounds are.' },
+    { key: 'body', type: 'peaking', freq: 800, q: 0.7, lo: -8, hi: 12, stop: 3, listen: 'Listen for body: the boxy hum in the middle of your voice.' },
+    { key: 'size', type: 'rate', lo: -10, hi: 2, stop: 2, listen: 'Listen for size: how low and slow the voice is.' }
   ];
-  var STOP = 2.5;        // stop narrowing a range once it is this many dB wide
-  var TARGET = 0.09;     // loudness every version is set to
+  var TARGET = 0.045;    // level the plain recording is set to; the versions add to or take from it
   var MAXCLIP = 9;       // seconds of the recording used in the test
-  var STORE = 'headvoice.v1';
+  var STORE = 'headvoice.v2';
 
   /* ---------- search: pure functions ---------- */
   function newSearch() {
     return { iv: DIMS.map(function (d) { return { lo: d.lo, hi: d.hi }; }), round: 0, dim: 0, history: [] };
   }
   function estimate(s) { return s.iv.map(function (v) { return (v.lo + v.hi) / 2; }); }
-  function isDone(s) { return s.iv.every(function (v) { return v.hi - v.lo < STOP; }); }
+  function isDone(s) { return s.iv.every(function (v, k) { return v.hi - v.lo < DIMS[k].stop; }); }
   function pairFor(s) {
     var v = s.iv[s.dim], w = v.hi - v.lo, a = estimate(s), b = estimate(s);
-    a[s.dim] = v.lo + w / 3; b[s.dim] = v.hi - w / 3;
+    a[s.dim] = v.lo + w / 4; b[s.dim] = v.hi - w / 4;
     return { a: a, b: b };
   }
   function answer(s, pick) { // pick: 'a' (lower value), 'b' (higher value) or 'same'
     s.history.push(JSON.stringify({ iv: s.iv, round: s.round, dim: s.dim }));
     var v = s.iv[s.dim], w = v.hi - v.lo;
-    if (pick === 'a') v.hi -= w / 3;
-    else if (pick === 'b') v.lo += w / 3;
-    else { v.lo += w / 6; v.hi -= w / 6; }
+    if (pick === 'a') v.hi -= w / 2;
+    else if (pick === 'b') v.lo += w / 2;
+    else { v.lo += w / 4; v.hi -= w / 4; }
     s.round++;
     for (var i = 1; i <= DIMS.length; i++) {
       var d = (s.dim + i) % DIMS.length;
-      if (s.iv[d].hi - s.iv[d].lo >= STOP) { s.dim = d; break; }
+      if (s.iv[d].hi - s.iv[d].lo >= DIMS[d].stop) { s.dim = d; break; }
     }
     return s;
   }
@@ -570,7 +574,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return s;
   }
   function totalRounds() {
-    return DIMS.reduce(function (n, d) { return n + Math.ceil(Math.log(STOP / (d.hi - d.lo)) / Math.log(2 / 3) + 1e-9); }, 0);
+    return DIMS.reduce(function (n, d) { return n + Math.floor(Math.log((d.hi - d.lo) / d.stop) / Math.LN2 + 1e-9) + 1; }, 0);
   }
   var TOTAL = totalRounds();
 
@@ -593,8 +597,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (d.q) b.Q.value = d.q;
     return b;
   }
+  function zeros() { return DIMS.map(function () { return 0; }); }
+  function rateOf(p) { var r = 1; DIMS.forEach(function (d, k) { if (d.type === 'rate') r = 1 + p[k] / 100; }); return r; }
   function chain(ctx, p) {
-    var nodes = DIMS.map(function (d, k) { return mkFilter(ctx, d, p[k]); });
+    var nodes = []; DIMS.forEach(function (d, k) { if (d.type !== 'rate') nodes.push(mkFilter(ctx, d, p[k])); });
     for (var i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]);
     return { input: nodes[0], output: nodes[nodes.length - 1] };
   }
@@ -614,34 +620,26 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     o.set(mono.subarray(s, s + len));
     var f = Math.round(0.015 * sr);
     for (i = 0; i < f; i++) { var g = i / f; o[i] *= g; o[len - 1 - i] *= g; }
+    var sum = 0, pk = 0; for (i = 0; i < len; i++) { sum += o[i] * o[i]; if (Math.abs(o[i]) > pk) pk = Math.abs(o[i]); }
+    var lvl = Math.min(TARGET / (Math.sqrt(sum / len) || 1e-6), 0.5 / pk); for (i = 0; i < len; i++) o[i] *= lvl;
     return out;
   }
-  // Run a clip through a setting and set it to the standard loudness.
-  // The second channel carries a copy weighted the way ears judge loudness; it is only measured, never played.
+  // Run the clip through a setting. The level is left alone, so more depth really is more low sound.
   function render(src, p) {
-    var sr = src.sampleRate, o = new OfflineAudioContext(2, src.length, sr);
-    var s = o.createBufferSource(); s.buffer = src;
-    var ch = chain(o, p), m = o.createChannelMerger(2);
-    s.connect(ch.input); ch.output.connect(m, 0, 0);
-    var k1 = o.createBiquadFilter(); k1.type = 'highpass'; k1.frequency.value = 38; k1.Q.value = 0.5;
-    var k2 = o.createBiquadFilter(); k2.type = 'highshelf'; k2.frequency.value = 1500; k2.gain.value = 4;
-    ch.output.connect(k1); k1.connect(k2); k2.connect(m, 0, 1);
-    m.connect(o.destination); s.start();
+    var sr = src.sampleRate, rate = rateOf(p), o = new OfflineAudioContext(1, Math.ceil(src.length / rate), sr);
+    var s = o.createBufferSource(); s.buffer = src; s.playbackRate.value = rate;
+    var ch = chain(o, p); s.connect(ch.input); ch.output.connect(o.destination); s.start();
     return o.startRendering().then(function (r) {
-      var x = r.getChannelData(0), w = r.getChannelData(1), sum = 0, i, n = x.length;
-      for (i = 0; i < n; i++) sum += w[i] * w[i];
-      var rms = Math.sqrt(sum / n) || 1e-6, gain = TARGET / rms, peak = 0;
-      for (i = 0; i < n; i++) { var a = Math.abs(x[i]) * gain; if (a > peak) peak = a; }
-      if (peak > 0.98) gain *= 0.98 / peak;
-      var out = ac().createBuffer(1, n, sr), y = out.getChannelData(0);
-      for (i = 0; i < n; i++) y[i] = x[i] * gain;
-      return out;
+      var x = r.getChannelData(0), peak = 0, i;
+      for (i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > peak) peak = a; }
+      if (peak > 0.98) { var g = 0.98 / peak; for (i = 0; i < x.length; i++) x[i] *= g; }
+      return r;
     });
   }
   // Run a whole file through a setting at 44.1 kHz mono, for export.
   function renderFile(src, p) {
-    var sr = 44100, len = Math.ceil(src.duration * sr), o = new OfflineAudioContext(1, len, sr);
-    var s = o.createBufferSource(); s.buffer = src;
+    var sr = 44100, rate = rateOf(p), len = Math.ceil(src.duration * sr / rate), o = new OfflineAudioContext(1, len, sr);
+    var s = o.createBufferSource(); s.buffer = src; s.playbackRate.value = rate;
     var ch = chain(o, p); s.connect(ch.input); ch.output.connect(o.destination); s.start();
     return o.startRendering().then(function (r) {
       var x = r.getChannelData(0), peak = 0, i;
@@ -719,7 +717,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
 
   /* ---------- state ---------- */
-  var clip = null, isRobot = false, search = null, cur = null, profile = null, rawBuf = null, headBuf = null, applied = null, busy = false;
+  var clip = null, isRobot = false, search = null, cur = null, profile = null, rawBuf = null, headBuf = null, applied = null, busy = false, checking = false;
 
   function say(el, text, kind) {
     if (!text) { el.hidden = true; return; }
@@ -808,7 +806,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     $('m-ticks').innerHTML = h;
   }
   function setMatchEnabled(on) {
-    $('btn-p1').disabled = $('btn-p2').disabled = !on;
+    $('btn-p1').disabled = $('btn-p2').disabled = $('btn-p0').disabled = !on;
     $('btn-same').disabled = !on;
     $('btn-back').disabled = !on || !search || !search.history.length;
     var both = on && cur && cur.played[1] && cur.played[2];
@@ -818,11 +816,33 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     stopPlay();
     search = newSearch(); cur = null; headBuf = null;
     $('s-result').hidden = true;
-    return render(clip, DIMS.map(function () { return 0; })).then(function (r) { rawBuf = r; return nextRound(); });
+    return render(clip, zeros()).then(function (r) { rawBuf = r; return soundCheck(); });
+  }
+  var INTRO = 'Say your sentence out loud, then play both versions. Pick the one closer to what you just heard in your head.';
+  var NOTE = 'Each answer halves a range, like an optician swapping lenses. The rounds settle four things in turn: depth, edge, body and size.';
+  function labels(check) {
+    $('btn-c1').textContent = check ? 'Yes, clearly' : '1 is closer';
+    $('btn-c2').textContent = check ? 'No, about the same' : '2 is closer';
+    $('btn-same').textContent = "I can't tell them apart";
+    $('btn-same').hidden = $('btn-back').hidden = $('btn-p0').hidden = check;
+    $('m-intro').textContent = check ? 'First, check that what you are listening on can play the part of the sound this test changes.' : INTRO;
+    $('m-note').textContent = NOTE;
+  }
+  // 1 is the plain recording, 2 has the low part turned far up. Hearing no difference means the headphones or speaker cannot play low sound.
+  function soundCheck() {
+    checking = true; busy = true; cur = null; labels(true); setMatchEnabled(false);
+    $('m-round').textContent = 'Sound check'; drawTicks(-1);
+    $('m-dot').className = 'dot mid'; $('m-status').textContent = 'Preparing';
+    $('m-listen').textContent = '1 is your plain recording. 2 has the low rumble turned far up. Can you hear a clear difference?';
+    var p = zeros(); p[0] = 16;
+    return render(clip, p).then(function (b) {
+      cur = { bufs: { 1: rawBuf, 2: b }, flip: false, played: { 1: false, 2: false } };
+      busy = false; $('m-status').textContent = 'Play 1 and 2'; setMatchEnabled(true);
+    });
   }
   function nextRound() {
     if (isDone(search)) return finish();
-    busy = true; cur = null; setMatchEnabled(false);
+    busy = true; cur = null; checking = false; labels(false); setMatchEnabled(false);
     $('m-dot').className = 'dot mid'; $('m-status').textContent = 'Preparing the pair';
     $('m-round').textContent = 'Round ' + (search.round + 1) + ' of ' + TOTAL;
     $('m-listen').textContent = DIMS[search.dim].listen;
@@ -843,12 +863,21 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   function choose(n) {
     if (!cur || busy) return;
     stopPlay();
+    if (checking) {
+      if (n === 2) {
+        $('m-dot').className = 'dot bad'; $('m-status').textContent = 'Low sound not heard';
+        $('m-note').textContent = 'What you are listening on is not playing the low part of the sound, so the test cannot work on it. Phone speakers and many small earbuds are like this. Switch to over-ear or well-sealed in-ear headphones, then play 1 and 2 again.';
+        $('btn-same').hidden = false; $('btn-same').textContent = 'Run the test anyway';
+        return;
+      }
+      nextRound(); return;
+    }
     var pick = n === 0 ? 'same' : ((n === 1) !== cur.flip ? 'a' : 'b');
     answer(search, pick); nextRound();
   }
   function finish() {
     cur = null; setMatchEnabled(false);
-    $('btn-back').disabled = false;
+    $('btn-back').disabled = false; $('btn-p0').disabled = false;
     drawTicks(TOTAL);
     $('m-round').textContent = 'All ' + TOTAL + ' rounds done';
     $('m-dot').className = 'dot ok'; $('m-status').textContent = 'Matched';
@@ -865,7 +894,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     var N = 56, FMIN = 60, FMAX = 12000, X0 = 34, X1 = 312, YM = 66, HALF = 52, RANGE = 16, YB = 124;
     var f = new Float32Array(N), tot = new Float32Array(N), mag = new Float32Array(N), ph = new Float32Array(N), i;
     for (i = 0; i < N; i++) f[i] = FMIN * Math.pow(FMAX / FMIN, i / (N - 1));
-    DIMS.forEach(function (d, k) { mkFilter(fctx, d, p[k]).getFrequencyResponse(f, mag, ph); for (var j = 0; j < N; j++) tot[j] += 20 * Math.log10(mag[j]); });
+    DIMS.forEach(function (d, k) { if (d.type === 'rate') return; mkFilter(fctx, d, p[k]).getFrequencyResponse(f, mag, ph); for (var j = 0; j < N; j++) tot[j] += 20 * Math.log10(mag[j]); });
     var xOf = function (hz) { return X0 + Math.log(hz / FMIN) / Math.log(FMAX / FMIN) * (X1 - X0); };
     var yOf = function (db) { return YM - Math.max(-RANGE, Math.min(RANGE, db)) / RANGE * HALF; };
     var h = '<path class="zero" d="M' + X0 + ' ' + YM + 'H' + X1 + '"/>';
@@ -917,7 +946,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return JSON.stringify({
       name: 'Head voice setting', made: new Date().toISOString().slice(0, 10),
       note: 'Three tone filters applied one after the other. Gains are in decibels.',
-      filters: [0, 2, 1].map(function (k) { var d = DIMS[k], o = { part: d.key, type: d.type, frequencyHz: d.freq, gainDb: profile[k] }; if (d.q) o.q = d.q; return o; })
+      filters: [0, 2, 1].map(function (k) { var d = DIMS[k], o = { part: d.key, type: d.type, frequencyHz: d.freq, gainDb: profile[k] }; if (d.q) o.q = d.q; return o; }),
+      speedPercent: profile[3],
+      speedNote: 'Play the audio at 100 plus speedPercent percent of normal speed with no pitch correction, so pitch and speed drop together.'
     }, null, 2);
   }
 
@@ -953,6 +984,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     stopPlay(); $('rec-status').textContent = 'Building the robot voice';
     robotVoice().then(function (ab) { return useClip(ab, true); }).then(function () { $('s-match').scrollIntoView({ block: 'start' }); });
   });
+  $('btn-p0').addEventListener('click', function () { play(rawBuf, $('btn-p0')); });
   $('btn-p1').addEventListener('click', function () { playVersion(1); });
   $('btn-p2').addEventListener('click', function () { playVersion(2); });
   $('btn-c1').addEventListener('click', function () { choose(1); });

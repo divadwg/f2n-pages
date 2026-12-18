@@ -36,4 +36,4 @@ To add a page: put `name.html` in the root, add it to `_build/pages.json`, and r
 
 ## Head voice
 
-`head-voice.html` is a listening test that finds the tone setting which makes a recording of your voice sound the way you hear yourself. It records one sentence in the page, runs 15 "one or two?" rounds, and saves the result as MP3 and as a small JSON setting. Everything runs in the browser and nothing is uploaded. The MP3 encoder (lamejs 1.2.1, LGPL) is inlined in the file; there is no build script in this repo.
+`head-voice.html` is a listening test that finds the tone setting which makes a recording of your voice sound the way you hear yourself. It records one sentence in the page, checks the listener can hear low sound, runs 12 "one or two?" rounds (depth, edge, body and size, each range halved per answer), and saves the result as MP3 and as a small JSON setting. Everything runs in the browser and nothing is uploaded. The MP3 encoder (lamejs 1.2.1, LGPL) is inlined in the file; there is no build script in this repo.
