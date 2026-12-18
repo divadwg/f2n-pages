@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Head voice</title>
-<meta name="description" content="A listening test that finds the tone setting which makes a recording of your voice sound the way you hear yourself. Record one sentence, compare pairs of versions like an optician's one or two test, and get your setting, a before and after clip, and a way to run other audio through it. Everything runs in the browser.">
+<meta name="description" content="Tune a recording of your voice until it sounds the way you hear yourself. Record one sentence, then move six dials by ear (pitch, size, nose, warmth, edge, depth) or let a one-or-two listening test narrow them down. Save the result as MP3, save the setting, and run other audio through it. Everything runs in the browser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). */
-* { margin: 0; }
+/* Layout: one narrow column on a warm desk. Headings sit on the desk, each working unit is one raised white card. Light only. */
+* { margin: 0; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 [hidden] { display: none !important; }
-/* Layout: one narrow column on a warm desk. Headings sit on the desk, each working unit is one raised white card. Light only. */
 :root {
   --desk: #f7f6f3; --card: #ffffff; --well: #e9eaec; --line: #e2e3e6;
   --ink: #1c1d1f; --body: #45484d; --muted: #6b6f76; --faint: #a4a8ae;
@@ -22,7 +22,6 @@ html { -webkit-text-size-adjust: 100%; }
   --sh-key: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.35), 0 1px 2px rgba(20,22,26,.25), 0 8px 16px -6px rgba(20,22,26,.35);
   color-scheme: light;
 }
-* { box-sizing: border-box; }
 body {
   background: var(--desk); color: var(--body);
   font: 400 17px/1.5 var(--font);
@@ -34,10 +33,11 @@ body {
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 footer { display: flex; flex-direction: column; gap: 8px; }
 footer a, .note a { color: var(--ink); text-decoration-color: var(--faint); text-underline-offset: 3px; }
-section, .intro { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-h1 { font-weight: 300; font-size: clamp(2.1rem, 8.5vw, 3.1rem); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin: 0; text-wrap: balance; }
-h2 { font-weight: 500; font-size: 1.25rem; line-height: 1.25; color: var(--ink); margin: 0; text-wrap: balance; }
-p { margin: 0; max-width: 62ch; }
+section, .intro, .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.stack { gap: 14px; }
+h1 { font-weight: 300; font-size: clamp(2.1rem, 8.5vw, 3.1rem); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+h2 { font-weight: 500; font-size: 1.25rem; line-height: 1.25; color: var(--ink); text-wrap: balance; }
+p { max-width: 62ch; }
 .lead { font-size: 1.08rem; }
 .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 .note { font-size: 15px; color: var(--muted); }
@@ -46,6 +46,7 @@ p { margin: 0; max-width: 62ch; }
 .well { background: var(--well); border-radius: 12px; box-shadow: var(--sh-well); padding: 12px 14px; color: var(--ink); }
 .say { font-size: 1.12rem; line-height: 1.4; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row.apart { justify-content: space-between; }
 .row > .grow { flex: 1 1 0; min-width: 8.5rem; }
 .btn {
   border: 0; border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: var(--sh-card);
@@ -72,31 +73,28 @@ p { margin: 0; max-width: 62ch; }
 .ticks i.done { height: 14px; background: var(--ink); }
 .ticks i.now { height: 14px; background: var(--ink); opacity: .45; }
 .listen { color: var(--ink); font-size: 1.12rem; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.stats .lead { grid-column: 1 / -1; }
-@media (min-width: 640px) { .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } .stats .lead { grid-column: auto; } }
-.stats .card { padding: 14px 12px; gap: 4px; }
-.stat { font-weight: 300; font-size: clamp(30px, 9.5vw, 50px); line-height: 1.05; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.stats .note { font-size: 13.5px; line-height: 1.35; }
+.dials { display: flex; flex-direction: column; gap: 18px; }
+.dial { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; }
+.dial label { color: var(--ink); font-weight: 500; }
+.dial output { color: var(--ink); font-weight: 300; font-size: 24px; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; text-align: right; }
+.dial input, .dial .note { grid-column: 1 / -1; }
+.dial .note { font-size: 14px; line-height: 1.35; }
+input[type=range] { width: 100%; accent-color: var(--ink); min-height: 36px; }
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
 .chart .pt { fill: var(--ink); }
 .chart .zero { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; }
 .chart .tk { stroke: var(--faint); stroke-width: 1; fill: none; }
 .chart text { fill: var(--muted); font: 500 10px var(--font); letter-spacing: .04em; }
-.tune { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 3.4rem; gap: 10px 12px; align-items: center; }
-.tune output { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
-input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; margin: 0; }
-@media (max-width: 430px) { .stats { gap: 8px; } .stats .card { padding: 12px 10px; } }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: transform .08s ease; } .btn:active:not(:disabled) { transform: translateY(1px); } }
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="top"><span class="label">Head voice</span><span class="label">Version 4</span></div>
+  <div class="top"><span class="label">Head voice</span><span class="label">Version 5</span></div>
 
   <div class="intro">
     <h1>Hear your voice the way you hear it</h1>
-    <p class="lead">A recording only catches the sound that leaves your mouth. You also hear yourself through the bones of your skull, which adds depth. This test finds the tone setting that puts that depth back into a recording.</p>
+    <p class="lead">A recording only catches the sound that leaves your mouth. You also hear yourself through the bones of your skull, which makes your voice lower and fuller to you. This page lets you tune a recording until it matches the voice in your head.</p>
   </div>
 
   <section id="s-record">
@@ -105,99 +103,84 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
       <span class="badge"><i class="dot mid" id="rec-dot"></i><span id="rec-status">No recording yet</span></span>
     </div>
     <div class="card">
-      <p class="msg"><i class="dot mid"></i><span>Works on a phone speaker or on headphones. A small speaker cannot play low rumble, so the test checks what yours can play and uses that.</span></p>
       <p>Tap Record now and say this in your normal speaking voice. About eight seconds is enough.</p>
       <div class="well say">On Tuesday morning I walked down to the lake, bought two coffees and watched the boats come in.</div>
       <div class="row">
         <button class="btn p grow" id="btn-rec" type="button">Record now</button>
         <button class="btn grow" id="btn-pick" type="button">Choose a file</button>
       </div>
-      <button class="link" id="btn-robot" type="button">No recording handy? Try the test with a robot voice</button>
+      <button class="link" id="btn-robot" type="button">No recording handy? Try it with a robot voice</button>
       <p class="msg" id="rec-msg" hidden><i class="dot bad"></i><span></span></p>
       <input type="file" id="file-pick" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
     </div>
-    <p class="note">The page asks for the microphone once. Your recording is worked on inside this browser and is never uploaded.</p>
-    <p class="note">If you use Bluetooth headphones, connect them after you record. While a phone records over Bluetooth it can drop to phone-call sound, which thins the recording.</p>
+    <p class="note">The page asks for the microphone once. Your recording is worked on inside this browser and is never uploaded. It works on a phone speaker or on headphones.</p>
+  </section>
+
+  <section id="s-tune">
+    <div class="sec-head">
+      <h2>Step 2. Tune it by ear</h2>
+      <span class="badge"><i class="dot mid" id="t-dot"></i><span id="t-status">Waiting for a recording</span></span>
+    </div>
+    <div class="card">
+      <p id="t-note">Play the original, then move a dial. The tuned version plays each time you let go.</p>
+      <div class="row">
+        <button class="btn grow" id="btn-raw" type="button" disabled><span class="tri"></span>Original</button>
+        <button class="btn p grow" id="btn-head" type="button" disabled><span class="tri"></span>Tuned</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row apart"><span class="label">Dials</span><button class="link" id="btn-reset" type="button">Set all back to the original</button></div>
+      <div class="dials" id="dials"></div>
+    </div>
+    <p class="note">Pitch and size are in percent. The other four are in decibels (dB), the unit for how much a sound is turned up or down: a change of 6 is obvious and a change of 1 is barely audible.</p>
   </section>
 
   <section id="s-match">
     <div class="sec-head">
-      <h2>Step 2. Which one is closer?</h2>
-      <span class="badge"><i class="dot mid" id="m-dot"></i><span id="m-status">Waiting for a recording</span></span>
+      <h2>Step 3. Or let a test narrow it down</h2>
+      <span class="badge"><i class="dot mid" id="m-dot"></i><span id="m-status">Optional</span></span>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <span class="label" id="m-round">Round 1 of 15</span>
-        <span class="ticks" id="m-ticks" aria-hidden="true"></span>
+      <div class="stack" id="m-start">
+        <p id="m-start-text">Rounds of "which is closer, 1 or 2?". Each answer halves one dial's range, like an optician swapping lenses, and the result lands on the dials above.</p>
+        <button class="btn" id="btn-start" type="button" disabled>Start the test</button>
       </div>
-      <p id="m-intro">Say your sentence out loud. Play the original recording, then versions 1 and 2. Pick the version that moves the original closer to what you heard in your head.</p>
-      <p class="listen" id="m-listen">Listen for size: how low and big the voice sounds.</p>
-      <button class="btn" id="btn-p0" type="button" disabled><span class="tri"></span>Original recording</button>
-      <div class="row">
-        <button class="btn play" id="btn-p1" type="button" disabled aria-label="Play version 1"><span class="tri"></span>1</button>
-        <button class="btn play" id="btn-p2" type="button" disabled aria-label="Play version 2"><span class="tri"></span>2</button>
+      <div class="stack" id="m-live" hidden>
+        <div class="row apart">
+          <span class="label" id="m-round">Round 1</span>
+          <span class="ticks" id="m-ticks" aria-hidden="true"></span>
+        </div>
+        <p id="m-intro"></p>
+        <p class="listen" id="m-listen"></p>
+        <button class="btn" id="btn-p0" type="button" disabled><span class="tri"></span>Original recording</button>
+        <div class="row">
+          <button class="btn play" id="btn-p1" type="button" disabled aria-label="Play version 1"><span class="tri"></span>1</button>
+          <button class="btn play" id="btn-p2" type="button" disabled aria-label="Play version 2"><span class="tri"></span>2</button>
+        </div>
+        <div class="row">
+          <button class="btn p grow" id="btn-c1" type="button" disabled>1 is closer</button>
+          <button class="btn p grow" id="btn-c2" type="button" disabled>2 is closer</button>
+        </div>
+        <div class="row apart">
+          <button class="link" id="btn-same" type="button" disabled>I can't tell them apart</button>
+          <button class="link" id="btn-back" type="button" disabled>Back one round</button>
+        </div>
+        <p class="note" id="m-note"></p>
       </div>
-      <div class="row">
-        <button class="btn p grow" id="btn-c1" type="button" disabled>1 is closer</button>
-        <button class="btn p grow" id="btn-c2" type="button" disabled>2 is closer</button>
-      </div>
-      <div class="row" style="justify-content:space-between">
-        <button class="link" id="btn-same" type="button" disabled>I can't tell them apart</button>
-        <button class="link" id="btn-back" type="button" disabled>Back one round</button>
-      </div>
-      <p class="note" id="m-note">Each answer halves a range, like an optician swapping lenses. The rounds settle five things in turn: size, nose, warmth, edge and depth.</p>
     </div>
   </section>
 
-  <section id="s-result" hidden>
-    <div class="sec-head">
-      <h2>Step 3. Your head voice</h2>
-      <span class="badge"><i class="dot ok"></i><span id="r-status">Matched</span></span>
-    </div>
-
-    <div class="card">
-      <p id="r-play-note">Play them one after the other.</p>
-      <div class="row">
-        <button class="btn grow" id="btn-raw" type="button"><span class="tri"></span>As others hear you</button>
-        <button class="btn p grow" id="btn-head" type="button"><span class="tri"></span>As you hear you</button>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="card lead"><span class="label">Size, %</span><span class="stat" id="st-0">0.0</span><span class="note">Pitch and resonance together, speed unchanged</span></div>
-      <div class="card"><span class="label">Nose</span><span class="stat" id="st-1">0.0</span><span class="note">Thin, nasal honk, around 1,200 Hz</span></div>
-      <div class="card"><span class="label">Warmth</span><span class="stat" id="st-2">0.0</span><span class="note">Chesty fullness, around 500 Hz</span></div>
-      <div class="card"><span class="label">Edge</span><span class="stat" id="st-3">0.0</span><span class="note">Crisp s and t, above 2,500 Hz</span></div>
-      <div class="card"><span class="label">Depth</span><span class="stat" id="st-4">0.0</span><span class="note">Low rumble, below 250 Hz</span></div>
-    </div>
-    <p class="note">Size is in percent: at minus 10 the voice sounds like the same person about 10% bigger, lower in pitch and fuller, speaking at the same speed. The other numbers are in decibels (dB), the unit for how much a sound is turned up or down: a change of 6 is obvious and a change of 1 is barely audible. Hz is pitch: a low hum is near 100 and a hiss is near 10,000.</p>
-
-    <div class="card">
-      <span class="label">Your setting across the range of pitch</span>
-      <svg class="chart" id="chart" viewBox="0 0 320 150" role="img" aria-label="Tone curve of your setting"></svg>
-      <p class="note">Each dot is one pitch, low on the left and high on the right. Dots above the dotted line are turned up, dots below are turned down. Size is not drawn here.</p>
-    </div>
-
-    <div class="card">
-      <span class="label">Adjust by hand</span>
-      <div class="tune">
-        <label for="sl-0">Size</label><input type="range" id="sl-0" min="-30" max="8" step="0.5" value="0"><output id="so-0" for="sl-0">0.0</output>
-        <label for="sl-1">Nose</label><input type="range" id="sl-1" min="-16" max="8" step="0.5" value="0"><output id="so-1" for="sl-1">0.0</output>
-        <label for="sl-2">Warmth</label><input type="range" id="sl-2" min="-6" max="16" step="0.5" value="0"><output id="so-2" for="sl-2">0.0</output>
-        <label for="sl-3">Edge</label><input type="range" id="sl-3" min="-20" max="6" step="0.5" value="0"><output id="so-3" for="sl-3">0.0</output>
-        <label for="sl-4">Depth</label><input type="range" id="sl-4" min="-6" max="18" step="0.5" value="0"><output id="so-4" for="sl-4">0.0</output>
-      </div>
-      <p class="note">Move a slider, then play "As you hear you" again.</p>
-    </div>
+  <section id="s-keep">
+    <div class="sec-head"><h2>Step 4. Keep it and use it</h2></div>
 
     <div class="card">
       <span class="label">Keep it</span>
       <div class="row">
-        <button class="btn grow" id="btn-save-both" type="button">Save both, back to back</button>
-        <button class="btn grow" id="btn-save-head" type="button">Save the head voice clip</button>
+        <button class="btn grow" id="btn-save-both" type="button" disabled>Save both, back to back</button>
+        <button class="btn grow" id="btn-save-head" type="button" disabled>Save the tuned clip</button>
         <button class="btn grow" id="btn-save-json" type="button">Save the setting</button>
       </div>
-      <p class="note">The clips save as MP3. The setting saves as a small text file listing a pitch shift and four ordinary tone filters, so any audio editor can copy it.</p>
+      <p class="note">The clips save as MP3. The setting saves as a small text file listing a pitch shift, a formant shift (the audio editors' name for the size dial) and four ordinary tone filters, so any audio editor can copy it.</p>
       <p class="msg" id="save-msg" hidden><i class="dot mid"></i><span></span></p>
     </div>
 
@@ -213,7 +196,11 @@ input[type=range] { width: 100%; accent-color: var(--ink); min-height: 32px; mar
       <input type="file" id="file-apply" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
     </div>
 
-    <button class="link" id="btn-restart" type="button">Run the test again</button>
+    <div class="card">
+      <span class="label">The four tone dials across the range of pitch</span>
+      <svg class="chart" id="chart" viewBox="0 0 320 150" role="img" aria-label="Tone curve of your setting"></svg>
+      <p class="note">Each dot is one pitch, low on the left and high on the right (Hz: a low hum is near 100, a hiss near 10,000). Dots above the dotted line are turned up, dots below are turned down.</p>
+    </div>
   </section>
 
   <footer class="note">
@@ -529,27 +516,33 @@ ia.IXMAX_VAL=8206;var sa={};sa.SFBMAX=3*c.SBMAX_s;c.ENCDELAY=576;c.POSTDELAY=115
 4,!0);break;default:throw"extended fmt chunk not implemented";}w+=u;u=Fa.data;for(var B=0;u!=n;){n=c.getUint32(w,!1);B=c.getUint32(w+4,!0);if(u==n)break;w+=B+8}k.dataLen=B;k.dataOffset=w+8;return k}};sa.SFBMAX=3*c.SBMAX_s;lamejs.Mp3Encoder=function(c,k,n){3!=arguments.length&&(console.error("WARN: Mp3Encoder(channels, samplerate, kbps) not specified"),c=1,k=44100,n=128);var u=new W,w=new Kc,B=new Y,G=new qa,f=new wc,b=new ia,v=new Ec,a=new zb,m=new mc,z=new Nc,e=new xc,l=new qb,d=new Lc,g=new Mc;
 u.setModules(B,G,f,b,v,a,m,z,g);G.setModules(B,g,m,a);z.setModules(G,m);f.setModules(u);v.setModules(G,e,b,l);b.setModules(l,e,u.enc.psy);e.setModules(G);l.setModules(b);a.setModules(u,G,m);w.setModules(d,g);d.setModules(m,z,f);var q=u.lame_init();q.num_channels=c;q.in_samplerate=k;q.brate=n;q.mode=la.STEREO;q.quality=3;q.bWriteVbrTag=!1;q.disable_reservoir=!0;q.write_id3tag_automatic=!1;u.lame_init_params(q);var D=1152,p=0|1.25*D+7200,r=new Int8Array(p);this.encodeBuffer=function(a,b){1==c&&(b=a);
 a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buffer(q,a,b,a.length,r,0,p);return new Int8Array(r.subarray(0,a))};this.flush=function(){var a=u.lame_encode_flush(q,r,0,p);return new Int8Array(r.subarray(0,a))}};lamejs.WavHeader=Fa}lamejs();
-
 </script>
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
 
-  // The three tone filters. Each round of the test narrows one of these ranges (gain in dB).
+  // The six dials. min and max are the slider ends; lo, hi and stop are the range the test searches and where it stops.
   var DIMS = [
-    { key: 'size', type: 'rate', lo: -24, hi: 4, stop: 4, listen: 'Listen for size: how low and big the voice sounds.' },
-    { key: 'nose', type: 'peaking', freq: 1200, q: 0.9, lo: -14, hi: 6, stop: 3, listen: 'Listen for nose: the thin, honky sound in the middle of your voice.' },
-    { key: 'warmth', type: 'peaking', freq: 500, q: 0.8, lo: -4, hi: 14, stop: 3, listen: 'Listen for warmth: the full, chesty part of your voice.' },
-    { key: 'edge', type: 'highshelf', freq: 2500, lo: -18, hi: 2, stop: 3, listen: 'Listen for edge: how crisp the s and t sounds are.' },
-    { key: 'depth', type: 'lowshelf', freq: 250, lows: true, lo: -4, hi: 16, stop: 3, listen: 'Listen for depth: the low rumble under your voice.' }
+    { key: 'pitch', name: 'Pitch', type: 'pitch', unit: '%', min: -40, max: 10, lo: -30, hi: 2, stop: 4.5,
+      hint: 'How low the note of your voice is. Minus 10 is nearly two piano keys lower.', listen: 'Listen for pitch: how low the note of the voice is.' },
+    { key: 'size', name: 'Size', type: 'size', unit: '%', min: -30, max: 10, lo: -20, hi: 4, stop: 4,
+      hint: 'How big the chest and throat behind the voice sound. Lower is bigger and fuller, on the same note.', listen: 'Listen for size: how big the chest behind the voice sounds.' },
+    { key: 'nose', name: 'Nose', type: 'peaking', freq: 1200, q: 0.9, unit: ' dB', min: -16, max: 8, lo: -14, hi: 6, stop: 3,
+      hint: 'The thin, honky sound in the middle of a voice. Lower takes it out.', listen: 'Listen for nose: the thin, honky sound in the middle of your voice.' },
+    { key: 'warmth', name: 'Warmth', type: 'peaking', freq: 500, q: 0.8, unit: ' dB', min: -6, max: 16, lo: -4, hi: 14, stop: 3,
+      hint: 'Chesty fullness, the lowest part a small speaker can still play.', listen: 'Listen for warmth: the full, chesty part of your voice.' },
+    { key: 'edge', name: 'Edge', type: 'highshelf', freq: 2500, unit: ' dB', min: -20, max: 6, lo: -18, hi: 2, stop: 3,
+      hint: 'How crisp the s and t sounds are. Lower is softer.', listen: 'Listen for edge: how crisp the s and t sounds are.' },
+    { key: 'depth', name: 'Depth', type: 'lowshelf', freq: 250, lows: true, unit: ' dB', min: -6, max: 18, lo: -4, hi: 16, stop: 3,
+      hint: 'Low rumble under the voice. Only headphones and big speakers play it.', listen: 'Listen for depth: the low rumble under your voice.' }
   ];
-  var LOW = 4; // the dial a small speaker cannot play
-  var TARGET = 0.045;    // level the plain recording is set to; the versions add to or take from it
-  var MAXCLIP = 9;       // seconds of the recording used in the test
-  var STORE = 'headvoice.v4';
+  var PITCH = 0, SIZE = 1, LOW = 5;
+  var TARGET = 0.045;    // level the recording is set to; the dials add to or take from it
+  var MAXCLIP = 9;       // seconds of the recording used
+  var STORE = 'headvoice.v5';
 
-  /* ---------- search: pure functions ---------- */
+  /* ---------- the test's search: pure functions ---------- */
   function newSearch(noLows) {
     var s = { iv: DIMS.map(function (d) { return noLows && d.lows ? { lo: 0, hi: 0 } : { lo: d.lo, hi: d.hi }; }), round: 0, dim: 0, history: [] };
     s.total = s.iv.reduce(function (n, v, k) { var w = v.hi - v.lo; return n + (w < DIMS[k].stop ? 0 : Math.floor(Math.log(w / DIMS[k].stop) / Math.LN2 + 1e-9) + 1); }, 0);
@@ -581,7 +574,6 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     s.iv = h.iv; s.round = h.round; s.dim = h.dim;
     return s;
   }
-  var TOTAL = newSearch(false).total;
 
   /* ---------- audio ---------- */
   var actx = null;
@@ -596,20 +588,19 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       if (p && p.catch) p.catch(rej);
     });
   }
+  function zeros() { return DIMS.map(function () { return 0; }); }
   function mkFilter(ctx, d, gain) {
     var b = ctx.createBiquadFilter();
     b.type = d.type; b.frequency.value = d.freq; b.gain.value = gain;
     if (d.q) b.Q.value = d.q;
     return b;
   }
-  function zeros() { return DIMS.map(function () { return 0; }); }
-  function rateOf(p) { var r = 1; DIMS.forEach(function (d, k) { if (d.type === 'rate') r = 1 + p[k] / 100; }); return r; }
   function chain(ctx, p) {
-    var nodes = []; DIMS.forEach(function (d, k) { if (d.type !== 'rate') nodes.push(mkFilter(ctx, d, p[k])); });
+    var nodes = []; DIMS.forEach(function (d, k) { if (d.freq) nodes.push(mkFilter(ctx, d, p[k])); });
     for (var i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]);
     return { input: nodes[0], output: nodes[nodes.length - 1] };
   }
-  // Cut the recording down to the spoken part, in mono.
+  // Cut the recording down to the spoken part, in mono, at a set level.
   function prepClip(ab) {
     var n = ab.length, ch = ab.numberOfChannels, mono = new Float32Array(n), c, i;
     for (c = 0; c < ch; c++) { var d = ab.getChannelData(c); for (i = 0; i < n; i++) mono[i] += d[i] / ch; }
@@ -629,6 +620,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     var lvl = Math.min(TARGET / (Math.sqrt(sum / len) || 1e-6), 0.5 / pk); for (i = 0; i < len; i++) o[i] *= lvl;
     return out;
   }
+
+  // ---- sound processing: plain functions on arrays of samples ----
+
   // Change the length of a sound without changing its pitch. It is cut into slices of about 40 ms that overlap,
   // and each slice is lined up with the one before it so the ripples of the voice stay in step.
   function wsola(x, sr, alpha) {
@@ -657,21 +651,101 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     }
     return out.subarray(0, outLen);
   }
-  var stretchCache = new WeakMap();
-  function stretched(src, alpha) {
-    if (Math.abs(alpha - 1) < 0.004) return src;
-    var m = stretchCache.get(src); if (!m) { m = { keys: [] }; stretchCache.set(src, m); }
-    var key = alpha.toFixed(4);
+
+  // Find the voice's pitch through the recording: for each short stretch, how long one ripple of the voice lasts
+  // (the period), and whether that stretch is voiced at all (vowels are, s and t are not).
+  function analyse(x, sr) {
+    var L = x.length, D = Math.max(1, Math.round(sr / 12000)), sd = sr / D, n = Math.floor(L / D), xd = new Float32Array(n), i, j;
+    for (i = 0; i < n; i++) { var a = 0; for (j = 0; j < D; j++) a += x[i * D + j]; xd[i] = a / D; }
+    var long = L / sr > 30, st = long ? 2 : 1;
+    var hop = Math.round((long ? 0.02 : 0.01) * sd), W = Math.round(0.03 * sd), lo = Math.floor(sd / 300), hi = Math.ceil(sd / 60);
+    var nf = Math.max(1, Math.floor((n - W - hi - 1) / hop)), per = new Float32Array(nf), vo = new Uint8Array(nf), tot = 0, f, lag;
+    for (i = 0; i < n; i++) tot += xd[i] * xd[i];
+    var gate = 0.02 * (tot / n) * (W / st), corr = new Float32Array(hi + 2);
+    for (f = 0; f < nf; f++) {
+      var s0 = f * hop, e = 0, best = 0, bl = 0;
+      for (i = 0; i < W; i += st) e += xd[s0 + i] * xd[s0 + i];
+      if (e > gate) {
+        for (lag = lo; lag <= hi + 1; lag++) {
+          var c = 0, e2 = 0;
+          for (i = 0; i < W; i += st) { var b = xd[s0 + i + lag]; c += xd[s0 + i] * b; e2 += b * b; }
+          corr[lag] = c / Math.sqrt(e * e2 + 1e-12);
+          if (lag <= hi && corr[lag] > best) { best = corr[lag]; bl = lag; }
+        }
+        // take the shortest ripple that fits nearly as well, so two ripples are not mistaken for one
+        for (lag = lo + 1; lag < bl; lag++) if (corr[lag] > 0.88 * best && corr[lag] >= corr[lag - 1] && corr[lag] >= corr[lag + 1]) { bl = lag; break; }
+      }
+      if (best > 0.5 && bl) {
+        var p = bl;
+        if (bl > lo) { var y0 = corr[bl - 1], y1 = corr[bl], y2 = corr[bl + 1], d = y0 - 2 * y1 + y2; if (d < 0) p = bl + 0.5 * (y0 - y2) / d; }
+        per[f] = p * D; vo[f] = 1;
+      }
+    }
+    var med = new Float32Array(nf), dflt = Math.round(0.008 * sr), last = dflt;
+    for (f = 0; f < nf; f++) {
+      if (vo[f] && f > 0 && f < nf - 1 && vo[f - 1] && vo[f + 1]) { var q = [per[f - 1], per[f], per[f + 1]].sort(function (u, v) { return u - v; }); med[f] = q[1]; }
+      else med[f] = per[f];
+    }
+    for (f = 0; f < nf; f++) { if (vo[f]) last = med[f]; else med[f] = last; }
+    return { hop: hop * D, per: med, vo: vo, nf: nf };
+  }
+
+  // Mark the start of each ripple of the voice, following the peaks so every mark sits on the same point of the ripple.
+  function pitchMarks(x, an) {
+    var L = x.length, m = [], t = 0, mx = 0, i;
+    for (i = 0; i < L; i += 5) if (Math.abs(x[i]) > Math.abs(mx)) mx = x[i];
+    var sign = mx < 0 ? -1 : 1;
+    while (t < L) {
+      var f = Math.min(an.nf - 1, Math.floor(t / an.hop)), P = an.per[f], v = an.vo[f], nx = t + P;
+      m.push(t, P, v);
+      if (v) {
+        var a = Math.max(t + 1, Math.floor(nx - 0.2 * P)), b = Math.min(L - 1, Math.ceil(nx + 0.2 * P)), bv = -Infinity;
+        for (i = a; i <= b; i++) { var val = x[i] * sign; if (val > bv) { bv = val; nx = i; } }
+      }
+      t = Math.max(t + 1, Math.round(nx));
+    }
+    return m;
+  }
+
+  // Lower or raise the pitch and leave everything else alone: each ripple of the voice is lifted out whole
+  // and the ripples are set down further apart (lower) or closer together (higher). Length and resonance stay the same.
+  function psola(x, beta, m) {
+    if (Math.abs(beta - 1) < 0.004) return x;
+    var L = x.length, out = new Float32Array(L), nm = m.length / 3, ai = 0, ts = 0, n, i;
+    while (ts < L) {
+      while (ai + 1 < nm && Math.abs(m[(ai + 1) * 3] - ts) <= Math.abs(m[ai * 3] - ts)) ai++;
+      var a = m[ai * 3], P = Math.round(m[ai * 3 + 1]), v = m[ai * 3 + 2], c = Math.round(ts);
+      for (n = -P; n < P; n++) { var si = a + n, di = c + n; if (si >= 0 && si < L && di >= 0 && di < L) out[di] += x[si] * (0.5 + 0.5 * Math.cos(Math.PI * n / P)); }
+      ts += v ? P / beta : P;
+    }
+    var ei = 0, eo = 0;
+    for (i = 0; i < L; i++) { ei += x[i] * x[i]; eo += out[i] * out[i]; }
+    var g = Math.min(2, Math.max(0.5, Math.sqrt(ei / (eo + 1e-12))));
+    for (i = 0; i < L; i++) out[i] *= g;
+    return out;
+  }
+
+  // Pitch and size are done on the samples before the tone filters. To move the resonances by `size` while the note
+  // moves by `pitch`: shift the note by pitch / size, shorten the sound by size, then play it slower by size.
+  var markCache = new WeakMap(), preCache = new WeakMap();
+  function marksOf(src) {
+    var m = markCache.get(src);
+    if (!m) { var x = src.getChannelData(0); m = pitchMarks(x, analyse(x, src.sampleRate)); markCache.set(src, m); }
+    return m;
+  }
+  function ratios(p) { var pr = 1 + p[PITCH] / 100, sz = 1 + p[SIZE] / 100; return { beta: pr / sz, size: sz }; }
+  function prepared(src, r) {
+    if (Math.abs(r.beta - 1) < 0.004 && Math.abs(r.size - 1) < 0.004) return src;
+    var m = preCache.get(src); if (!m) { m = { keys: [] }; preCache.set(src, m); }
+    var key = r.beta.toFixed(4) + '|' + r.size.toFixed(4);
     if (!m[key]) {
-      var y = wsola(src.getChannelData(0), src.sampleRate, alpha), b = ac().createBuffer(1, y.length, src.sampleRate);
+      var y = wsola(psola(src.getChannelData(0), r.beta, marksOf(src)), src.sampleRate, r.size), b = ac().createBuffer(1, y.length, src.sampleRate);
       b.getChannelData(0).set(y); m[key] = b; m.keys.push(key);
       if (m.keys.length > 10) delete m[m.keys.shift()];
     }
     return m[key];
   }
-  // Run the clip through a setting. The level is left alone, so more warmth really is more sound.
-  function render(src, p) {
-    var sr = src.sampleRate, rate = rateOf(p), pre = stretched(src, rate), o = new OfflineAudioContext(1, src.length, sr);
+  function run(o, pre, rate, p) {
     var s = o.createBufferSource(); s.buffer = pre; s.playbackRate.value = rate;
     var ch = chain(o, p); s.connect(ch.input); ch.output.connect(o.destination); s.start();
     return o.startRendering().then(function (r) {
@@ -681,20 +755,20 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       return r;
     });
   }
+  // Run the clip through a setting. The level is left alone, so more warmth really is more sound.
+  function render(src, p) {
+    var r = ratios(p);
+    return run(new OfflineAudioContext(1, src.length, src.sampleRate), prepared(src, r), r.size, p);
+  }
   // Run a whole file through a setting at 44.1 kHz mono, for export.
   function renderFile(src, p) {
-    var sr = 44100, rate = rateOf(p), n = src.length, nc = src.numberOfChannels, mono = new Float32Array(n), c, i;
+    var n = src.length, nc = src.numberOfChannels, sr = src.sampleRate, mono = new Float32Array(n), c, i, r = ratios(p);
     for (c = 0; c < nc; c++) { var d = src.getChannelData(c); for (i = 0; i < n; i++) mono[i] += d[i] / nc; }
-    var y = wsola(mono, src.sampleRate, rate), pre = ac().createBuffer(1, y.length, src.sampleRate); pre.getChannelData(0).set(y);
-    var o = new OfflineAudioContext(1, Math.ceil(src.duration * sr), sr), s = o.createBufferSource();
-    s.buffer = pre; s.playbackRate.value = rate;
-    var ch = chain(o, p); s.connect(ch.input); ch.output.connect(o.destination); s.start();
-    return o.startRendering().then(function (r) {
-      var x = r.getChannelData(0), peak = 0, i;
-      for (i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > peak) peak = a; }
-      if (peak > 0.98) { var g = 0.98 / peak; for (i = 0; i < x.length; i++) x[i] *= g; }
-      return r;
-    });
+    var y = mono;
+    if (Math.abs(r.beta - 1) >= 0.004) y = psola(y, r.beta, pitchMarks(y, analyse(y, sr)));
+    y = wsola(y, sr, r.size);
+    var pre = ac().createBuffer(1, y.length, sr); pre.getChannelData(0).set(y);
+    return run(new OfflineAudioContext(1, Math.ceil(src.duration * 44100), 44100), pre, r.size, p);
   }
   function resample(buf, sr) {
     var o = new OfflineAudioContext(1, Math.ceil(buf.duration * sr), sr), s = o.createBufferSource();
@@ -723,7 +797,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       });
     });
   }
-  // A stand-in voice so the test can be tried before recording: a buzz shaped into vowels.
+  // A stand-in voice so the page can be tried before recording: a buzz shaped into vowels.
   function robotVoice() {
     var sr = ac().sampleRate, dur = 6.6, o = new OfflineAudioContext(1, Math.ceil(dur * sr), sr);
     var osc = o.createOscillator(); osc.type = 'sawtooth';
@@ -753,8 +827,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   function stopPlay() {
     if (playing) { try { playing.src.onended = null; playing.src.stop(); } catch (e) {} if (playing.btn) playing.btn.classList.remove('on'); playing = null; }
   }
-  function play(buf, btn) {
-    var same = playing && playing.btn === btn;
+  function play(buf, btn, always) {
+    var same = !always && playing && playing.btn === btn;
     stopPlay();
     if (same || !buf) return;
     var c = ac(); if (c.state === 'suspended') c.resume();
@@ -765,16 +839,60 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
 
   /* ---------- state ---------- */
-  var clip = null, isRobot = false, search = null, cur = null, profile = null, rawBuf = null, headBuf = null, applied = null, busy = false, checking = false, noLows = false;
+  function loadStored() { try { var j = JSON.parse(localStorage.getItem(STORE) || 'null'); if (j && Array.isArray(j.p) && j.p.length === DIMS.length && j.p.every(function (x) { return typeof x === 'number' && isFinite(x); })) return j.p; } catch (e) {} return null; }
+  function store(p) { try { localStorage.setItem(STORE, JSON.stringify({ p: p })); } catch (e) {} }
+  var clip = null, isRobot = false, profile = loadStored() || zeros(), headBuf = null, seq = 0, applied = null;
+  var search = null, cur = null, busy = false, checking = false, noLows = false, TOTAL = newSearch(false).total;
 
   function say(el, text, kind) {
     if (!text) { el.hidden = true; return; }
     el.hidden = false; el.querySelector('span').textContent = text;
     el.querySelector('.dot').className = 'dot ' + (kind || 'mid');
   }
-  function fmt(v) { var r = Math.round(v * 2) / 2; return (r > 0 ? '+' : r < 0 ? '\u2212' : '') + Math.abs(r).toFixed(1); }
-  function loadStored() { try { var j = JSON.parse(localStorage.getItem(STORE) || 'null'); if (j && Array.isArray(j.p) && j.p.length === DIMS.length && j.p.every(function (x) { return typeof x === 'number' && isFinite(x); })) return j.p; } catch (e) {} return null; }
-  function store(p) { try { localStorage.setItem(STORE, JSON.stringify({ p: p })); } catch (e) {} }
+  function fmt(k, v) { var r = Math.round(v * 2) / 2; return (r > 0 ? '+' : r < 0 ? '\u2212' : '') + Math.abs(r).toFixed(1) + DIMS[k].unit; }
+  function goTo(id) { $(id).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+  function untouched() { return profile.every(function (v) { return v === 0; }); }
+
+  /* ---------- step 2: the dials ---------- */
+  function buildDials() {
+    var h = '';
+    DIMS.forEach(function (d, k) {
+      h += '<div class="dial"><label for="sl-' + k + '">' + d.name + '</label><output id="so-' + k + '" for="sl-' + k + '"></output>' +
+        '<input type="range" id="sl-' + k + '" min="' + d.min + '" max="' + d.max + '" step="0.5" value="0"><span class="note">' + d.hint + '</span></div>';
+    });
+    $('dials').innerHTML = h;
+    DIMS.forEach(function (d, k) {
+      $('sl-' + k).addEventListener('input', function () { onDial(k, false); });
+      $('sl-' + k).addEventListener('change', function () { onDial(k, true); });
+    });
+  }
+  function tuneStatus() {
+    $('t-dot').className = 'dot ' + (clip ? 'ok' : 'mid');
+    $('t-status').textContent = clip ? (untouched() ? 'Same as the original' : 'Tuned') : (untouched() ? 'Waiting for a recording' : 'Saved setting, waiting for a recording');
+    $('t-note').textContent = !clip ? 'Record a sentence in step 1. Then play the original, move a dial, and the tuned version plays each time you let go.'
+      : isRobot ? 'This is the robot voice. Move a dial and the tuned version plays when you let go. Record your own sentence in step 1 to tune yourself.'
+      : 'Play the original, then move a dial. The tuned version plays each time you let go.';
+    $('btn-raw').disabled = $('btn-head').disabled = $('btn-save-both').disabled = $('btn-save-head').disabled = !clip;
+  }
+  function paint() {
+    DIMS.forEach(function (d, k) { $('sl-' + k).value = profile[k]; $('so-' + k).textContent = fmt(k, profile[k]); });
+    drawChart(profile); tuneStatus();
+  }
+  function renderHead(thenPlay) {
+    if (!clip) return Promise.resolve();
+    var my = ++seq;
+    return render(clip, profile).then(function (r) {
+      if (my !== seq) return;
+      headBuf = r; tuneStatus();
+      if (thenPlay) play(headBuf, $('btn-head'), true);
+    });
+  }
+  function onDial(k, done) {
+    var v = parseFloat($('sl-' + k).value);
+    profile[k] = v; $('so-' + k).textContent = fmt(k, v);
+    if (DIMS[k].freq) drawChart(profile);
+    if (done) { store(profile); stopPlay(); renderHead(true); }
+  }
 
   /* ---------- step 1 ---------- */
   function useClip(ab, robot) {
@@ -785,11 +903,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       $('rec-dot').className = 'dot ' + (clip ? 'ok' : 'mid');
       return Promise.resolve();
     }
-    isRobot = !!robot;
+    isRobot = !!robot; headBuf = null;
     say($('rec-msg'), '');
     $('rec-dot').className = 'dot ok';
     $('rec-status').textContent = (robot ? 'Robot voice, ' : 'Recording loaded, ') + clip.duration.toFixed(1) + ' s';
-    return startMatch();
+    marksOf(clip);
+    resetTest();
+    return renderHead(false).then(function () { goTo('s-tune'); });
   }
   function onFile(ev) {
     var file = ev.target.files && ev.target.files[0]; ev.target.value = '';
@@ -801,10 +921,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       say($('rec-msg'), 'That file would not open as audio. Try an m4a, mp3 or wav recording.', 'bad');
     });
   }
-
-  /* ---------- recording in the page ---------- */
   var rec = null;
-  function goTo(id) { $(id).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
   function setRecBtn(on) {
     $('btn-rec').innerHTML = on ? '<i class="dot bad"></i>Stop' : 'Record now';
     $('btn-pick').disabled = $('btn-robot').disabled = on;
@@ -834,7 +951,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         rec = null; setRecBtn(false); say($('rec-msg'), '');
         $('rec-status').textContent = 'Opening the recording';
         new Blob(chunks, { type: mr.mimeType || 'audio/webm' }).arrayBuffer().then(decode).then(function (ab) { return useClip(ab, false); })
-          .then(function () { if (clip && search) goTo('s-match'); }, function () { micError({}); });
+          .catch(function () { micError({}); });
       };
       mr.start();
       setRecBtn(true);
@@ -848,7 +965,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     }).catch(micError);
   }
 
-  /* ---------- step 2 ---------- */
+  /* ---------- step 3: the optional test ---------- */
+  var INTRO = 'Say your sentence out loud. Play the original recording, then versions 1 and 2. Pick the version that moves the original closer to what you heard in your head.';
+  var NOTE = 'Each answer halves one dial\'s range. The rounds go through the dials in turn: pitch, size, nose, warmth, edge and depth.';
+  var NOTE_SPK = 'Your speaker cannot play the low rumble, so the test leaves the depth dial alone. The rounds go through the other five in turn: pitch, size, nose, warmth and edge.';
   function drawTicks(done) {
     var h = ''; for (var i = 0; i < TOTAL; i++) h += '<i class="' + (i < done ? 'done' : i === done ? 'now' : '') + '"></i>';
     $('m-ticks').innerHTML = h;
@@ -860,32 +980,34 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     var both = on && cur && cur.played[1] && cur.played[2];
     $('btn-c1').disabled = $('btn-c2').disabled = !both;
   }
-  function startMatch() {
-    stopPlay();
-    search = newSearch(); cur = null; headBuf = null;
-    $('s-result').hidden = true;
-    return render(clip, zeros()).then(function (r) { rawBuf = r; return soundCheck(); });
-  }
-  var INTRO = 'Say your sentence out loud. Play the original recording, then versions 1 and 2. Pick the version that moves the original closer to what you heard in your head.';
-  var NOTE = 'Each answer halves a range, like an optician swapping lenses. The rounds settle five things in turn: size, nose, warmth, edge and depth.';
-  var NOTE_SPK = 'Your speaker cannot play the low rumble, so the test leaves that dial alone. The rounds settle the four things a small speaker can play: size, nose, warmth and edge.';
   function labels(check) {
     $('btn-c1').textContent = check ? 'Yes, clearly' : '1 is closer';
     $('btn-c2').textContent = check ? 'No, about the same' : '2 is closer';
-    $('btn-same').textContent = "I can't tell them apart";
     $('btn-same').hidden = $('btn-back').hidden = $('btn-p0').hidden = check;
-    $('m-intro').textContent = check ? 'First, check that what you are listening on can play the part of the sound this test changes.' : INTRO;
-    $('m-note').textContent = noLows && !check ? NOTE_SPK : NOTE;
+    $('m-intro').textContent = check ? 'First, a check of what your speaker or headphones can play.' : INTRO;
+    $('m-note').textContent = check ? 'On a phone speaker the honest answer is usually no. The test then leaves the low rumble alone and works on what your speaker can play.' : noLows ? NOTE_SPK : NOTE;
   }
-  // 1 is the plain recording, 2 has the low part turned far up. Hearing no difference means the headphones or speaker cannot play low sound.
+  function resetTest() {
+    stopPlay(); search = null; cur = null; checking = false; busy = false;
+    $('m-live').hidden = true; $('m-start').hidden = false;
+    $('btn-start').disabled = !clip;
+    $('m-dot').className = 'dot mid'; $('m-status').textContent = 'Optional';
+  }
+  function startMatch() {
+    if (!clip) return;
+    stopPlay(); $('m-start').hidden = true; $('m-live').hidden = false;
+    return soundCheck();
+  }
+  // 1 is the plain recording, 2 has the low part turned far up. Hearing no difference means the speaker cannot play low sound.
   function soundCheck() {
-    checking = true; noLows = false; busy = true; cur = null; labels(true); setMatchEnabled(false);
+    checking = true; noLows = false; busy = true; cur = null; search = null; labels(true); setMatchEnabled(false);
+    TOTAL = newSearch(false).total;
     $('m-round').textContent = 'Sound check'; drawTicks(-1);
     $('m-dot').className = 'dot mid'; $('m-status').textContent = 'Preparing';
-    $('m-listen').textContent = '1 is your plain recording. 2 has the low rumble turned far up. Can you hear a clear difference? On a phone speaker the honest answer is usually no, and the test adapts.';
+    $('m-listen').textContent = '1 is your plain recording. 2 has the low rumble turned far up. Can you hear a clear difference?';
     var p = zeros(); p[LOW] = 16;
     return render(clip, p).then(function (b) {
-      cur = { bufs: { 1: rawBuf, 2: b }, flip: false, played: { 1: false, 2: false } };
+      cur = { bufs: { 1: clip, 2: b }, flip: false, played: { 1: false, 2: false } };
       busy = false; $('m-status').textContent = 'Play 1 and 2'; setMatchEnabled(true);
     });
   }
@@ -907,7 +1029,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!cur) return;
     play(cur.bufs[n], $('btn-p' + n));
     cur.played[n] = true; setMatchEnabled(true);
-    if (cur.played[1] && cur.played[2]) $('m-status').textContent = 'Pick the closer one';
+    if (cur.played[1] && cur.played[2]) $('m-status').textContent = checking ? 'Answer below' : 'Pick the closer one';
   }
   function choose(n) {
     if (!cur || busy) return;
@@ -922,24 +1044,24 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
   function finish() {
     cur = null; setMatchEnabled(false);
-    $('btn-back').disabled = false; $('btn-p0').disabled = false;
-    drawTicks(TOTAL);
-    $('m-round').textContent = 'All ' + TOTAL + ' rounds done';
-    $('m-dot').className = 'dot ok'; $('m-status').textContent = 'Matched';
-    $('m-listen').textContent = 'Your answers are in. The result is below.';
-    profile = estimate(search).map(function (v) { return Math.round(v * 2) / 2; });
-    store(profile);
-    return showResult(true);
+    var est = estimate(search).map(function (v) { return Math.round(v * 2) / 2; });
+    if (noLows) est[LOW] = profile[LOW];
+    profile = est; store(profile); paint();
+    $('m-live').hidden = true; $('m-start').hidden = false;
+    $('m-start-text').textContent = 'Done. The result is on the dials in step 2. Fine-tune it there by ear.';
+    $('btn-start').textContent = 'Run the test again'; $('btn-start').disabled = false;
+    $('m-dot').className = 'dot ok'; $('m-status').textContent = 'Done';
+    return renderHead(false).then(function () { goTo('s-tune'); });
   }
 
-  /* ---------- step 3 ---------- */
+  /* ---------- the tone curve ---------- */
   var fctx = null;
   function drawChart(p) {
     if (!fctx) fctx = new OfflineAudioContext(1, 1, 44100);
     var N = 56, FMIN = 60, FMAX = 12000, X0 = 34, X1 = 312, YM = 66, HALF = 52, RANGE = 16, YB = 124;
     var f = new Float32Array(N), tot = new Float32Array(N), mag = new Float32Array(N), ph = new Float32Array(N), i;
     for (i = 0; i < N; i++) f[i] = FMIN * Math.pow(FMAX / FMIN, i / (N - 1));
-    DIMS.forEach(function (d, k) { if (d.type === 'rate') return; mkFilter(fctx, d, p[k]).getFrequencyResponse(f, mag, ph); for (var j = 0; j < N; j++) tot[j] += 20 * Math.log10(mag[j]); });
+    DIMS.forEach(function (d, k) { if (!d.freq) return; mkFilter(fctx, d, p[k]).getFrequencyResponse(f, mag, ph); for (var j = 0; j < N; j++) tot[j] += 20 * Math.log10(mag[j]); });
     var xOf = function (hz) { return X0 + Math.log(hz / FMIN) / Math.log(FMAX / FMIN) * (X1 - X0); };
     var yOf = function (db) { return YM - Math.max(-RANGE, Math.min(RANGE, db)) / RANGE * HALF; };
     var h = '<path class="zero" d="M' + X0 + ' ' + YM + 'H' + X1 + '"/>';
@@ -947,27 +1069,6 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     [[100, '100 Hz', 'middle'], [1000, '1,000 Hz', 'middle'], [10000, '10,000 Hz', 'end']].forEach(function (t) { var x = xOf(t[0]); h += '<path class="tk" d="M' + x.toFixed(1) + ' ' + YB + 'v5"/><text x="' + (t[2] === 'end' ? x + 14 : x).toFixed(1) + '" y="' + (YB + 17) + '" text-anchor="' + t[2] + '">' + t[1] + '</text>'; });
     for (i = 0; i < N; i++) h += '<circle class="pt" r="1.7" cx="' + xOf(f[i]).toFixed(1) + '" cy="' + yOf(tot[i]).toFixed(1) + '"/>';
     $('chart').innerHTML = h;
-  }
-  function paintProfile() {
-    DIMS.forEach(function (d, k) { $('st-' + k).textContent = fmt(profile[k]); $('sl-' + k).value = profile[k]; $('so-' + k).textContent = fmt(profile[k]); });
-    drawChart(profile);
-  }
-  function showResult(scroll) {
-    $('s-result').hidden = false;
-    paintProfile();
-    var has = !!clip;
-    $('btn-raw').disabled = $('btn-head').disabled = $('btn-save-both').disabled = $('btn-save-head').disabled = !has;
-    $('r-play-note').textContent = has ? (isRobot ? 'This is the robot voice. Record your own sentence in step 1 to hear yourself.' : 'Play them one after the other.') : 'This is your saved setting. Add a recording in step 1 to hear it on your voice.';
-    $('r-status').textContent = has ? 'Matched' : 'Saved setting';
-    if (scroll) $('s-result').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    if (!has) return Promise.resolve();
-    return render(clip, profile).then(function (r) { headBuf = r; });
-  }
-  function onTune(k, final) {
-    var v = parseFloat($('sl-' + k).value);
-    profile[k] = v; $('so-' + k).textContent = fmt(v); $('st-' + k).textContent = fmt(v);
-    drawChart(profile);
-    if (final) { store(profile); stopPlay(); if (clip) render(clip, profile).then(function (r) { headBuf = r; }); }
   }
 
   /* ---------- saving ---------- */
@@ -988,16 +1089,19 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     toMp3(buf).then(function (blob) { return saveFile(name, blob, msg); }).catch(function () { say(msg, 'The MP3 could not be made on this device.', 'bad'); });
   }
   function settingJson() {
-    var size = 0, filters = [];
+    var filters = [];
     DIMS.forEach(function (d, k) {
-      if (d.type === 'rate') { size = profile[k]; return; }
+      if (!d.freq) return;
       var o = { part: d.key, type: d.type, frequencyHz: d.freq, gainDb: profile[k] }; if (d.q) o.q = d.q; filters.push(o);
     });
+    var semis = function (pct) { return +(12 * Math.log(1 + pct / 100) / Math.LN2).toFixed(2); };
     return JSON.stringify({
       name: 'Head voice setting', made: new Date().toISOString().slice(0, 10),
-      sizePercent: size, sizeSemitones: +(12 * Math.log(1 + size / 100) / Math.LN2).toFixed(2),
-      sizeNote: 'Shift pitch and resonance together by sizePercent, keeping speed. In an audio editor this is a plain pitch shift of sizeSemitones with formant preservation switched off.',
-      filtersNote: 'Tone filters applied after the shift, one after the other. Gains are in decibels.',
+      pitchPercent: profile[PITCH], pitchSemitones: semis(profile[PITCH]),
+      pitchNote: 'Shift the pitch by pitchSemitones with formants preserved, so speed and resonance stay as they were.',
+      sizePercent: profile[SIZE], sizeSemitones: semis(profile[SIZE]),
+      sizeNote: 'Then shift the formants (the resonances of throat and chest) by sizeSemitones, keeping pitch and speed. Audio editors call this a formant shift.',
+      filtersNote: 'Tone filters applied last, one after the other. Gains are in decibels.',
       filters: filters
     }, null, 2);
   }
@@ -1005,14 +1109,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   /* ---------- use on other audio ---------- */
   function onApplyFile(ev) {
     var file = ev.target.files && ev.target.files[0]; ev.target.value = '';
-    if (!file || !profile) return;
+    if (!file) return;
     var msg = $('apply-msg'); stopPlay(); applied = null;
     $('btn-apply-play').disabled = $('btn-apply-save').disabled = true;
     say(msg, 'Opening ' + file.name);
     file.arrayBuffer().then(decode).then(function (ab) {
       if (ab.duration > 15 * 60) throw { code: 'long' };
-      say(msg, 'Applying your setting');
-      return renderFile(ab, profile);
+      say(msg, 'Applying your setting. A long file can take a minute.');
+      return new Promise(function (res) { setTimeout(res, 80); }).then(function () { return renderFile(ab, profile); });
     }).then(function (r) {
       return toMp3(r, function (f) { say(msg, 'Making the MP3, ' + Math.round(f * 100) + '%'); }).then(function (blob) {
         var base = file.name.replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'audio';
@@ -1022,7 +1126,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         say(msg, 'Ready: ' + applied.name + ', ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2), 'ok');
       });
     }).catch(function (e) {
-      say(msg, e && e.code === 'long' ? 'That file is over 15 minutes, which is too much for a phone browser. Split it and run the parts.' : e && e.code === 'no_encoder' ? 'The MP3 maker did not load. Check the connection and reload the page.' : 'That file would not open as audio. Try an m4a, mp3 or wav file.', 'bad');
+      say(msg, e && e.code === 'long' ? 'That file is over 15 minutes, which is too much for a phone browser. Split it and run the parts.' : e && e.code === 'no_encoder' ? 'The MP3 maker did not load. Reload the page.' : 'That file would not open as audio. Try an m4a, mp3 or wav file.', 'bad');
     });
   }
 
@@ -1032,9 +1136,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('file-pick').addEventListener('change', onFile);
   $('btn-robot').addEventListener('click', function () {
     stopPlay(); $('rec-status').textContent = 'Building the robot voice';
-    robotVoice().then(function (ab) { return useClip(ab, true); }).then(function () { $('s-match').scrollIntoView({ block: 'start' }); });
+    robotVoice().then(function (ab) { return useClip(ab, true); });
   });
-  $('btn-p0').addEventListener('click', function () { play(rawBuf, $('btn-p0')); });
+  $('btn-raw').addEventListener('click', function () { play(clip, $('btn-raw')); });
+  $('btn-head').addEventListener('click', function () { play(headBuf, $('btn-head')); });
+  $('btn-reset').addEventListener('click', function () { profile = zeros(); store(profile); paint(); stopPlay(); renderHead(false); });
+  $('btn-start').addEventListener('click', startMatch);
+  $('btn-p0').addEventListener('click', function () { play(clip, $('btn-p0')); });
   $('btn-p1').addEventListener('click', function () { playVersion(1); });
   $('btn-p2').addEventListener('click', function () { playVersion(2); });
   $('btn-c1').addEventListener('click', function () { choose(1); });
@@ -1042,31 +1150,18 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('btn-same').addEventListener('click', function () { choose(0); });
   $('btn-back').addEventListener('click', function () {
     if (!search || !search.history.length || busy) return;
-    stopPlay(); $('s-result').hidden = true; undo(search); nextRound();
-  });
-  $('btn-raw').addEventListener('click', function () { play(rawBuf, $('btn-raw')); });
-  $('btn-head').addEventListener('click', function () { play(headBuf, $('btn-head')); });
-  DIMS.forEach(function (d, k) {
-    $('sl-' + k).addEventListener('input', function () { onTune(k, false); });
-    $('sl-' + k).addEventListener('change', function () { onTune(k, true); });
+    stopPlay(); undo(search); nextRound();
   });
   $('btn-save-head').addEventListener('click', function () { saveClip(headBuf, 'head-voice.mp3'); });
-  $('btn-save-both').addEventListener('click', function () { if (rawBuf && headBuf) saveClip(joinClips(rawBuf, headBuf), 'as-others-hear-me-then-as-i-hear-me.mp3'); });
+  $('btn-save-both').addEventListener('click', function () { if (clip && headBuf) saveClip(joinClips(clip, headBuf), 'as-others-hear-me-then-as-i-hear-me.mp3'); });
   $('btn-save-json').addEventListener('click', function () { saveFile('head-voice-setting.json', settingJson(), $('save-msg')); });
   $('btn-apply').addEventListener('click', function () { ac(); $('file-apply').click(); });
   $('file-apply').addEventListener('change', onApplyFile);
   $('btn-apply-play').addEventListener('click', function () { if (applied) play(applied.buf, $('btn-apply-play')); });
   $('btn-apply-save').addEventListener('click', function () { if (applied) saveFile(applied.name, applied.blob, $('apply-msg')); });
-  $('btn-restart').addEventListener('click', function () {
-    if (clip) startMatch().then(function () { $('s-match').scrollIntoView({ block: 'start' }); });
-    else $('s-record').scrollIntoView({ block: 'start' });
-  });
 
   /* ---------- first paint ---------- */
-  drawTicks(0);
-  var saved = loadStored();
-  if (saved) { profile = saved; showResult(false); }
-
+  buildDials(); paint(); resetTest();
 })();
 </script>
 
