@@ -1,16 +1,17 @@
-// The shared record of head-voice settings (pages.f2n.co/head-voice).
+// The shared record of head-voice settings (projects.f2n.co/head-voice).
 // POST saves, replaces or removes one anonymous record. GET returns the typical setting for each group of people.
 // A record holds dial values, a few answers, and numbers measured from a recording. No audio and no address is stored.
 const { put, get, list, del } = require('@vercel/blob');
 
-const DIALS = { pitch: [-40, 10], size: [-30, 10], chest: [0, 100], depth: [-6, 18], nose: [-16, 8], warmth: [-6, 16], edge: [-20, 6], diction: [0, 100], pace: [-15, 25], lively: [-50, 100] };
+const DIALS = { pitch: [-40, 10], size: [-30, 10], chest: [0, 100], depth: [-6, 18], nose: [-16, 8], noseat: [700, 2000], warmth: [-6, 16], edge: [-20, 6], clarity: [0, 100], ess: [0, 100], diction: [0, 100], steady: [0, 100], pace: [-15, 25], lively: [-50, 100] };
+const RESTING = { noseat: 1200 }; // where a dial sits when untouched, if not at zero
 const SEX = ['female', 'male', 'other'];
 const AGE = ['under 20', '20s', '30s', '40s', '50s', '60s', '70 plus'];
 const LISTEN = { 'phone speaker': 'speaker', 'computer speakers': 'speaker', 'earbuds': 'phones', 'headphones': 'phones' };
 const VOICE = { pitchHz: [40, 500], spreadSt: [0, 24], low: [-80, 0], mid: [-80, 0], upper: [-80, 0], top: [-80, 0], centroidHz: [50, 8000], secs: [1, 12] };
 const MIN_GROUP = 3;      // a group's typical setting is only given out once this many people are in it
 const MAX_RECORDS = 1000;
-const ORIGINS = /^https:\/\/(pages\.f2n\.co|f2n-pages[a-z0-9-]*\.vercel\.app)$|^http:\/\/localhost(:\d+)?$/;
+const ORIGINS = /^https:\/\/((projects|pages)\.f2n\.co|f2n-pages[a-z0-9-]*\.vercel\.app)$|^http:\/\/localhost(:\d+)?$/;
 
 function num(v, lo, hi) { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 10) / 10)) : null; }
 function clean(b) {
@@ -18,7 +19,7 @@ function clean(b) {
   const dials = {};
   let given = 0;
   for (const k in DIALS) {
-    if (b.dials[k] === undefined) { dials[k] = 0; continue; } // a dial added after someone's copy of the page was made counts as untouched
+    if (b.dials[k] === undefined) { dials[k] = RESTING[k] || 0; continue; } // a dial added after someone's copy of the page was made counts as untouched
     const v = num(b.dials[k], DIALS[k][0], DIALS[k][1]); if (v === null) return null; dials[k] = v; given++;
   }
   if (given < 4) return null;
@@ -26,7 +27,7 @@ function clean(b) {
   for (const k in VOICE) voice[k] = bv[k] === null || bv[k] === undefined ? null : num(bv[k], VOICE[k][0], VOICE[k][1]);
   const close = [1, 2, 3, 4].indexOf(Number(b.close)) >= 0 ? Number(b.close) : null;
   return {
-    v: 2, day: new Date().toISOString().slice(0, 10),
+    v: 3, day: new Date().toISOString().slice(0, 10),
     sex: SEX.indexOf(b.sex) >= 0 ? b.sex : null, age: AGE.indexOf(b.age) >= 0 ? b.age : null,
     listening: Object.prototype.hasOwnProperty.call(LISTEN, b.listening) ? b.listening : null,
     close, dials, voice
@@ -50,7 +51,7 @@ function summarise(records) {
   for (const k in buckets) {
     if (buckets[k].length < MIN_GROUP) continue;
     const dials = {};
-    for (const d in DIALS) dials[d] = Math.round(median(buckets[k].map(r => Number(r.dials[d]) || 0)) * 2) / 2;
+    for (const d in DIALS) dials[d] = Math.round(median(buckets[k].map(r => r.dials[d] === undefined ? (RESTING[d] || 0) : Number(r.dials[d]) || 0)) * 2) / 2;
     groups[k] = { n: buckets[k].length, dials };
   }
   return { shared: records.length, used: used.length, minGroup: MIN_GROUP, groups };
