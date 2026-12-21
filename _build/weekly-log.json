@@ -40,5 +40,54 @@
   "chain": "The Riemann hypothesis is proved, for Dirichlet L-functions too",
   "change": "Trigger status. An independent rebuild of the Lean archive confirms the theorem is Mathlib's statement and uses only the three standard axioms. It answers one published objection and says it is not a certification of the proof.",
   "source": "https://arxiv.org/abs/2611.37492"
+ },
+ {
+  "week": "2026-12-21",
+  "rank": 1,
+  "chain": "An operator on Hilbert space with no invariant subspace",
+  "change": "Link now reported, first flagged 14 December: a December preprint by Mathur and Gupta says the reflexive Banach space case was open until this result and adds Lean-checked counterexamples on reflexive L^p spaces. New link: Badea's preprint states that Lomonosov's conjecture on adjoint operators fails. The universal-operator link is not yet reported.",
+  "source": "https://arxiv.org/abs/2612.12033"
+ },
+ {
+  "week": "2026-12-21",
+  "rank": 2,
+  "chain": "A mathematical weakness in public-key cryptography now in use",
+  "change": "Link now reported, first flagged 14 December as our inference: the FIDO Alliance confirmed on 14 December that many passkeys use P-256 and said it sees no compromise on what is public. New link: Cloudflare moved its post-quantum deadline from 2029 to the end of 2027. No official source has named the affected algorithm.",
+  "source": "https://fidoalliance.org/why-passkeys-remain-essential-as-cryptography-evolves/"
+ },
+ {
+  "week": "2026-12-21",
+  "rank": 3,
+  "chain": "The smooth Poincaré conjecture is false in four dimensions",
+  "change": "Trigger status. Three checkers accepted the Lean proof of the headline statement and a second Lean proof, from Alpöge and Claude, was published on 7 December. Topologists have not finished reading the papers. The one-handle link flagged on 14 December is stated in a 5 December report we had missed. New links: the unknotting conjecture for two-knots, and a published corollary of Kawauchi that one manuscript contradicts.",
+  "source": "https://letsdatascience.com/blog/software-accepts-openai-exotic-four-sphere-465-pages"
+ },
+ {
+  "week": "2026-12-21",
+  "rank": 4,
+  "chain": "3-SAT can be solved in sub-exponential time",
+  "change": "Link now reported, first flagged 12 December: the MIT Hardness Group's November preprint, which we had missed, restates the textbook Vertex Cover bound in a weaker form under the Stearns–Hunt hypothesis. That hypothesis is added as a standing link. No flaw or confirmation from the review group was found.",
+  "source": "https://arxiv.org/abs/2611.02650"
+ },
+ {
+  "week": "2026-12-21",
+  "rank": 5,
+  "chain": "The Jacobian conjecture is false in three dimensions",
+  "change": "Zhao's image conjecture moves from probably false to false. Dvorsky's August preprint, which we had missed, says the counterexample disproves the special image conjecture and gives an explicit five-variable case. First flagged 12 December.",
+  "source": "https://arxiv.org/abs/2608.07338"
+ },
+ {
+  "week": "2026-12-21",
+  "rank": 6,
+  "chain": "The Riemann hypothesis is proved, for Dirichlet L-functions too",
+  "change": "Trigger status. Banks posted a written exposition on 5 December and an open audit project reports no gap and no completed expert review. A 21 November news explainer states two links we had marked as implied: no Siegel zeros and effective class-number bounds. The de Bruijn–Newman link is not yet reported.",
+  "source": "https://arxiv.org/abs/2612.08225"
+ },
+ {
+  "week": "2026-12-21",
+  "rank": 7,
+  "chain": "A 25-year-old flaw in curl",
+  "change": "Supporting evidence for our inference about fuzzing: an 18-year-old EDK II firmware flaw found by an Anthropic model had survived security audits and fuzzing initiatives. The link stays marked as our inference.",
+  "source": "https://www.esecurityplanet.com/artificial-intelligence/news-anthropic-google-edk-ii-firmware-flaw/"
  }
 ]

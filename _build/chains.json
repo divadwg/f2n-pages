@@ -67,12 +67,11 @@
     {
      "id": "j4b1",
      "parent": "j4b",
-     "state": "leaning",
-     "tag": "Probably false",
-     "evidence": "Implied",
-     "claim": "Zhao's image conjecture",
-     "why": "It was put forward as a stronger statement that implies the Jacobian conjecture. The survey lists it but gives no result, saying it read the implication only in an abstract.",
-     "source": "https://arxiv.org/pdf/1006.5801"
+     "state": "fallen",
+     "evidence": "Reported",
+     "claim": "Zhao's image conjecture (the special image conjecture)",
+     "why": "Zhao's special image conjecture implies the generalised vanishing conjecture, which implies the Jacobian conjecture. Dvorsky's August preprint says Alpöge's map therefore disproves both in general, and gives an explicit five-variable counterexample to each.",
+     "source": "https://arxiv.org/abs/2608.07338"
     },
     {
      "id": "j4c",
@@ -185,10 +184,10 @@
      "parent": "e1d",
      "state": "leaning",
      "tag": "Unproven again",
-     "evidence": "Implied",
+     "evidence": "Reported",
      "claim": "Textbook parameterised lower bounds: no 2^o(k) algorithm for Vertex Cover, no f(k)·n^o(k) algorithm for Clique",
-     "why": "Both were derived from ETH in the 2000s. They may still be true but their proofs no longer work. We found no report that names them.",
-     "source": ""
+     "why": "Both were derived from ETH in the 2000s. The MIT Hardness Group's preprint restates such bounds under the weaker Stearns–Hunt hypothesis, where the Vertex Cover bound drops from 2^o(k) to 2^O(k^(1-ε)). Its table does not list the n^o(k) bound for Clique. The original statements may still be true but are no longer proved.",
+     "source": "https://arxiv.org/abs/2611.02650"
     },
     {
      "id": "e1e",
@@ -226,6 +225,15 @@
      "claim": "Deployed cryptography and practical SAT solving",
      "why": "Anthropic's bound beats brute force only for formulas with more than 10^10000 variables. OpenAI says it checked for cryptographic breaks and is reasonably confident there are none.",
      "source": "https://lilting.ch/en/articles/eth-exponential-time-hypothesis-refuted-openai-anthropic"
+    },
+    {
+     "id": "e5",
+     "parent": null,
+     "state": "standing",
+     "evidence": "Reported",
+     "claim": "The Stearns–Hunt hypothesis: satisfiability on inputs of length L cannot be solved in time 2^(L^(1-ε))",
+     "why": "The MIT Hardness Group proposes this 1990 hypothesis as the replacement for ETH. It proves it equivalent to a weak form of ETH and shows that many ETH lower bounds survive under it with a small loss in the exponent.",
+     "source": "https://arxiv.org/abs/2611.02650"
     }
    ]
   },
@@ -398,18 +406,18 @@
    "title": "The Riemann hypothesis is proved, for Dirichlet L-functions too",
    "trigger": "Levent Alpöge, working with Claude, released 17 million lines of Lean proving the Riemann hypothesis and its generalisation to Dirichlet L-functions.",
    "date": "20 Nov 2026",
-   "status": "Certified by the Lean FRO and the Mathlib Initiative on 21 November. An independent rebuild posted on 27 November confirms the statement is Mathlib's and uses only the three standard axioms, and says this is not a certification of the proof. No human-readable proof exists and the Clay Institute has not recognised it",
+   "status": "Certified by the Lean FRO and the Mathlib Initiative on 21 November. Independent rebuilds confirm the statement is Mathlib's and uses only the three standard axioms. William Banks posted a written exposition on 5 December. An open audit project set up on 4 December says expert review of the formal statement is under way and that no expert has approved or found a gap in any part. No audited human-readable proof exists and the Clay Institute has not recognised it",
    "source": "https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude",
-   "summary": "Most consequences are old conditional theorems becoming unconditional, and those have been reported. A proof also removes things that were allowed to exist. We found no account of those, so every fallen link here is marked as implied.",
+   "summary": "Most consequences are old conditional theorems becoming unconditional, and those have been reported. A proof also removes things that were allowed to exist. A news explainer covers two of those; the others are marked as implied.",
    "nodes": [
     {
      "id": "r1",
      "parent": null,
      "state": "fallen",
-     "evidence": "Implied",
+     "evidence": "Reported",
      "claim": "A Dirichlet L-function might have a Siegel zero",
-     "why": "A Siegel zero is a real zero close to 1. The generalised hypothesis puts every non-trivial zero on the critical line, so there are none. The explainer we read on what changes does not mention this.",
-     "source": "https://www.effortlessmath.com/blog/why-riemann-hypothesis-matters/"
+     "why": "A Siegel zero is a real zero close to 1. The generalised hypothesis puts every non-trivial zero on the critical line, so there are none. A news explainer dated 21 November lists Landau–Siegel zeros as ruled out. Separately, an OpenAI manuscript of 1 October claimed the same by a direct argument, which William Banks wrote up on 11 October.",
+     "source": "https://tygartmedia.com/wp-content/uploads/2026/11/riemann-hypothesis-what-falls-house-report-2026-11-21.pdf"
     },
     {
      "id": "r1a",
@@ -425,10 +433,10 @@
      "id": "r1b",
      "parent": "r1",
      "state": "fallen",
-     "evidence": "Implied",
+     "evidence": "Reported",
      "claim": "Constants in Siegel's theorem and class-number bounds cannot be computed",
-     "why": "They were called ineffective because a Siegel zero could not be ruled out. With it ruled out, explicit values follow.",
-     "source": ""
+     "why": "They were called ineffective because a Siegel zero could not be ruled out. The same news explainer says Goldfeld's class-number programme becomes effective. We found no research paper that works out the explicit values from this proof.",
+     "source": "https://tygartmedia.com/wp-content/uploads/2026/11/riemann-hypothesis-what-falls-house-report-2026-11-21.pdf"
     },
     {
      "id": "r2",
@@ -465,9 +473,9 @@
    "title": "An operator on Hilbert space with no invariant subspace",
    "trigger": "Anthropic posted a paper, with a proof produced by an internal Claude model on 14 November, that builds a bounded operator on the Hilbert space ℓ² whose only closed invariant subspaces are zero and the whole space.",
    "date": "2 Dec 2026",
-   "status": "Formalised in Lean 4 and accepted by the kernel and two external checkers. Anthropic researchers say they read and confirmed the argument. Not refereed; Terence Tao was still working through it on 11 December",
+   "status": "Formalised in Lean 4 and accepted by the kernel and two external checkers. Anthropic researchers say they read and confirmed the argument. In a follow-up preprint Catalin Badea proves again the statements he uses from the paper, and a second group has a Lean-checked extension to L^p spaces. Not refereed; Terence Tao was still working through the proof on 14 December",
    "source": "https://hexagonmath.org/2612.00240v1",
-   "summary": "An invariant subspace is a smaller room that the operator never leaves. The question was whether every operator on Hilbert space has one, and positive proofs were claimed in 2023. The paper lists no consequences, so two of the links below are our reading of older theorems.",
+   "summary": "An invariant subspace is a smaller room that the operator never leaves. The question was whether every operator on Hilbert space has one, and positive proofs were claimed in 2023. The paper lists no consequences. Follow-up preprints now state two of the links below, and the universal-operator link is still our reading of older theorems.",
    "nodes": [
     {
      "id": "i1",
@@ -494,10 +502,10 @@
      "parent": "i1",
      "state": "leaning",
      "tag": "Claimed false",
-     "evidence": "Implied",
+     "evidence": "Reported",
      "claim": "Every operator on a reflexive Banach space has an invariant subspace",
-     "why": "The earlier counterexamples lived on non-reflexive spaces such as ℓ¹, which left the reflexive case open. ℓ² is reflexive, so the same operator settles it. The paper does not say this and we found no report.",
-     "source": ""
+     "why": "The earlier counterexamples lived on non-reflexive spaces such as ℓ¹, which left the reflexive case open. Mathur and Gupta write that the problem was open for all reflexive Banach spaces before the Anthropic result. Their preprint builds further counterexamples on the reflexive L^p spaces for every p between 1 and infinity, checked in Lean.",
+     "source": "https://arxiv.org/abs/2612.12033"
     },
     {
      "id": "i1c",
@@ -508,6 +516,16 @@
      "claim": "Every minimal invariant subspace of a universal operator is one-dimensional",
      "why": "By Rota's theorem on universal operators, as used by Nordgren, Rosenthal and Wintrobe, this statement is equivalent to a positive answer on Hilbert space. A counterexample makes it false and ends that route to a proof. We found no report.",
      "source": ""
+    },
+    {
+     "id": "i1d",
+     "parent": "i1",
+     "state": "leaning",
+     "tag": "Claimed false",
+     "evidence": "Reported",
+     "claim": "Lomonosov's conjecture that every adjoint operator has an invariant subspace",
+     "why": "Every operator on a Hilbert space is the adjoint of another operator, so the counterexample is an adjoint operator with no invariant subspace. Badea's preprint states that the conjecture fails over both the real and the complex numbers.",
+     "source": "https://arxiv.org/abs/2612.11974"
     },
     {
      "id": "i2",
@@ -535,9 +553,9 @@
    "title": "The smooth Poincaré conjecture is false in four dimensions",
    "trigger": "OpenAI posted a 177-page preprint in which one of its models builds four-dimensional shapes that match the 4-sphere up to continuous deformation and cannot be smoothly turned into it.",
    "date": "4 Dec 2026",
-   "status": "Unverified. OpenAI calls the repository raw research data. The Lean file covers only the headline statement and uses a different argument from the paper. No topologist had commented publicly by 5 December",
+   "status": "Not verified by topologists. Three proof checkers accepted the Lean proof of the headline statement by 6 December. A second Lean development, from a counterexample Levent Alpöge produced with Claude, was made public by Ciprian Manolescu on 7 December, and Andrew Sutherland reports that both pass his checks. The Lean proofs use a monopole argument, not the one in the 177-page paper. Topologists had started reading the manuscripts and no review was complete by 9 December",
    "source": "https://officechai.com/ai/openai-says-it-has-disproved-the-smooth-4d-poincare-conjecture-the-last-open-piece-of-maths-most-famous-shape-problem/",
-   "summary": "Dimension four was the last case where nobody knew whether a sphere could carry a second smooth structure. The preprint says it can. Until specialists check it, everything below is a claim.",
+   "summary": "Dimension four was the last case where nobody knew whether a sphere could carry a second smooth structure. The preprint says it can. Two machine-checked proofs of the headline statement now exist. The further claims below are not covered by them and wait on specialists.",
    "nodes": [
     {
      "id": "q1",
@@ -564,10 +582,30 @@
      "parent": "q1",
      "state": "leaning",
      "tag": "Claimed false",
-     "evidence": "Implied",
+     "evidence": "Reported",
      "claim": "Every simply connected closed four-manifold can be built without one-handles",
-     "why": "This is a long-standing question on Kirby's problem list. The preprint says its spheres need a one-handle and a three-handle however they are assembled, which would answer it no. The coverage we read reports the handle claim and does not draw this conclusion.",
-     "source": "https://officechai.com/ai/openai-says-it-has-disproved-the-smooth-4d-poincare-conjecture-the-last-open-piece-of-maths-most-famous-shape-problem/"
+     "why": "This is a long-standing question on Kirby's problem list. The preprint says every way of assembling its spheres needs handles of index 1 and index 3, and the report linked here, dated 5 December, calls that a negative answer to the Kirby list question. The Lean proof does not cover this claim.",
+     "source": "https://pasqualepillitteri.it/en/news/39335/openai-4d-poincare-conjecture-disproof-claim"
+    },
+    {
+     "id": "q4",
+     "parent": null,
+     "state": "leaning",
+     "tag": "Claimed false",
+     "evidence": "Reported",
+     "claim": "The smooth unknotting conjecture for two-knots",
+     "why": "One of the six OpenAI manuscripts builds a knotted two-sphere in the 4-sphere. The report linked here says that if the construction is correct it disproves this conjecture. The Lean proof does not cover it.",
+     "source": "https://www.datacamp.com/blog/4d-poincare-ai"
+    },
+    {
+     "id": "q4a",
+     "parent": "q4",
+     "state": "leaning",
+     "tag": "Contested",
+     "evidence": "Reported",
+     "claim": "A published corollary of Akio Kawauchi on two-knots",
+     "why": "The knotted-sphere manuscript contradicts a corollary that Kawauchi published. The report says at least one of the two arguments contains an error, and nobody has yet said which.",
+     "source": "https://pasqualepillitteri.it/en/news/39335/openai-4d-poincare-conjecture-disproof-claim"
     },
     {
      "id": "q2",
@@ -685,10 +723,10 @@
      "parent": "k1",
      "state": "leaning",
      "tag": "Exposed if confirmed",
-     "evidence": "Inference",
+     "evidence": "Reported",
      "claim": "Passkeys that sign with P-256",
-     "why": "The WebAuthn specification's example algorithm, ES256, is ECDSA on P-256, so passkeys of that type rest on the same curve. The explainer linked here lists passkeys among things built on elliptic curves and says nobody can yet tell whether they are touched. We found no report of a vendor changing passkey algorithms.",
-     "source": "https://ceoeconomy.com/article/elliptic-curve-cryptography-explained-ecdsa-bitcoin-quantum"
+     "why": "The FIDO Alliance said on 14 December that P-256 is used in many passkey implementations. On what is public it sees no compromise to passkey deployments, and it notes an attacker would also need the passkey's public key, which websites do not normally expose. It is speeding up guidance on adding post-quantum algorithms and gave no dates.",
+     "source": "https://fidoalliance.org/why-passkeys-remain-essential-as-cryptography-evolves/"
     },
     {
      "id": "k2",
@@ -729,6 +767,16 @@
      "claim": "Published timetables for how long quantum-vulnerable algorithms stay acceptable",
      "why": "NIST says it will re-evaluate how long those algorithms remain adequate. Anthropic and OpenAI moved their own migration to the first half of 2027.",
      "source": "https://research.cafesecurity.com/pqc/december-2026/"
+    },
+    {
+     "id": "k3b",
+     "parent": "k3",
+     "state": "leaning",
+     "tag": "Brought forward",
+     "evidence": "Reported",
+     "claim": "Cloudflare's 2029 target for finishing its post-quantum migration",
+     "why": "Cloudflare moved its deadline from 2029 to the end of 2027. The same report says Microsoft's root programme plans to remove trust in P-256 root certificates in February 2027, a month before the browser deadline.",
+     "source": "https://www.securityweek.com/openai-anthropic-confirm-cryptographic-flaws-as-browsers-move-away-from-p-256/"
     },
     {
      "id": "k4",
@@ -797,8 +845,8 @@
      "tag": "Weakened",
      "evidence": "Inference",
      "claim": "Years of continuous fuzzing put a ceiling on the bugs left in a library",
-     "why": "The flaw was a logic error in reusing connections, a kind that crash-seeking fuzzers do not flag.",
-     "source": ""
+     "why": "The curl flaw was a logic error in reusing connections, a kind that crash-seeking fuzzers do not flag. A report on a separate flaw from 2008, found by an Anthropic model in EDK II server firmware, says that code had survived security audits and fuzzing initiatives. No source we found draws the general conclusion, so this stays our inference.",
+     "source": "https://www.esecurityplanet.com/artificial-intelligence/news-anthropic-google-edk-ii-firmware-flaw/"
     },
     {
      "id": "c2",
@@ -977,8 +1025,8 @@
  "watch": [
   {
    "title": "The abc conjecture and a list of related results",
-   "note": "Claimed by Alpöge on 7 December 2026 with 41 theorem statements in Lean and no proofs. Still statements only on 11 December. A checked proof would settle the 14-year dispute over Mochizuki's argument one way or the other.",
-   "source": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/"
+   "note": "Two claims. Alpöge's, of 7 December, is still 41 Lean statements without proofs. OpenAI posted an 82-page preprint dated 11 December with a Lean proof. Andrew Sutherland's checks accept the classical and effective statements, one side task fails the comparator, and no number theorist has published an assessment of the written argument. The preprint says it does not use Mochizuki's theory, and reports say it does not settle that dispute. Which published claims depend on abc failing is not yet traced.",
+   "source": "https://redreamality.com/blog/abc-conjecture-openai-preprint-lean-check/"
   },
   {
    "title": "Goemans's unsplittable-flow conjecture",
@@ -992,14 +1040,29 @@
   },
   {
    "title": "A quantum attack on structured lattices",
-   "note": "Found by Claude and shared by Anthropic on 16 November 2026. A review group says the security of module-lattice schemes would grow more slowly with ring degree than believed. The standards raise rank instead of degree, so only one consequence is known so far.",
-   "source": "https://cirg.org/statements/1/"
+   "note": "Found by Claude. Anthropic released four papers on 30 November. The main one gives a quantum algorithm for module lattice problems over power-of-two cyclotomic rings that is quasi-polynomial in ring degree at fixed rank. Reviewers say it falls far short of ML-KEM and ML-DSA, which fix the degree at 256, and expect it to be improved. The same note records that the HAWK signature scheme was withdrawn from NIST's process in July after a Claude key-recovery attack on its challenge parameters, which may deserve its own chain.",
+   "source": "https://labs.cloudsecurityalliance.org/research/csa-research-note-structured-lattice-monoculture-pqc-2026120/"
   },
   {
    "title": "About fifty false results in Gödel's notebooks",
    "note": "Jan von Plato and Claude extracted 663 unpublished results; checking in Coq found roughly 50 false and 200 needing repair. Whether later work relied on any of them is not traced.",
    "source": "https://aiscience.substack.com/p/ai-for-science-newsletter-december"
+  },
+  {
+   "title": "Beal's conjecture",
+   "note": "OpenAI says an unreleased model proved Beal's conjecture, reported around 14 December with a Lean proof. Not yet read in detail by us, and no dependants traced.",
+   "source": "https://xenospectrum.com/en/openai-beal-conjecture-lean-proof/"
+  },
+  {
+   "title": "Long-lived flaws found by AI in Oracle Database, NGINX and server firmware",
+   "note": "Xint's system found a pre-authentication flaw in Oracle Database that dates to 2002 (CVE-2026-127507, patched in December) and an NGINX HTTP/2 flaw from 2015. An unreleased Anthropic model found a network-boot flaw from 2008 in EDK II firmware. These support the curl chain. What depends on the firmware and database code being sound is not traced.",
+   "source": "https://securityboulevard.com/2026/12/oracle-patches-24-year-old-critical-rce-vulnerability/"
+  },
+  {
+   "title": "Claude Conjectures in biology",
+   "note": "Anthropic's catalogue of 270 candidate discoveries in biology, announced on 17 December. Four have early support from biochemical assays in Anthropic's own lab and none is confirmed in a living organism. No prior belief is reported overturned yet.",
+   "source": "https://aitoolsreview.co.uk/insights/claude-conjectures"
   }
  ],
- "checked": "2026-12-14"
+ "checked": "2026-12-21"
 }
