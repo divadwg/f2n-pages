@@ -74,7 +74,7 @@ a.btn{text-decoration:none}
 
 .node{appearance:none;border:0;text-align:left;background:var(--card);border-radius:14px;box-shadow:var(--sh-card);
   padding:8px 9px;display:flex;flex-direction:column;gap:3px;width:100%;min-width:0;cursor:pointer;position:relative}
-.node .t{font-weight:500;color:var(--ink);font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.node .t{font-weight:500;color:var(--ink);font-size:14px;line-height:1.2;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual}
 .node.far .t{font-weight:400}
 .node .d{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;line-height:1.2}
 .node .d{display:flex;align-items:center;gap:5px}
@@ -804,6 +804,35 @@ function tidyTree(x, id) {
   return { id: (typeof id === "string" && /^g-[a-z0-9-]+$/.test(id)) ? id : "g-" + slug, t, d: str(x.d, 28), s: str(x.s, 360), grown: true, up, down };
 }
 
+/* ---------- long words in narrow boxes ----------
+   On a phone a box is about 80px wide, and a word like Electromagnetism is wider than that.
+   soften() marks places where such a word may break with a hyphen. The break is only used when the word does not fit. */
+const BREAKS = ("Charle|magne Constan|tinople Paper|making Refor|mation Thermo|dynamics Enlighten|ment Consti|tution " +
+  "indepen|dence dis|pos|session conserva|tism Electro|mag|netism recommen|dation modern|isation Commu|nism experi|ments " +
+  "Tubercu|losis chemo|therapy Appease|ment semi|con|ductors micro|pro|cessor crystal|log|raphy finger|printing pro|grammes " +
+  "Environ|mental announce|ment reunifi|cation democ|racies Touch|screen New|comen smart|phone Gorba|chev Revolu|tion Scien|tific Univer|sities " +
+  "Vacci|nation Indus|trial Inocu|lation Compul|sory eradi|cated Immu|nology trans|istor Protes|tant " +
+  "Emanci|pation Occupa|tion Photo|graphs engi|neering Interna|tional Atmos|phere").split(" ");
+const BREAK_MAP = new Map(BREAKS.map(b => [b.replace(/\|/g, "").toLowerCase(), b]));
+function guessBreak(w) {            // for words not in the list: break before a consonant that starts a syllable, nearest the middle
+  const v = c => "aeiouy".includes(c), low = w.toLowerCase(); let best = -1;
+  for (let i = 3; i <= w.length - 3; i++) {
+    if (v(low[i]) || !v(low[i + 1] || "")) continue;
+    if (/^(th|ch|sh|ph|ck|ng|qu|gh|wh)$/.test(low.slice(i - 1, i + 1))) continue;
+    if (best < 0 || Math.abs(i - w.length / 2) <= Math.abs(best - w.length / 2)) best = i;
+  }
+  return best < 0 ? w : w.slice(0, best) + "\u00ad" + w.slice(best);
+}
+function soften(text) {
+  return text.replace(/[A-Za-z\u00c0-\u024f]{8,}/g, w => {
+    const known = BREAK_MAP.get(w.toLowerCase());
+    if (!known) return w.length >= 9 ? guessBreak(w) : w;
+    let out = "", i = 0;            // copy the listed break points onto the word as written, keeping its capitals
+    for (const ch of known) { if (ch === "|") out += "\u00ad"; else out += w[i++]; }
+    return out;
+  });
+}
+
 /* ---------- drawing ---------- */
 function drawPills() {
   const box = $("pills"), list = all(); box.replaceChildren();
@@ -829,7 +858,7 @@ function nodeBtn(node, rel, toward) {
   const far = rel === "grandparent" || rel === "grandchild";
   const b = h("button", "node" + (far ? " far" : "")); b.type = "button";
   b.setAttribute("aria-pressed", "false");
-  b.append(h("span", "t", node.t));
+  b.append(h("span", "t", soften(node.t)));
   const linked = node.ref && find(node.ref);
   if (node.d || linked) { const d = h("span", "d"); if (linked) d.append(h("span", "dot mid ring")); d.append(node.d || "Tree"); b.append(d); }
   if (node.w) b.append(h("span", "w", node.w));
