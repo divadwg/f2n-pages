@@ -20,6 +20,10 @@ To add a page: put `name.html` in the root, add it to `_build/pages.json`, and r
 
 The Projects page's styles are in `_build/f2n-site.css`, copied from `style.css` in the f2n.co site repo (`divadwg/f2nWebsite`). If the site's look changes, copy the same blocks again.
 
+## Event family trees
+
+`event-family-trees.html` draws the causes and effects of an event as a family tree: three main causes above the event, each with two deeper causes, and three main effects below, each with two later effects. The five trees are in the `STARTERS` list in the page's script; there is no build script in this repo. The page also holds a "Grow a new tree" box that asks Claude for a tree on any event. It only appears when the page is opened as an artifact inside Claude, where the viewer's own Claude account answers. On this site there is no Claude login, so the box stays hidden.
+
 ## AI diffusion race
 
 `ai-diffusion-race.html` is an animated dot race of how fast AI's output reaches eight sectors of the real economy. The stage lengths, pass rates and sources are in the `SECTORS` list in the page's script; there is no build script in this repo.
