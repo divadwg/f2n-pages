@@ -22,7 +22,7 @@ The Projects page's styles are in `_build/f2n-site.css`, copied from `style.css`
 
 ## Event family trees
 
-`event-family-trees.html` draws the causes and effects of an event as a family tree: three main causes above the event, each with two deeper causes, and three main effects below, each with two later effects. The five trees are in the `STARTERS` list in the page's script; there is no build script in this repo. The page also holds a "Grow a new tree" box that asks Claude for a tree on any event. It only appears when the page is opened as an artifact inside Claude, where the viewer's own Claude account answers. On this site there is no Claude login, so the box stays hidden.
+`event-family-trees.html` draws the causes and effects of an event as a family tree: three main causes above the event, each with two deeper causes, and three main effects below, each with two later effects. The 25 trees are in the `STARTERS` list in the page's script, and a box whose entry has `ref` links to another tree; there is no build script in this repo. The page also holds a "Grow a new tree" box that asks Claude for a tree on any event. It only appears when the page is opened as an artifact inside Claude, where the viewer's own Claude account answers. On this site there is no Claude login, so the page shows an "Open in Claude" link to that artifact in its place. The artifact has to be shared publicly for the link to work for visitors.
 
 ## AI diffusion race
 

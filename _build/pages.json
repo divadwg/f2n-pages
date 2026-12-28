@@ -1,7 +1,7 @@
 [
   {"slug": "event-family-trees", "title": "Event family trees",
    "blurb": "The causes and effects of an event, drawn as a family tree.",
-   "description": "A family tree of cause and effect. Each event sits in the middle with its three main causes above it as parents and grandparents, and its three main effects below as children and grandchildren. Five trees: the printing press, the French Revolution, penicillin, the World Wide Web and the First World War."},
+   "description": "A family tree of cause and effect. Each event sits in the middle with its three main causes above it as parents and grandparents, and its three main effects below as children and grandchildren. Twenty-five trees, from the fall of Rome and the printing press to penicillin, the Moon landing and the smartphone."},
   {"slug": "ai-diffusion-race", "title": "AI diffusion race",
    "blurb": "How fast AI's output reaches eight sectors of the real economy, 2027 to 2042.",
    "description": "An animated race from 2027 to 2042 showing how fast AI's output reaches eight sectors of the real economy, from houses and lawsuits to medicines and mines. Each sector lets work through only as fast as its slowest stage, so most of what AI prepares waits in a queue. A funnel for each sector shows where it gets stuck."},

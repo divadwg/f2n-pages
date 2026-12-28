@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Event family trees</title>
-<meta name="description" content="A family tree of cause and effect. Each event sits in the middle with its main causes above it as parents and grandparents and its main effects below as children and grandchildren.">
+<meta name="description" content="A family tree of cause and effect. Each of 25 events and inventions sits in the middle with its main causes above it as parents and grandparents and its main effects below as children and grandchildren.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md). */
@@ -48,6 +48,9 @@ h1{font-weight:300;font-size:clamp(34px,9vw,56px);line-height:1.02;letter-spacin
 .btn[aria-pressed="true"]{background:var(--well);box-shadow:var(--sh-well)}
 .btn[disabled]{opacity:.5;cursor:default}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
+.btn.more{background:var(--well);box-shadow:var(--sh-well)}
+.pills.less .btn:nth-child(n+7):not(.more):not([aria-pressed="true"]){display:none}
+a.btn{text-decoration:none}
 
 .grow{display:flex;flex-wrap:wrap;gap:8px}
 .in{flex:1 1 14rem;min-width:0;background:var(--well);border:0;border-radius:12px;box-shadow:var(--sh-well);padding:9px 12px;color:var(--ink)}
@@ -73,6 +76,8 @@ h1{font-weight:300;font-size:clamp(34px,9vw,56px);line-height:1.02;letter-spacin
 .node .t{font-weight:500;color:var(--ink);font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .node.far .t{font-weight:400}
 .node .d{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;line-height:1.2}
+.node .d{display:flex;align-items:center;gap:5px}
+.dot.ring{width:8px;height:8px;border:1.5px solid var(--ink)}
 .node .w{display:none;font-size:14px;line-height:1.4;color:var(--body)}
 .node[aria-pressed="true"]{box-shadow:var(--sh-card),inset 0 0 0 1.5px var(--ink)}
 
@@ -129,6 +134,8 @@ h1{font-weight:300;font-size:clamp(34px,9vw,56px);line-height:1.02;letter-spacin
   .node .w{display:block}
   .bus{height:30px}
   .root{padding:20px 24px}
+  .pills.less .btn:nth-child(n+7):not(.more):not([aria-pressed="true"]){display:inline-flex}
+  .btn.more{display:none}
 }
 @media (prefers-reduced-motion:no-preference){
   .node,.btn{transition:box-shadow .15s ease,background-color .15s ease}
@@ -139,7 +146,7 @@ h1{font-weight:300;font-size:clamp(34px,9vw,56px);line-height:1.02;letter-spacin
 <div class="page" lang="en">
   <section>
     <h1>Event family trees</h1>
-    <p class="lede">A family tree for an event. Its causes sit above it as parents and grandparents. Its effects sit below as children and grandchildren. Tap any box to see how it connects.</p>
+    <p class="lede">A family tree for an event. Its causes sit above it as parents and grandparents. Its effects sit below as children and grandchildren. Tap any box to see how it connects. A ring marks a box that has a tree of its own.</p>
   </section>
 
   <section aria-label="Choose a tree">
@@ -157,11 +164,17 @@ h1{font-weight:300;font-size:clamp(34px,9vw,56px);line-height:1.02;letter-spacin
     <p class="note">Claude writes the tree from memory. It takes up to a minute and uses your Claude allowance.</p>
   </section>
 
+  <section id="claudeBox" aria-label="Grow a new tree in Claude" hidden>
+    <p class="label">Grow a new tree</p>
+    <p class="note">The Claude version of this page draws a tree for any event or invention you type. You need to be signed in to Claude.</p>
+    <div><a class="btn p" href="https://claude.ai/artifact/MyCDEi6RsUXg2WyzaQcMMR" target="_blank" rel="noopener">Open in Claude</a></div>
+  </section>
+
   <p class="status" id="status" role="status" hidden><span class="dot mid" id="statusDot"></span><span id="statusText"></span></p>
 
   <section class="tree" id="tree" aria-label="Family tree"></section>
 
-  <p class="note">Every tree keeps three main causes and three main effects. Real events have many more. The five starter trees were written by Claude and use the commonly cited dates.</p>
+  <p class="note">Every tree keeps three main causes and three main effects. Real events have many more. The starter trees were written by Claude and use the commonly cited dates.</p>
 </div>
 
 <aside class="sheet" id="sheet" aria-live="polite" hidden>
@@ -180,7 +193,7 @@ h1{font-weight:300;font-size:clamp(34px,9vw,56px);line-height:1.02;letter-spacin
 /* Each tree: t title, d date, s summary, up = causes, down = effects.
    Each cause or effect has k = its own two causes or effects. w says how the link works. */
 const STARTERS = [
-{id:"printing-press",t:"The printing press",d:"c. 1450",kind:"Invention",
+{id:"printing-press",y:1450,t:"The printing press",d:"c. 1450",kind:"Invention",
  s:"In Mainz, Johannes Gutenberg combined cast metal letters, oily ink and a screw press. One workshop could now turn out hundreds of identical pages a day.",
  up:[
   {t:"Paper mills reach Europe",d:"1150-1390",w:"Paper cost far less than parchment, and Germany had its first mill at Nuremberg in 1390, so a press had something cheap to print on.",k:[
@@ -193,7 +206,7 @@ const STARTERS = [
     {t:"Universities",d:"1088 on",w:"Bologna, Paris and Oxford needed set texts in bulk, and stationers already rented out sections for students to copy."},
     {t:"Woodcut prints",d:"c. 1400",w:"Printed playing cards and holy pictures showed that pressing ink onto paper could sell."}]}],
  down:[
-  {t:"The Reformation",d:"1517",w:"By 1520 some 300,000 copies of Martin Luther's tracts were in print, too many for the Church to seize.",k:[
+  {t:"The Reformation",d:"1517",ref:"reformation",w:"By 1520 some 300,000 copies of Martin Luther's tracts were in print, too many for the Church to seize.",k:[
     {t:"Bibles in everyday language",d:"1522 on",w:"Reformers wanted everyone to read scripture, so Luther's German New Testament and others like it poured off the presses."},
     {t:"Wars of religion",d:"1524-1648",w:"Europe split into Catholic and Protestant states that fought until the Peace of Westphalia."}]},
   {t:"The Scientific Revolution",d:"1543 on",w:"Copernicus and Vesalius both published in 1543, and print gave every scholar the same text, tables and diagrams to check.",k:[
@@ -203,12 +216,12 @@ const STARTERS = [
     {t:"Mass literacy",d:"1600-1900",w:"With affordable things to read, learning to read became worth the effort for ordinary people."},
     {t:"The French Revolution",d:"1789",ref:"french-revolution",w:"Pamphlets and papers carried arguments about rights and government to a wide public before 1789."}]}]},
 
-{id:"french-revolution",t:"The French Revolution",d:"1789",kind:"Event",
+{id:"french-revolution",y:1789,t:"The French Revolution",d:"1789",kind:"Event",
  s:"In 1789 a meeting called to approve taxes declared itself France's National Assembly, and Parisians stormed the Bastille. Within four years the king had been executed.",
  up:[
   {t:"Royal bankruptcy",d:"1786-88",w:"By 1788 about half of the crown's spending went on debt interest, which forced Louis XVI to call the Estates-General to approve new taxes.",k:[
     {t:"Seven Years' War",d:"1756-63",w:"France lost the war and most of its North American empire, and came out deep in debt."},
-    {t:"Backing American independence",d:"1778-83",w:"Paying for a fleet and army to help the American colonies added more than a billion livres of borrowing."}]},
+    {t:"Backing American independence",d:"1778-83",ref:"american-revolution",w:"Paying for a fleet and army to help the American colonies added more than a billion livres of borrowing."}]},
   {t:"Enlightenment ideas",d:"1715-89",w:"Voltaire, Montesquieu and Rousseau had turned rights, consent and equality before the law into everyday talking points.",k:[
     {t:"The Scientific Revolution",d:"1543-1687",w:"Newton's success suggested that reason could find laws for society and government too."},
     {t:"The printing press",d:"c. 1450",ref:"printing-press",w:"Cheap books, pamphlets and Diderot's Encyclopédie carried these arguments far beyond the Paris salons."}]},
@@ -226,7 +239,7 @@ const STARTERS = [
     {t:"1830 and 1848",d:"1830-48",w:"Later generations in France and across Europe rose again with the slogans and street tactics of 1789."},
     {t:"Modern conservatism",d:"1790",w:"Edmund Burke's attack on the Revolution became a founding text for people who distrust sudden change."}]}]},
 
-{id:"penicillin",t:"Penicillin",d:"1928",kind:"Discovery",
+{id:"penicillin",y:1928,t:"Penicillin",d:"1928",kind:"Discovery",
  s:"In September 1928 at St Mary's Hospital in London, Alexander Fleming noticed that a mould growing on one of his culture plates had killed the bacteria around it.",
  up:[
   {t:"Germ theory",d:"1860s-80s",w:"Once doctors accepted that particular microbes cause particular diseases, finding something to kill the microbe became the goal.",k:[
@@ -249,7 +262,7 @@ const STARTERS = [
     {t:"Organ transplants",d:"1954 on",w:"Transplant patients take drugs that weaken their defences, which they survive because infections can be treated."},
     {t:"Cancer chemotherapy",d:"1950s on",w:"Cancer drugs also weaken the body's defences, so antibiotics are the safety net behind them."}]}]},
 
-{id:"world-wide-web",t:"The World Wide Web",d:"1989",kind:"Invention",
+{id:"world-wide-web",y:1989.5,t:"The World Wide Web",d:"1989",kind:"Invention",
  s:"In March 1989 at CERN, the physics lab near Geneva, Tim Berners-Lee proposed a way to link documents across the internet. The first website went public in 1991.",
  up:[
   {t:"The internet",d:"1969-83",w:"A network joining computers worldwide already existed, so the web only had to add an easy way to publish pages and follow links.",k:[
@@ -272,7 +285,7 @@ const STARTERS = [
     {t:"Cloud computing",d:"2006",w:"Amazon began renting out the kind of server capacity it had built for its own shop."},
     {t:"Emptier high streets",d:"2010s",w:"A growing share of buying moved from town-centre shops to warehouses and delivery vans."}]}]},
 
-{id:"first-world-war",t:"The First World War",d:"1914",kind:"Event",
+{id:"first-world-war",y:1914,t:"The First World War",d:"1914",kind:"Event",
  s:"On 28 June 1914 Gavrilo Princip shot Archduke Franz Ferdinand of Austria in Sarajevo. Within six weeks the great powers of Europe were at war.",
  up:[
   {t:"Two armed alliances",d:"1879-1907",w:"Europe had divided into two blocs, so a quarrel between two states could pull in all the others.",k:[
@@ -285,15 +298,471 @@ const STARTERS = [
     {t:"Naval race",d:"1898-1912",w:"Germany's battleship building pushed Britain towards France and Russia."},
     {t:"Schlieffen Plan",d:"1905",w:"Germany planned to beat France first by marching through Belgium, which is what brought Britain in."}]}],
  down:[
-  {t:"Russian Revolution",d:"1917",w:"Defeats and food shortages brought down the tsar in March 1917, and Lenin's Bolsheviks took power in November.",k:[
+  {t:"The Russian Revolution",d:"1917",ref:"russian-revolution",w:"Defeats and food shortages brought down the tsar in March 1917, and Lenin's Bolsheviks took power in November.",k:[
     {t:"The Soviet Union",d:"1922",w:"The Bolsheviks won the civil war and founded the first communist state."},
     {t:"The Cold War",d:"1947-91",w:"Rivalry between that state and the United States shaped the second half of the century."}]},
   {t:"Treaty of Versailles",d:"1919",w:"The peace blamed Germany for the war, took territory from it and demanded payments.",k:[
     {t:"Rise of Hitler",d:"1933",w:"Anger at the treaty, followed by the Depression, gave the Nazis their audience."},
-    {t:"Second World War",d:"1939",w:"Hitler set out to overturn the settlement by force."}]},
+    {t:"The Second World War",d:"1939",ref:"second-world-war",w:"Hitler set out to overturn the settlement by force."}]},
   {t:"Four empires fall",d:"1917-22",w:"The German, Austro-Hungarian, Russian and Ottoman empires all collapsed during the war or soon after.",k:[
     {t:"New nation states",d:"1918-19",w:"Poland, Czechoslovakia, Yugoslavia and others appeared on the map."},
-    {t:"Middle East mandates",d:"1920",w:"Britain and France divided the Ottoman Arab lands and drew borders that are still disputed."}]}]}
+    {t:"Middle East mandates",d:"1920",w:"Britain and France divided the Ottoman Arab lands and drew borders that are still disputed."}]}]},
+{id:"fall-of-rome",y:476,t:"The fall of Rome",d:"476",kind:"Event",
+ s:"In 476 the general Odoacer deposed Romulus Augustulus, the last Roman emperor in the West, and sent the imperial regalia to Constantinople.",
+ up:[
+  {t:"Migrating peoples",d:"376-476",w:"Goths, Vandals and others settled inside the empire as armed groups under their own kings and took over its provinces one by one.",k:[
+    {t:"Huns push west",d:"c. 370",w:"The arrival of the Huns north of the Black Sea drove the Goths to ask for refuge across the Danube in 376."},
+    {t:"Battle of Adrianople",d:"378",w:"The Goths killed the emperor Valens and destroyed his army, and Rome never managed to expel them."}]},
+  {t:"Shrinking tax base",d:"400s",w:"Each lost province meant less tax, so the western government could no longer pay a proper army.",k:[
+    {t:"Loss of North Africa",d:"439",w:"The Vandals took Carthage, the West's richest region for grain and tax."},
+    {t:"Hired war bands",d:"380s on",w:"Rome filled its ranks with allied tribes under their own leaders, whose loyalty lasted as long as the pay."}]},
+  {t:"Division and civil war",d:"235-476",w:"Rival generals fought each other for the throne again and again, using up troops that were needed on the frontiers.",k:[
+    {t:"Third-century crisis",d:"235-284",w:"Fifty years of coups, plague and invasion had already shown the empire was too large for one ruler to hold."},
+    {t:"East and West split",d:"395",w:"After Theodosius died the two halves were ruled separately, and the richer East often left the West to fend for itself."}]}],
+ down:[
+  {t:"Successor kingdoms",d:"476-800",w:"Frankish, Gothic and Lombard kings ruled the old provinces and kept Roman law and Latin where it suited them.",k:[
+    {t:"Charlemagne crowned",d:"800",w:"The Frankish king was crowned emperor in Rome, a claim to have revived the western empire."},
+    {t:"Romance languages",d:"500-900",w:"Spoken Latin drifted apart in each kingdom and became French, Spanish, Italian and the rest."}]},
+  {t:"The Church fills the gap",d:"500s on",w:"With no emperor in the West, bishops and the pope took on governing, charity and record keeping.",k:[
+    {t:"Monasteries keep books",d:"529 on",w:"Monks copied Latin texts by hand, which is how most surviving Roman writing reached us."},
+    {t:"Papal power",d:"590 on",w:"Popes such as Gregory the Great ran the city of Rome and came to claim authority over kings."}]},
+  {t:"Byzantium carries on",d:"476-1453",w:"The eastern half of the empire survived for almost a thousand more years with its capital at Constantinople.",k:[
+    {t:"Justinian's law code",d:"529-534",w:"The eastern emperor had Roman law collected into one code, which later shaped legal systems across Europe."},
+    {t:"Fall of Constantinople",d:"1453",w:"The Ottoman sultan Mehmed II took the city, and Greek scholars carried ancient texts to Italy."}]}]},
+
+{id:"black-death",y:1347,t:"The Black Death",d:"1347",kind:"Event",
+ s:"In October 1347 ships from the Black Sea brought plague to Messina in Sicily. Within five years it had killed between a third and a half of Europe's people.",
+ up:[
+  {t:"Plague in Central Asia",d:"1330s",w:"The plague bacterium lived in wild rodents on the steppe and spilled over into people in the 1330s.",k:[
+    {t:"Rodents and fleas",d:"Ancient",w:"Fleas carry the bacterium between rodents and bite humans when their usual hosts die."},
+    {t:"A turn in the climate",d:"1300s",w:"Colder and wetter years on the steppe are thought to have driven infected rodents towards people."}]},
+  {t:"Mongol trade routes",d:"1200s-1340s",w:"The Mongol empire had made the roads from China to the Black Sea safe, so caravans, armies and their rats crossed Asia quickly.",k:[
+    {t:"Mongol conquests",d:"1206-79",w:"Genghis Khan and his heirs joined most of Asia into one realm with protected roads."},
+    {t:"Siege of Caffa",d:"1346",w:"Plague struck a Mongol army besieging the Genoese port of Caffa in Crimea, and ships leaving the town carried it west."}]},
+  {t:"Crowded, hungry Europe",d:"1300-47",w:"Towns were packed and dirty and many people were weakened by years of poor harvests, so the disease spread fast.",k:[
+    {t:"Great Famine",d:"1315-17",w:"Years of rain ruined harvests across northern Europe and left a generation underfed."},
+    {t:"Italian shipping",d:"1200s on",w:"Genoese and Venetian galleys linked every major port and carried rats from harbour to harbour within weeks."}]}],
+ down:[
+  {t:"Labour shortage",d:"1350-1400",w:"With so many workers dead, survivors could demand higher wages and move to better lords.",k:[
+    {t:"Peasants' Revolt",d:"1381",w:"When England's rulers held wages down and raised a poll tax, the peasants rose under Wat Tyler."},
+    {t:"Serfdom fades in the West",d:"1400s",w:"Lords short of tenants replaced forced labour with rents and paid work."}]},
+  {t:"Shaken faith",d:"1348-51",w:"Prayer did not stop the dying and many priests died or fled, so people lost trust in the Church's protection.",k:[
+    {t:"Massacres of Jews",d:"1348-49",w:"Jews were accused of poisoning wells and whole communities were killed, among them Strasbourg's in February 1349."},
+    {t:"Calls for reform",d:"1370s on",w:"Critics such as John Wycliffe attacked a wealthy clergy, an argument that returned with Luther."}]},
+  {t:"Public health rules",d:"1377 on",w:"Cities began to fight disease with regulations as well as prayers.",k:[
+    {t:"Quarantine",d:"1377",w:"The port of Ragusa, now Dubrovnik, made arrivals wait in isolation, and the later forty-day rule gave quarantine its name."},
+    {t:"Health boards",d:"1400s",w:"Italian cities such as Venice and Florence set up permanent offices to track deaths and close the gates."}]}]},
+
+{id:"columbus-1492",y:1492,t:"Columbus reaches the Americas",d:"1492",kind:"Event",
+ s:"On 12 October 1492 Christopher Columbus, sailing for Spain in search of Asia, landed in the Bahamas. Europe and the Americas were in lasting contact from then on.",
+ up:[
+  {t:"A sea route to Asia",d:"1400s",w:"Europeans wanted spices and silk without paying Venetian and Ottoman middlemen, so a westward voyage looked worth a gamble.",k:[
+    {t:"Ottomans take Constantinople",d:"1453",w:"Ottoman control of the eastern Mediterranean made the old overland trade dearer and less certain."},
+    {t:"Marco Polo's book",d:"c. 1300",w:"His account of the riches of China and Japan was a book Columbus owned and wrote notes in."}]},
+  {t:"Ships and navigation",d:"1400s",w:"The caravel could sail against the wind and get home again, and the compass let pilots hold a course out of sight of land.",k:[
+    {t:"Portuguese voyages",d:"1415-88",w:"Portuguese captains worked down the African coast learning the Atlantic winds, until Bartolomeu Dias rounded the Cape in 1488."},
+    {t:"Compass and astrolabe",d:"1100s-1400s",w:"The compass came from China and the astrolabe from the Islamic world, and both reached Iberian sailors."}]},
+  {t:"Spain's backing",d:"1492",w:"Ferdinand and Isabella agreed to pay for three ships in April 1492, after Portugal had turned Columbus down.",k:[
+    {t:"Fall of Granada",d:"Jan 1492",w:"The end of the war against the last Muslim kingdom in Spain freed money and attention for new ventures."},
+    {t:"Columbus's wrong sum",d:"1480s",w:"He reckoned Japan lay about 4,500 km west of the Canary Islands. The true figure is more than four times that."}]}],
+ down:[
+  {t:"Columbian exchange",d:"1492 on",w:"Plants, animals and germs crossed the ocean in both directions for the first time.",k:[
+    {t:"Epidemics in the Americas",d:"1500s",w:"Smallpox and measles, new to the Americas, killed a large majority of the native population within a century."},
+    {t:"American crops spread",d:"1500s on",w:"Potatoes and maize fed population growth in Europe, Africa and China."}]},
+  {t:"Spanish empire",d:"1519-33",w:"Following Columbus's route, Hernán Cortés overthrew the Aztec empire in 1521 and Francisco Pizarro the Inca in 1533.",k:[
+    {t:"American silver",d:"1545 on",w:"The mines at Potosí flooded Spain with silver, and through trade it reached China."},
+    {t:"Spanish America",d:"1500s on",w:"The Spanish language, Spanish law and Catholicism spread from Mexico to Chile."}]},
+  {t:"Atlantic slave trade",d:"1500s-1860s",w:"As native workers died, colonists shipped enslaved Africans to work plantations, about 12.5 million people in all.",k:[
+    {t:"Sugar plantations",d:"1500s on",w:"Brazil and the Caribbean grew sugar for Europe using enslaved labour."},
+    {t:"African diaspora",d:"1500s on",w:"People of African descent became a large part of the population from Brazil to the United States."}]}]},
+
+{id:"reformation",y:1517,t:"The Reformation",d:"1517",kind:"Event",
+ s:"In October 1517 Martin Luther, a monk and professor at Wittenberg, published ninety-five theses attacking the sale of indulgences. The Western Church split within a generation.",
+ up:[
+  {t:"Sale of indulgences",d:"1515-17",w:"The preacher Johann Tetzel was selling pardons for sins near Wittenberg to pay for St Peter's in Rome, which is what provoked Luther.",k:[
+    {t:"Rebuilding St Peter's",d:"1506 on",w:"The popes needed vast sums for the new basilica and raised them by selling indulgences."},
+    {t:"A bishop's debts",d:"1514",w:"Albert of Mainz borrowed from the Fugger bank to buy his office and took a share of the indulgence money to repay it."}]},
+  {t:"The printing press",d:"c. 1450",ref:"printing-press",w:"Luther's theses and pamphlets were reprinted across Germany within weeks, before the Church could respond.",k:[
+    {t:"Cheap pamphlets",d:"1500s",w:"Short tracts in German were cheap enough for craftsmen to buy and were read aloud to people who could not read."},
+    {t:"Erasmus's Greek Testament",d:"1516",w:"Erasmus printed the New Testament in Greek, which let scholars check Church teaching against the original text."}]},
+  {t:"German princes",d:"1517-21",w:"Frederick the Wise of Saxony sheltered Luther, because many German rulers resented money and authority flowing to Rome.",k:[
+    {t:"A divided empire",d:"1500s",w:"The Holy Roman Empire was a patchwork of several hundred states, so the emperor could not simply arrest a heretic."},
+    {t:"Earlier reformers",d:"1380-1415",w:"John Wycliffe and Jan Hus had made the same complaints, and Hus was burned for them in 1415."}]}],
+ down:[
+  {t:"Protestant churches",d:"1520s-60s",w:"Lutheran, Reformed and Anglican churches broke from Rome, each backed by a ruler or a city.",k:[
+    {t:"Church of England",d:"1534",w:"Henry VIII used the break with Rome to make himself head of the English church."},
+    {t:"Calvin's Geneva",d:"1541",w:"John Calvin built a strict reformed church in Geneva that became a model from Scotland to New England."}]},
+  {t:"Wars of religion",d:"1524-1648",w:"Catholic and Protestant rulers fought for more than a century, ending with the Thirty Years' War.",k:[
+    {t:"Peace of Westphalia",d:"1648",w:"The treaties let each state settle its own religion, an early form of national sovereignty."},
+    {t:"Religious refugees",d:"1500s-1600s",w:"Huguenots, Puritans and others fled persecution, some of them to North America."}]},
+  {t:"Reading and schooling",d:"1520s on",w:"Protestants taught that everyone should read the Bible, so they opened schools and printed scripture in local languages.",k:[
+    {t:"Luther's German Bible",d:"1522-34",w:"His translation sold widely and helped fix a standard written German."},
+    {t:"Catholic reform",d:"1545-63",w:"The Council of Trent tightened Catholic teaching and training, and the new Jesuit order founded schools worldwide."}]}]},
+
+{id:"steam-engine",y:1769,t:"The steam engine",d:"1769",kind:"Invention",
+ s:"In 1769 James Watt, an instrument maker in Glasgow, patented a separate condenser that cut a steam engine's coal use by more than half. Steam could now power a factory anywhere.",
+ up:[
+  {t:"Newcomen's engine",d:"1712",w:"Thomas Newcomen's pump already ran on steam, and Watt found his improvement while repairing a model of one in 1763.",k:[
+    {t:"Flooded mines",d:"1600s",w:"Deeper coal and tin mines kept filling with water, and owners would pay for any machine that could pump them out."},
+    {t:"Savery's pump",d:"1698",w:"Thomas Savery patented the first working steam pump, which Newcomen built on."}]},
+  {t:"Science of vacuum and heat",d:"1643-1761",w:"Experiments had shown that air has pressure and that steam holds hidden heat, which told Watt where the old engine wasted energy.",k:[
+    {t:"Air pressure",d:"1643-54",w:"Torricelli's barometer and von Guericke's vacuum pump proved that the atmosphere can push a piston."},
+    {t:"Latent heat",d:"1761",w:"Joseph Black, Watt's friend at Glasgow University, measured how much heat steam carries."}]},
+  {t:"Cheap coal, costly labour",d:"1700s",w:"In Britain coal was cheap and wages were high, so a machine that swapped fuel for workers paid for itself.",k:[
+    {t:"Wood runs short",d:"1500s-1600s",w:"As forests were cut, Britain turned to coal for heating and industry earlier than its neighbours."},
+    {t:"Boulton and Wilkinson",d:"1774-75",w:"Matthew Boulton of Birmingham financed Watt, and John Wilkinson's boring machine made cylinders accurate enough to hold steam."}]}],
+ down:[
+  {t:"Factories",d:"1780s on",w:"Mills no longer had to sit beside a river, so owners built them in towns near workers and coal.",k:[
+    {t:"Industrial cities",d:"1800s",w:"Manchester grew from about 25,000 people in the 1770s to over 300,000 by 1851."},
+    {t:"The factory day",d:"1800s",w:"Work moved from homes into buildings run by the clock, which led to factory laws and trade unions."}]},
+  {t:"Railways and steamships",d:"1804-30",w:"Engines small enough to move themselves pulled trains and drove ships.",k:[
+    {t:"Liverpool and Manchester line",d:"1830",w:"The first railway between two cities showed that steam could carry passengers and freight to a timetable."},
+    {t:"Faster world trade",d:"1840s on",w:"Steamships crossed the Atlantic in about two weeks whatever the wind."}]},
+  {t:"The coal economy",d:"1800s on",w:"For the first time most useful energy came from burning fuel, where before it came from muscle, wind and water.",k:[
+    {t:"Thermodynamics",d:"1824-50",w:"Sadi Carnot's study of why engines waste heat founded the science of energy."},
+    {t:"Climate change",d:"1800s on",w:"Burning coal, and later oil and gas, raised carbon dioxide in the air and warmed the planet."}]}]},
+{id:"american-revolution",y:1776,t:"The American Revolution",d:"1776",kind:"Event",
+ s:"On 4 July 1776 thirteen British colonies in North America declared independence. They won it in 1783 after eight years of war.",
+ up:[
+  {t:"Taxes without a vote",d:"1765-73",w:"Parliament taxed the colonies, which had no members in it, and the colonists answered with boycotts and the Boston Tea Party in 1773.",k:[
+    {t:"Seven Years' War debt",d:"1763",w:"Britain had nearly doubled its national debt fighting France in America and expected the colonies to help pay."},
+    {t:"Stamp Act",d:"1765",w:"A tax on newspapers and legal papers united merchants, lawyers and printers against London."}]},
+  {t:"A habit of self-rule",d:"1619-1763",w:"The colonies had run their own assemblies for generations, so new controls from London felt like rights being taken away.",k:[
+    {t:"Colonial assemblies",d:"1619 on",w:"Virginia's House of Burgesses first met in 1619, and every colony had an elected lower house by the 1700s."},
+    {t:"Years of loose control",d:"1721-63",w:"For decades London had barely enforced its trade laws, and colonists came to treat that freedom as normal."}]},
+  {t:"Enlightenment ideas",d:"1689-1776",w:"Colonists read John Locke's argument that government rests on consent, and Thomas Paine's Common Sense sold over 100,000 copies in 1776.",k:[
+    {t:"Locke's Two Treatises",d:"1689",w:"Locke argued that people may replace a ruler who violates their rights."},
+    {t:"English Bill of Rights",d:"1689",w:"It set limits on the king that colonists claimed as their own inheritance."}]}],
+ down:[
+  {t:"The US Constitution",d:"1787",w:"The new states needed a workable government and wrote one with elected leaders and separated powers.",k:[
+    {t:"Bill of Rights",d:"1791",w:"Ten amendments guaranteed free speech, freedom of religion and trial by jury."},
+    {t:"A model republic",d:"1800s",w:"Later constitution writers, from Latin America to Europe, copied parts of it."}]},
+  {t:"The French Revolution",d:"1789",ref:"french-revolution",w:"France went bankrupt helping the Americans, and officers such as Lafayette came home with the example of a working republic.",k:[
+    {t:"Haitian Revolution",d:"1791-1804",w:"Revolt spread to France's richest colony, where enslaved people won independence."},
+    {t:"Latin American independence",d:"1810-25",w:"Simón Bolívar and others followed the same path against Spain."}]},
+  {t:"Westward expansion",d:"1783-1850",w:"Britain had barred settlement west of the Appalachians, and independence removed that line.",k:[
+    {t:"Native dispossession",d:"1783 on",w:"Settlers and the army pushed Native nations off their lands, including the forced removals of the 1830s."},
+    {t:"Conflict over slavery",d:"1820-61",w:"Each new western state raised the question of whether it would allow slavery, which led to civil war in 1861."}]}]},
+
+{id:"vaccination",y:1796,t:"Vaccination",d:"1796",kind:"Discovery",
+ s:"In May 1796 the English country doctor Edward Jenner scratched cowpox from a milkmaid's hand into the arm of eight-year-old James Phipps. The boy proved immune to smallpox.",
+ up:[
+  {t:"Smallpox",d:"1700s",w:"The disease killed roughly 400,000 Europeans a year, so any protection was eagerly sought.",k:[
+    {t:"Crowded towns",d:"1600s-1700s",w:"Growing cities kept the virus circulating, so nearly everyone caught it in childhood."},
+    {t:"Scars and blindness",d:"1700s",w:"Survivors were often scarred or blinded, which kept the fear of it constant."}]},
+  {t:"Inoculation",d:"1721",w:"Doctors already gave people a mild dose of real smallpox to protect them, which worked but sometimes killed.",k:[
+    {t:"Older practice abroad",d:"1500s on",w:"Inoculation had long been used in China, India, Africa and the Ottoman Empire."},
+    {t:"Lady Mary Wortley Montagu",d:"1721",w:"She saw it done in Constantinople and had her daughter inoculated in London."}]},
+  {t:"The milkmaid observation",d:"1770s-90s",w:"Country people noticed that those who caught cowpox from cattle did not catch smallpox, and Jenner decided to test it.",k:[
+    {t:"Benjamin Jesty",d:"1774",w:"A Dorset farmer had already given his wife and sons cowpox on purpose during an outbreak."},
+    {t:"Jenner's training",d:"1770-73",w:"Jenner studied under the surgeon John Hunter, who urged him to run the experiment and see."}]}],
+ down:[
+  {t:"Mass vaccination",d:"1800 on",w:"The method spread worldwide within a decade, and Napoleon had his army vaccinated.",k:[
+    {t:"Compulsory vaccination",d:"1853",w:"England made it a legal duty for infants, an early case of public health law."},
+    {t:"Anti-vaccination leagues",d:"1850s on",w:"Compulsion provoked organised resistance that has reappeared with each new vaccine."}]},
+  {t:"More vaccines",d:"1885 on",w:"Louis Pasteur showed the idea worked for other diseases and named the method vaccination after Jenner's cows.",k:[
+    {t:"Rabies vaccine",d:"1885",w:"Pasteur saved nine-year-old Joseph Meister after a rabid dog bit him."},
+    {t:"Polio vaccine",d:"1955",w:"Jonas Salk's vaccine ended the summer epidemics that paralysed children."}]},
+  {t:"Smallpox eradicated",d:"1980",w:"A World Health Organization campaign tracked down every outbreak, and the last natural case was in Somalia in 1977.",k:[
+    {t:"Immunology",d:"1880s on",w:"Working out why vaccines protect founded the science of the immune system."},
+    {t:"Eradication as a goal",d:"1988 on",w:"The success led to campaigns against polio and other diseases."}]}]},
+
+{id:"telegraph",y:1844,t:"The telegraph",d:"1844",kind:"Invention",
+ s:"On 24 May 1844 Samuel Morse tapped out the words 'What hath God wrought' on a wire from Washington to Baltimore. News could now travel faster than a horse or a ship.",
+ up:[
+  {t:"Electromagnetism",d:"1800-31",w:"Once it was known that a current can move a magnet at a distance, a signal could be sent down a wire.",k:[
+    {t:"Volta's battery",d:"1800",w:"Alessandro Volta's pile gave the first steady electric current to experiment with."},
+    {t:"Oersted's needle",d:"1820",w:"Hans Christian Oersted saw a compass needle twitch beside a live wire, which linked electricity and magnetism."}]},
+  {t:"Railways",d:"1830s",w:"Trains on a single track needed warnings sent ahead of them, and rail lines offered a ready path for wires.",k:[
+    {t:"Cooke and Wheatstone",d:"1837",w:"Their needle telegraph was installed on the Great Western Railway out of London."},
+    {t:"Semaphore towers",d:"1794",w:"France's hilltop signal arms had proved that governments would pay for fast messages."}]},
+  {t:"Morse code",d:"1837-44",w:"Morse and Alfred Vail reduced the alphabet to dots and dashes, so one wire and one key were enough.",k:[
+    {t:"Joseph Henry's relay",d:"1835",w:"A weak current could switch on a fresh one, which let signals travel hundreds of miles."},
+    {t:"Congress pays",d:"1843",w:"Congress granted 30,000 dollars for the trial line."}]}],
+ down:[
+  {t:"Instant news",d:"1846 on",w:"Newspapers shared telegraph costs by forming the Associated Press, and readers got yesterday's events from far away.",k:[
+    {t:"News agencies",d:"1846-51",w:"The Associated Press and Reuters sold the same reports to many papers."},
+    {t:"Markets move together",d:"1850s on",w:"Cotton and grain prices in distant cities came into line within hours where it had taken weeks."}]},
+  {t:"Atlantic cable",d:"1866",w:"A lasting cable under the ocean cut the time for a message between London and New York from about ten days to minutes.",k:[
+    {t:"Running empires by wire",d:"1870",w:"Britain reached India by cable in 1870 and could direct officials there day by day."},
+    {t:"Standard time",d:"1883-84",w:"Telegraphed time signals let railways and then nations agree on time zones."}]},
+  {t:"Telephone and radio",d:"1876-1901",w:"Inventors trying to send more down a telegraph wire produced the telephone, and telegraphy without wires became radio.",k:[
+    {t:"Bell's telephone",d:"1876",w:"Alexander Graham Bell was working on a multiple telegraph when he transmitted speech."},
+    {t:"Marconi's wireless",d:"1901",w:"Guglielmo Marconi sent Morse code across the Atlantic without a cable."}]}]},
+
+{id:"natural-selection",y:1859,t:"Evolution by natural selection",d:"1859",kind:"Discovery",
+ s:"In November 1859 Charles Darwin published On the Origin of Species. It argued that species change over time because individuals better suited to their surroundings leave more offspring.",
+ up:[
+  {t:"Voyage of the Beagle",d:"1831-36",w:"Five years of collecting around the world showed Darwin related species replacing each other from place to place, as with the Galápagos mockingbirds.",k:[
+    {t:"Royal Navy surveys",d:"1800s",w:"The navy was charting South America's coast, and Captain FitzRoy wanted a gentleman naturalist aboard."},
+    {t:"A professor's recommendation",d:"1831",w:"Darwin's Cambridge botany teacher John Henslow put his name forward for the place."}]},
+  {t:"Deep time",d:"1788-1833",w:"Geologists had shown that the Earth was immensely old, which gave slow change enough time to work.",k:[
+    {t:"Lyell's geology",d:"1830-33",w:"Charles Lyell argued that small everyday forces shaped the land, and Darwin read the book aboard the Beagle."},
+    {t:"Extinct animals",d:"1796 on",w:"Georges Cuvier proved from bones that whole species had vanished."}]},
+  {t:"Malthus on population",d:"1798",w:"Reading Thomas Malthus in 1838 gave Darwin the mechanism: more are born than can survive, so small advantages decide who breeds.",k:[
+    {t:"Animal breeders",d:"1700s-1800s",w:"Pigeon fanciers and farmers showed that choosing the parents changes a breed within a few generations."},
+    {t:"Wallace's letter",d:"1858",w:"Alfred Russel Wallace sent Darwin the same theory from Indonesia, which pushed him to publish at last."}]}],
+ down:[
+  {t:"Modern biology",d:"1860 on",w:"Common descent gave biologists one explanation for anatomy, fossils and where species live.",k:[
+    {t:"Evolution meets genetics",d:"1930s",w:"Mendel's rules of inheritance, rediscovered in 1900, were combined with selection into one theory."},
+    {t:"Family trees from DNA",d:"1960s on",w:"Comparing DNA lets biologists measure how closely any two species are related."}]},
+  {t:"Humans as animals",d:"1860-71",w:"If species descend from one another then so do humans, which Darwin spelled out in The Descent of Man in 1871.",k:[
+    {t:"Oxford debate",d:"1860",w:"Thomas Huxley and Bishop Samuel Wilberforce argued the matter in public within months of the book."},
+    {t:"Scopes trial",d:"1925",w:"A Tennessee teacher was tried for teaching evolution, a dispute that still surfaces in American schools."}]},
+  {t:"Social Darwinism",d:"1870s-1940s",w:"Writers such as Herbert Spencer misapplied the theory to society and claimed the rich and powerful were simply the fittest.",k:[
+    {t:"Eugenics",d:"1883 on",w:"Darwin's cousin Francis Galton proposed breeding better humans, which led to forced sterilisation laws."},
+    {t:"Race theories",d:"1900-45",w:"The Nazis used a distorted version to justify murder on racial grounds."}]}]},
+
+{id:"meiji-restoration",y:1868,t:"The Meiji Restoration",d:"1868",kind:"Event",
+ s:"In January 1868 samurai from the domains of Satsuma and Chōshū overthrew the shogun and took power in the name of the young Emperor Meiji.",
+ up:[
+  {t:"Perry's black ships",d:"1853-54",w:"Commodore Matthew Perry's American warships forced Japan to open ports, which showed that the shogun could not keep foreigners out.",k:[
+    {t:"American whalers and traders",d:"1840s",w:"The United States wanted coal stops and safe harbours for ships crossing to China."},
+    {t:"Opium War",d:"1839-42",w:"Britain's defeat of China warned the Japanese what Western guns could do."}]},
+  {t:"Unequal treaties",d:"1858",w:"Treaties gave foreigners low tariffs and their own courts in Japan, and many samurai blamed the shogun for the humiliation.",k:[
+    {t:"Revere the emperor",d:"1850s-60s",w:"Activists rallied to the slogan revere the emperor, expel the barbarians."},
+    {t:"Trade upsets prices",d:"1859-66",w:"Foreign trade drained gold and pushed up the price of rice, causing riots."}]},
+  {t:"A weakened shogunate",d:"1830s-67",w:"The Tokugawa government was short of money and no longer able to command the big outer domains.",k:[
+    {t:"Samurai in debt",d:"1800s",w:"Fixed rice stipends had lost value, leaving many lower samurai poor and angry."},
+    {t:"Satsuma and Chōshū",d:"1866",w:"The two strongest domains bought Western guns and allied against the shogun."}]}],
+ down:[
+  {t:"Rapid modernisation",d:"1868-90",w:"The new leaders abolished the samurai class and the domains and built railways, schools and a conscript army on Western lines.",k:[
+    {t:"Iwakura Mission",d:"1871-73",w:"Half the government toured America and Europe for nearly two years to study what to copy."},
+    {t:"Factories and shipyards",d:"1870s on",w:"Mills and shipyards started by the state were sold to firms such as Mitsubishi."}]},
+  {t:"Meiji Constitution",d:"1889",w:"Japan adopted a constitution with a parliament, modelled mainly on Prussia's, so that the West would treat it as an equal.",k:[
+    {t:"Treaties revised",d:"1894-1911",w:"Foreign courts on Japanese soil ended and Japan regained control of its tariffs."},
+    {t:"Emperor-centred state",d:"1890 on",w:"Schools taught loyalty to the emperor as the highest duty."}]},
+  {t:"A Japanese empire",d:"1894-1910",w:"The new army and navy defeated China in 1895 and Russia in 1905, and Japan annexed Korea in 1910.",k:[
+    {t:"Victory over Russia",d:"1905",w:"The first modern defeat of a European power by an Asian one encouraged nationalists across Asia."},
+    {t:"Road to Pacific war",d:"1931-41",w:"Army-led expansion into China led to the attack on Pearl Harbor."}]}]},
+{id:"aeroplane",y:1903,t:"The aeroplane",d:"1903",kind:"Invention",
+ s:"On 17 December 1903 at Kitty Hawk, North Carolina, Orville Wright flew a powered machine for twelve seconds. His brother Wilbur flew 260 metres later that day.",
+ up:[
+  {t:"Gliders",d:"1891-96",w:"Otto Lilienthal made about 2,000 glider flights and published his measurements, which the Wrights started from.",k:[
+    {t:"Cayley's fixed wing",d:"1799-1853",w:"George Cayley worked out that a fixed wing gives lift while a separate engine gives thrust."},
+    {t:"Lilienthal's death",d:"1896",w:"His fatal crash was reported worldwide and is what turned the Wright brothers' attention to flight."}]},
+  {t:"A light petrol engine",d:"1876-1903",w:"Steam engines were too heavy to fly, but a petrol engine could give enough power for its weight.",k:[
+    {t:"Otto's engine",d:"1876",w:"Nikolaus Otto built the four-stroke engine that cars and light aircraft still use."},
+    {t:"The Wrights' mechanic",d:"1903",w:"Charlie Taylor built them a 12 horsepower aluminium engine in six weeks."}]},
+  {t:"Solving control",d:"1899-1902",w:"The Wrights saw that the real problem was steering, and they twisted the wingtips to bank the machine the way a cyclist leans.",k:[
+    {t:"The bicycle shop",d:"1892 on",w:"Their bicycle shop in Dayton, Ohio paid for the work and taught them about balance and light frames."},
+    {t:"Wind tunnel tests",d:"1901",w:"They built a wind tunnel and tested about 200 wing shapes after finding the published figures were wrong."}]}],
+ down:[
+  {t:"Air war",d:"1914-45",w:"Within eleven years armies were using aircraft to scout and to bomb.",k:[
+    {t:"Bombing of cities",d:"1937-45",w:"From Guernica to Hiroshima, civilians far from the front became targets."},
+    {t:"Aircraft carriers",d:"1940s",w:"Planes launched from ships replaced the battleship as the main naval weapon."}]},
+  {t:"Air travel",d:"1919 on",w:"Airlines began with war-surplus planes, and the jet airliner made long trips routine from the 1950s.",k:[
+    {t:"Mass tourism",d:"1960s on",w:"Cheap flights put foreign holidays within reach of ordinary families."},
+    {t:"Faster spread of disease",d:"1900s on",w:"A virus can now cross the world in a day inside a passenger."}]},
+  {t:"Rockets and space",d:"1926-69",w:"The science and industry of flight led on to rockets.",k:[
+    {t:"Aerospace industry",d:"1930s on",w:"Firms such as Boeing became some of the largest manufacturers."},
+    {t:"The Moon landing",d:"1969",ref:"moon-landing",w:"Sixty-six years after Kitty Hawk, Neil Armstrong carried a piece of the Wright Flyer's fabric to the Moon."}]}]},
+
+{id:"russian-revolution",y:1917,t:"The Russian Revolution",d:"1917",kind:"Event",
+ s:"In March 1917 strikes and mutinies in Petrograd forced Tsar Nicholas II to abdicate. In November Lenin's Bolsheviks seized power from the government that replaced him.",
+ up:[
+  {t:"The First World War",d:"1914-17",ref:"first-world-war",w:"Russia lost nearly two million soldiers, and the war wrecked the railways that brought food to the cities.",k:[
+    {t:"Military defeats",d:"1914-16",w:"Disasters such as Tannenberg destroyed faith in the generals and in the tsar, who had taken personal command."},
+    {t:"Bread queues",d:"1917",w:"Food shortages in Petrograd brought women textile workers out on strike on 8 March, which started the revolt."}]},
+  {t:"A tsar who refused reform",d:"1881-1917",w:"Nicholas II clung to absolute power, so opposition had no legal outlet.",k:[
+    {t:"1905 Revolution",d:"1905",w:"Troops shot petitioners on Bloody Sunday, and the parliament the tsar then granted was soon stripped of power."},
+    {t:"Rasputin",d:"1915-16",w:"The influence of the healer Grigori Rasputin over the empress discredited the court."}]},
+  {t:"Angry workers and peasants",d:"1861-1917",w:"Peasants wanted the nobles' land and factory workers lived in crowded barracks, and both were ready to back radicals.",k:[
+    {t:"Serfs freed on bad terms",d:"1861",w:"Freed serfs got too little land and had to pay for it over decades."},
+    {t:"Fast industrial growth",d:"1890s",w:"Huge new factories packed workers together in Petrograd and Moscow, where Marxists organised them."}]}],
+ down:[
+  {t:"The Soviet Union",d:"1922",w:"The Bolsheviks won the civil war of 1918 to 1921 and founded a one-party communist state.",k:[
+    {t:"Stalin's rule",d:"1928-53",w:"Forced collective farming and purges killed millions while heavy industry grew."},
+    {t:"Planned economy",d:"1928 on",w:"Five-year plans set by the state replaced markets, a model other countries copied."}]},
+  {t:"Communism worldwide",d:"1919-49",w:"Moscow funded and directed communist parties abroad through the Communist International.",k:[
+    {t:"Chinese Revolution",d:"1949",w:"Mao Zedong's Communist Party, founded with Soviet help in 1921, took power in China."},
+    {t:"Fear of revolution",d:"1919-33",w:"Dread of a Bolshevik-style revolt helped Mussolini and Hitler win support."}]},
+  {t:"The Cold War",d:"1947-91",w:"The communist state and the capitalist West became rivals as soon as their wartime alliance ended.",k:[
+    {t:"Nuclear arms race",d:"1949 on",w:"Both sides built thousands of nuclear weapons."},
+    {t:"Space race",d:"1957-69",w:"The Soviet satellite Sputnik set off a contest in 1957 that ended on the Moon."}]}]},
+
+{id:"great-depression",y:1929,t:"The Great Depression",d:"1929",kind:"Event",
+ s:"In October 1929 share prices on Wall Street collapsed. By 1933 a quarter of American workers had no job and world trade had fallen by about two thirds.",
+ up:[
+  {t:"Wall Street bubble",d:"1924-29",w:"Share prices had roughly quadrupled in five years, much of it on borrowed money, so falling prices forced panic selling.",k:[
+    {t:"Buying on margin",d:"1920s",w:"Investors could put down a tenth of a share's price and borrow the rest."},
+    {t:"Easy credit",d:"1920s",w:"Cheap loans also paid for cars, radios and houses, leaving families in debt."}]},
+  {t:"Bank failures",d:"1930-33",w:"About 9,000 American banks failed, wiping out savings and cutting off loans to businesses.",k:[
+    {t:"No deposit insurance",d:"1920s",w:"Savers had no guarantee, so a rumour could empty a bank in a day."},
+    {t:"The central bank stands back",d:"1930-33",w:"The Federal Reserve let the supply of money shrink by about a third when it could have rescued banks."}]},
+  {t:"War debts and gold",d:"1919-31",w:"Countries were tied together by war debts and the gold standard, so trouble in America spread everywhere.",k:[
+    {t:"Reparations and loans",d:"1919-29",w:"Germany paid reparations with American loans, which stopped when Wall Street fell."},
+    {t:"Tariff walls",d:"1930",w:"America's Smoot-Hawley tariff and the retaliation to it choked trade."}]}],
+ down:[
+  {t:"The New Deal",d:"1933-39",w:"Franklin Roosevelt's government created jobs programmes, bank insurance and old-age pensions.",k:[
+    {t:"Social Security",d:"1935",w:"Americans gained state pensions and unemployment pay for the first time."},
+    {t:"Bank regulation",d:"1933",w:"Deposits were insured and ordinary banking was separated from stock dealing."}]},
+  {t:"Hitler takes power",d:"1933",w:"With six million Germans out of work, the Nazi vote rose from under 3 percent in 1928 to 37 percent in July 1932.",k:[
+    {t:"The Second World War",d:"1939",ref:"second-world-war",w:"Hitler rearmed Germany and invaded his neighbours."},
+    {t:"End of the Weimar Republic",d:"1933",w:"Germany's democracy was dismantled within months of his appointment."}]},
+  {t:"Keynes's economics",d:"1936",w:"John Maynard Keynes argued that governments should spend when private demand collapses.",k:[
+    {t:"Managed economies",d:"1945-70s",w:"Post-war governments accepted responsibility for keeping employment high."},
+    {t:"Bretton Woods",d:"1944",w:"The Allies designed the IMF and World Bank to prevent another collapse of trade and currencies."}]}]},
+
+{id:"second-world-war",y:1939,t:"The Second World War",d:"1939",kind:"Event",
+ s:"On 1 September 1939 Germany invaded Poland, and Britain and France declared war two days later. By 1945 the war had killed more than 60 million people.",
+ up:[
+  {t:"Hitler's aims",d:"1933-39",w:"Hitler meant to overturn the 1919 peace settlement and seize land in the east, and he rearmed Germany to do it.",k:[
+    {t:"Treaty of Versailles",d:"1919",w:"Lost territory and reparations left many Germans wanting revenge, which the Nazis promised."},
+    {t:"The Great Depression",d:"1929",ref:"great-depression",w:"Mass unemployment brought the Nazis from the fringe to power."}]},
+  {t:"Appeasement",d:"1936-39",w:"Britain and France, dreading another war, let Hitler take the Rhineland, Austria and part of Czechoslovakia, and he concluded they would not fight.",k:[
+    {t:"Memory of the trenches",d:"1918-39",w:"The losses of 1914 to 1918 made voters and leaders desperate to avoid a repeat."},
+    {t:"Munich Agreement",d:"1938",w:"Neville Chamberlain agreed to hand Hitler the Sudetenland without Czech consent."}]},
+  {t:"The Nazi-Soviet Pact",d:"Aug 1939",w:"Stalin and Hitler agreed to divide Poland, which freed Germany to attack without facing Russia.",k:[
+    {t:"Stalin distrusts the West",d:"1938-39",w:"Left out at Munich, Stalin doubted Britain and France would ever fight Hitler."},
+    {t:"Clash with Japan",d:"1939",w:"Soviet troops were fighting Japan on the Mongolian border that summer, so Stalin wanted quiet in the west."}]}],
+ down:[
+  {t:"The atomic bomb",d:"1945",ref:"atomic-bomb",w:"Fear that Germany would build one first led America to build the bomb and use it on Japan.",k:[
+    {t:"Nuclear deterrence",d:"1949 on",w:"Once both superpowers had the bomb, neither dared attack the other directly."},
+    {t:"Nuclear power",d:"1954 on",w:"Reactors built for bombs were adapted to make electricity."}]},
+  {t:"The Cold War",d:"1947-91",w:"The United States and Soviet Union, allies against Hitler, ended the war facing each other across a divided Europe.",k:[
+    {t:"Divided Germany",d:"1949",w:"The occupation zones hardened into two German states."},
+    {t:"NATO",d:"1949",w:"Western states formed a military alliance against the Soviet Union."}]},
+  {t:"The United Nations",d:"1945",w:"The victors founded it in June 1945 to prevent a third world war.",k:[
+    {t:"Human rights law",d:"1948",w:"The Holocaust led to the Universal Declaration of Human Rights and the Genocide Convention."},
+    {t:"End of empires",d:"1947-75",w:"Britain and France were too weakened to hold their colonies. India became independent in 1947 and most of Africa by 1975."}]}]},
+
+{id:"atomic-bomb",y:1945,t:"The atomic bomb",d:"1945",kind:"Invention",
+ s:"On 16 July 1945 the first nuclear bomb was exploded in the New Mexico desert. Three weeks later American bombs destroyed the Japanese cities of Hiroshima and Nagasaki.",
+ up:[
+  {t:"Nuclear fission",d:"1938",w:"Otto Hahn and Fritz Strassmann split uranium atoms in Berlin, and Lise Meitner worked out that the split releases enormous energy.",k:[
+    {t:"The neutron",d:"1932",w:"James Chadwick found a particle with no electric charge that can slip into the core of an atom."},
+    {t:"E = mc²",d:"1905",w:"Einstein's equation showed that a tiny loss of mass becomes a great deal of energy."}]},
+  {t:"Fear of a German bomb",d:"1939-42",w:"Refugee physicists warned that Hitler might build one first, so America and Britain raced to beat him.",k:[
+    {t:"Einstein's letter",d:"Aug 1939",w:"Leo Szilard drafted and Einstein signed a warning to President Roosevelt."},
+    {t:"Scientists flee fascism",d:"1933-39",w:"Race laws in Germany and Italy drove physicists such as Szilard, Fermi and Meitner abroad."}]},
+  {t:"The Manhattan Project",d:"1942-45",w:"The United States spent about two billion dollars and employed some 125,000 people to make the fuel and design the weapon.",k:[
+    {t:"First chain reaction",d:"1942",w:"Enrico Fermi's team ran the first controlled chain reaction under a sports stand in Chicago."},
+    {t:"Los Alamos",d:"1943",w:"Robert Oppenheimer gathered the designers at a secret laboratory in New Mexico."}]}],
+ down:[
+  {t:"Hiroshima and Nagasaki",d:"Aug 1945",w:"Two bombs killed more than 100,000 people at once, and Japan surrendered within days.",k:[
+    {t:"Occupation of Japan",d:"1945-52",w:"Japan was disarmed and given a constitution that renounces war."},
+    {t:"The survivors",d:"1945 on",w:"The hibakusha, the people who lived through the bombings, became the main witnesses against nuclear war."}]},
+  {t:"Nuclear arms race",d:"1949-91",w:"The Soviet Union tested its own bomb in 1949, and by 1986 the world held about 70,000 warheads.",k:[
+    {t:"Hydrogen bomb",d:"1952",w:"A fusion weapon hundreds of times stronger was tested within seven years."},
+    {t:"Cuban Missile Crisis",d:"1962",w:"Soviet missiles in Cuba brought the two powers to the edge of war."}]},
+  {t:"Nuclear power",d:"1954 on",w:"The reactors built to make bomb fuel were adapted to boil water and generate electricity.",k:[
+    {t:"Chernobyl",d:"1986",w:"A reactor explosion in Soviet Ukraine spread fallout across Europe and turned many people against the technology."},
+    {t:"Treaty against spread",d:"1968",w:"Most countries agreed not to build bombs in exchange for help with civil reactors."}]}]},
+{id:"transistor",y:1947,t:"The transistor",d:"1947",kind:"Invention",
+ s:"In December 1947 at Bell Labs in New Jersey, John Bardeen and Walter Brattain made a sliver of germanium amplify an electric signal. It replaced the hot, fragile vacuum tube.",
+ up:[
+  {t:"Unreliable vacuum tubes",d:"1940s",w:"Telephone networks and early computers used thousands of glass tubes that burned out, and Bell wanted a solid replacement.",k:[
+    {t:"The telephone network",d:"1915-45",w:"Long-distance calls needed an amplifier every few miles, so the phone company had the money and the motive to fund research."},
+    {t:"ENIAC",d:"1945",w:"The first general electronic computer used about 18,000 tubes, and one failed every day or two."}]},
+  {t:"Physics of semiconductors",d:"1926-39",w:"Quantum theory explained why some crystals conduct only a little, which told researchers how to control the flow.",k:[
+    {t:"Quantum mechanics",d:"1925-26",w:"Heisenberg and Schrödinger gave the rules for how electrons behave in atoms."},
+    {t:"Band theory",d:"1931",w:"Alan Wilson explained the difference between metals, insulators and semiconductors."}]},
+  {t:"Wartime radar",d:"1940-45",w:"Radar sets needed crystal detectors, so wartime labs learned to make very pure germanium and silicon.",k:[
+    {t:"Pure germanium",d:"1942-45",w:"Purdue University and others refined germanium to the purity a transistor needs."},
+    {t:"Bell Labs",d:"1925 on",w:"The telephone monopoly's laboratory let physicists work for years on basic questions."}]}],
+ down:[
+  {t:"The microchip",d:"1958-59",w:"Jack Kilby and Robert Noyce put many transistors on one piece of silicon.",k:[
+    {t:"Moore's law",d:"1965",w:"Gordon Moore noted that the number of transistors on a chip kept doubling, and it went on doing so for fifty years."},
+    {t:"The microprocessor",d:"1971",w:"Intel put a whole computer processor on one chip, the 4004."}]},
+  {t:"Portable electronics",d:"1954 on",w:"Small, cool, low-power parts made radios that fit in a pocket.",k:[
+    {t:"Transistor radio",d:"1954",w:"The Regency TR-1 and then Sony's sets gave teenagers their own music."},
+    {t:"The smartphone",d:"2007",ref:"smartphone",w:"A modern phone holds billions of transistors."}]},
+  {t:"Silicon Valley",d:"1956 on",w:"William Shockley, who shared the Nobel Prize for the transistor, opened a company in Mountain View, California.",k:[
+    {t:"Fairchild and Intel",d:"1957-68",w:"Eight of Shockley's staff left to found Fairchild Semiconductor, and two of them went on to found Intel."},
+    {t:"Venture capital",d:"1960s-70s",w:"Investors who backed chip firms created the model for funding start-ups."}]}]},
+
+{id:"dna-double-helix",y:1953,t:"The DNA double helix",d:"1953",kind:"Discovery",
+ s:"In April 1953 in Cambridge, James Watson and Francis Crick published the structure of DNA: two strands twisted together, each a template for the other.",
+ up:[
+  {t:"DNA shown to carry genes",d:"1944-52",w:"Experiments showed that DNA, and not protein, passes on inherited traits, so its structure became the prize.",k:[
+    {t:"Avery's experiment",d:"1944",w:"Oswald Avery showed that pure DNA could turn one strain of bacteria into another."},
+    {t:"Hershey and Chase",d:"1952",w:"They showed that a virus takes over a cell by injecting its DNA and leaving its protein coat outside."}]},
+  {t:"Franklin's X-ray photo",d:"1952",w:"Rosalind Franklin's Photo 51, taken at King's College London, showed a helix and gave its dimensions.",k:[
+    {t:"X-ray crystallography",d:"1912-13",w:"William and Lawrence Bragg worked out how to read the arrangement of atoms from scattered X-rays."},
+    {t:"King's College lab",d:"1950-52",w:"Maurice Wilkins and Franklin prepared DNA fibres pure enough to photograph."}]},
+  {t:"Model building",d:"1951-53",w:"Watson and Crick fitted cardboard and metal models to the known chemistry until one matched the data.",k:[
+    {t:"Pauling's method",d:"1951",w:"Linus Pauling had solved a protein structure by building models, and they copied his approach."},
+    {t:"Chargaff's rules",d:"1950",w:"Erwin Chargaff found that the amounts of A and T match, as do G and C, which pointed to paired bases."}]}],
+ down:[
+  {t:"The genetic code",d:"1961-66",w:"Knowing the structure, researchers worked out how three-letter DNA words spell out proteins.",k:[
+    {t:"Molecular biology",d:"1960s on",w:"Biology could now be studied as chemistry, one molecule at a time."},
+    {t:"Causes of inherited disease",d:"1960s on",w:"Conditions such as sickle cell anaemia were traced to single changed letters."}]},
+  {t:"Genetic engineering",d:"1973",w:"Stanley Cohen and Herbert Boyer cut a gene from one organism and pasted it into another.",k:[
+    {t:"Biotech drugs",d:"1982",w:"Human insulin made by engineered bacteria went on sale."},
+    {t:"CRISPR editing",d:"2012",w:"A bacterial enzyme was turned into a tool for rewriting chosen genes."}]},
+  {t:"DNA sequencing",d:"1977",w:"Frederick Sanger found a way to read the order of letters along a strand.",k:[
+    {t:"Human Genome Project",d:"1990-2003",w:"An international effort read all three billion letters of human DNA."},
+    {t:"DNA fingerprinting",d:"1984",w:"Alec Jeffreys showed that DNA patterns can identify a person, which changed how crimes are solved."}]}]},
+
+{id:"moon-landing",y:1969,t:"The Moon landing",d:"1969",kind:"Event",
+ s:"On 20 July 1969 Neil Armstrong and Buzz Aldrin landed Apollo 11's lunar module on the Moon while Michael Collins orbited above. About 600 million people watched on television.",
+ up:[
+  {t:"The space race",d:"1957-61",w:"The Soviet Union launched the first satellite in 1957 and the first man in 1961, and America wanted a contest it could win.",k:[
+    {t:"Sputnik",d:"1957",w:"A Soviet satellite passing over American cities shocked the public and Congress."},
+    {t:"Gagarin's orbit",d:"Apr 1961",w:"Yuri Gagarin circled the Earth, and six weeks later Kennedy set the Moon as the goal."}]},
+  {t:"Rocket technology",d:"1926-67",w:"Liquid-fuelled rockets had grown from back-garden experiments to the 110-metre Saturn V.",k:[
+    {t:"V-2 missile",d:"1944",w:"Wernher von Braun's German team built the first long-range rocket and later designed Saturn V for NASA."},
+    {t:"Missile programmes",d:"1950s",w:"Rockets built to carry nuclear warheads became the first space launchers."}]},
+  {t:"Kennedy's pledge",d:"1961",w:"The president asked Congress to land a man on the Moon within the decade, and Apollo received about 25 billion dollars.",k:[
+    {t:"The Cold War",d:"1947-91",w:"Spaceflight was a way to show the world which system was more capable."},
+    {t:"Small computers",d:"1960s",w:"The Apollo guidance computer was among the first to use microchips, which made it light enough to fly."}]}],
+ down:[
+  {t:"Moon rock science",d:"1969-72",w:"Six landings brought back 382 kg of rock.",k:[
+    {t:"Origin of the Moon",d:"1975",w:"The samples led to the theory that the Moon formed when a Mars-sized body hit the early Earth."},
+    {t:"Age of the solar system",d:"1970s",w:"Rocks more than four billion years old gave a clock for the history of the planets."}]},
+  {t:"Earth seen from space",d:"1968-72",w:"Astronauts' photographs showed the whole planet as one small blue ball.",k:[
+    {t:"Earthrise",d:"Dec 1968",w:"Bill Anders's picture from Apollo 8 became one of the most reproduced images ever made."},
+    {t:"Environmental movement",d:"1970",w:"The first Earth Day drew some 20 million Americans sixteen months later."}]},
+  {t:"Skills and spin-offs",d:"1970s on",w:"The engineers and methods assembled for Apollo went on to other projects.",k:[
+    {t:"A market for microchips",d:"1960s",w:"NASA bought a large share of the early chips, which helped bring their price down."},
+    {t:"Space stations and probes",d:"1971 on",w:"Skylab, the Shuttle and the planetary probes reused Apollo's hardware and people."}]}]},
+
+{id:"berlin-wall",y:1989.9,t:"The fall of the Berlin Wall",d:"1989",kind:"Event",
+ s:"On the night of 9 November 1989 East German border guards opened the crossings in the Berlin Wall, and crowds climbed onto it. It had divided the city for 28 years.",
+ up:[
+  {t:"Gorbachev's reforms",d:"1985-89",w:"The Soviet leader Mikhail Gorbachev let his allies go their own way and made clear that Soviet tanks would not rescue them.",k:[
+    {t:"A stalled Soviet economy",d:"1970s-80s",w:"The planned economy could no longer afford both an arms race and its people's needs."},
+    {t:"War in Afghanistan",d:"1979-89",w:"A costly war that could not be won discredited the use of force."}]},
+  {t:"Hungary opens its border",d:"1989",w:"Hungary began cutting its border fence in May 1989, and tens of thousands of East Germans left for the West by that route.",k:[
+    {t:"Solidarity in Poland",d:"1980-89",w:"A free trade union forced partly free elections in June 1989 and won them, showing that the regimes could lose."},
+    {t:"West German television",d:"1960s on",w:"Most East Germans could watch it and see how much better off their western relatives were."}]},
+  {t:"A regime in retreat",d:"Oct-Nov 1989",w:"Faced with marches and emigration, East Germany's leaders replaced their chief and tried to calm people by easing travel rules.",k:[
+    {t:"Leipzig marches",d:"9 Oct 1989",w:"About 70,000 people walked through Leipzig and the police did not shoot."},
+    {t:"A botched announcement",d:"9 Nov 1989",w:"Spokesman Günter Schabowski wrongly told reporters the new travel rules applied at once, and crowds went to the checkpoints."}]}],
+ down:[
+  {t:"German reunification",d:"1990",w:"East Germany voted to join the West, and the two states merged on 3 October 1990.",k:[
+    {t:"Rebuilding the East",d:"1990s",w:"The West spent heavily on the East, where many factories closed."},
+    {t:"The euro",d:"1992-99",w:"France accepted a larger Germany, and the two countries tied themselves together with a shared currency."}]},
+  {t:"End of the Soviet Union",d:"1989-91",w:"Communist governments fell across eastern Europe within weeks, and the Soviet Union itself dissolved in December 1991.",k:[
+    {t:"New democracies",d:"1989-91",w:"Poland, Czechoslovakia, Hungary and the Baltic states held free elections."},
+    {t:"Wars in Yugoslavia",d:"1991-99",w:"As communism collapsed, Yugoslavia broke apart in war."}]},
+  {t:"EU and NATO expand",d:"1999-2004",w:"Former communist states joined the Western military alliance and the European Union.",k:[
+    {t:"Free movement",d:"2004 on",w:"Millions of eastern Europeans gained the right to work anywhere in the Union."},
+    {t:"Tension with Russia",d:"2000s on",w:"Moscow came to treat NATO's eastward growth as a threat."}]}]},
+
+{id:"smartphone",y:2007,t:"The smartphone",d:"2007",kind:"Invention",
+ s:"On 9 January 2007 in San Francisco, Steve Jobs showed the iPhone: a phone, music player and web browser behind one sheet of glass, worked by touch.",
+ up:[
+  {t:"Mobile phone networks",d:"1973-2001",w:"Cellular networks already covered most of the world and had begun carrying data as well as voice.",k:[
+    {t:"First handheld call",d:"1973",w:"Martin Cooper of Motorola made a call from a New York street on a prototype the size of a brick."},
+    {t:"3G data",d:"2001",w:"Third-generation networks made mobile internet fast enough to be useful."}]},
+  {t:"Small, powerful parts",d:"1991-2006",w:"Chips, batteries and screens had become small and cheap enough to put a computer in a pocket.",k:[
+    {t:"The transistor",d:"1947",ref:"transistor",w:"Decades of shrinking transistors put a processor on a chip the size of a fingernail."},
+    {t:"Lithium-ion battery",d:"1991",w:"Sony's rechargeable cell stored enough energy to run a bright screen all day."}]},
+  {t:"Touchscreen and the web",d:"1989-2006",w:"Glass that senses several fingers replaced the keyboard, and the web gave the device something to show.",k:[
+    {t:"The World Wide Web",d:"1989",ref:"world-wide-web",w:"Billions of pages and services were already waiting to be reached."},
+    {t:"The iPod",d:"2001",w:"Apple's music player gave it the suppliers, the shops and the confidence to make a phone."}]}],
+ down:[
+  {t:"Apps",d:"2008",w:"Apple's App Store and Google's Android let anyone sell software to phone owners.",k:[
+    {t:"Ride hailing and delivery",d:"2009 on",w:"Uber and similar firms depend on every driver and customer carrying a phone with GPS."},
+    {t:"Phone payments",d:"2011 on",w:"Alipay and WeChat Pay in China turned phones into wallets."}]},
+  {t:"Social media everywhere",d:"2010 on",w:"A camera and a connection in every pocket made posting and scrolling constant.",k:[
+    {t:"Instagram and TikTok",d:"2010-17",w:"Services built only for phones drew billions of users."},
+    {t:"Attention and mental health",d:"2010s on",w:"Researchers and parents began to argue about the effect on young people's sleep, focus and mood."}]},
+  {t:"The world online",d:"2010s",w:"Cheap Android phones became the first computer for billions of people.",k:[
+    {t:"Everyone has a camera",d:"2010s",w:"Bystanders' footage of protests, wars and police actions now reaches the public within minutes."},
+    {t:"Gadgets absorbed",d:"2010s",w:"Separate cameras, music players, satnavs and paper maps largely disappeared."}]}]}
 ];
 
 const $ = id => document.getElementById(id);
@@ -307,7 +776,10 @@ function save() { try { localStorage.setItem(STORE, JSON.stringify(grown)); } ca
 const all = () => STARTERS.concat(grown);
 const find = id => all().find(t => t.id === id);
 
-let current = STARTERS[0].id;
+const HOME = "printing-press";
+STARTERS.sort((a, b) => a.y - b.y);   // oldest first
+let current = HOME;
+let showAll = false;        // phone: first six trees until asked for all
 let picked = null;          // {node, rel, toward, btn}
 let sample = null;          // Claude, once the viewer answers
 let ctl = null;             // AbortController of the running call
@@ -333,8 +805,9 @@ function tidyTree(x, id) {
 
 /* ---------- drawing ---------- */
 function drawPills() {
-  const box = $("pills"); box.replaceChildren();
-  for (const t of all()) {
+  const box = $("pills"), list = all(); box.replaceChildren();
+  box.classList.toggle("less", !showAll);
+  for (const t of list) {
     const b = h("button", "btn"); b.type = "button";
     const on = t.id === current;
     b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -343,6 +816,12 @@ function drawPills() {
     b.addEventListener("click", () => show(t.id, true));
     box.append(b);
   }
+  if (list.length > 6) {
+    const m = h("button", "btn more", showAll ? "Show fewer" : "All " + list.length + " trees"); m.type = "button";
+    m.setAttribute("aria-expanded", showAll ? "true" : "false");
+    m.addEventListener("click", () => { showAll = !showAll; drawPills(); });
+    box.append(m);
+  }
 }
 
 function nodeBtn(node, rel, toward) {
@@ -350,7 +829,8 @@ function nodeBtn(node, rel, toward) {
   const b = h("button", "node" + (far ? " far" : "")); b.type = "button";
   b.setAttribute("aria-pressed", "false");
   b.append(h("span", "t", node.t));
-  if (node.d) b.append(h("span", "d", node.d));
+  const linked = node.ref && find(node.ref);
+  if (node.d || linked) { const d = h("span", "d"); if (linked) d.append(h("span", "dot mid ring")); d.append(node.d || "Tree"); b.append(d); }
   if (node.w) b.append(h("span", "w", node.w));
   b.addEventListener("click", () => pick({ node, rel, toward, btn: b }));
   return b;
@@ -372,7 +852,7 @@ function half(dir, items, rootTitle) {
 }
 
 function drawTree() {
-  const tr = find(current) || STARTERS[0];
+  const tr = find(current) || find(HOME);
   const box = $("tree"); box.replaceChildren();
   box.append(h("p", "label", "Causes, deepest at the top"));
   box.append(half("up", tr.up, tr.t));
@@ -385,7 +865,7 @@ function drawTree() {
     const acts = h("div", "acts");
     acts.append(h("span", "note", "Written by Claude from memory. Check anything you plan to rely on."));
     const rm = h("button", "btn", "Remove this tree"); rm.type = "button";
-    rm.addEventListener("click", () => { grown = grown.filter(t => t.id !== tr.id); save(); show(STARTERS[0].id, false); });
+    rm.addEventListener("click", () => { grown = grown.filter(t => t.id !== tr.id); save(); show(HOME, false); });
     acts.append(rm); root.append(acts);
   }
   wrap.append(root); box.append(wrap);
@@ -395,7 +875,7 @@ function drawTree() {
 }
 
 function show(id, scroll) {
-  if (!find(id)) id = STARTERS[0].id;
+  if (!find(id)) id = HOME;
   current = id; closeSheet(); drawPills(); drawTree();
   try { if (location.hash.slice(1) !== id) location.hash = id; } catch (e) {}
   if (scroll) {
@@ -517,6 +997,7 @@ show(fromHash() || current, false);
 (async () => {
   try { sample = (window.claude && window.claude.use) ? await window.claude.use("sample") : null; } catch (e) { sample = null; }
   if (sample) { $("growBox").hidden = false; drawSheetAction(); }
+  else if (!window.claude) $("claudeBox").hidden = false;   // outside Claude: point to the version that can grow trees
 })();
 </script>
 <script src="/pages-nav.js" defer></script>
