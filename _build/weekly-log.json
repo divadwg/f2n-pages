@@ -89,5 +89,54 @@
   "chain": "A 25-year-old flaw in curl",
   "change": "Supporting evidence for our inference about fuzzing: an 18-year-old EDK II firmware flaw found by an Anthropic model had survived security audits and fuzzing initiatives. The link stays marked as our inference.",
   "source": "https://www.esecurityplanet.com/artificial-intelligence/news-anthropic-google-edk-ii-firmware-flaw/"
+ },
+ {
+  "week": "2026-12-28",
+  "rank": 1,
+  "chain": "The Riemann hypothesis is proved, for Dirichlet L-functions too",
+  "change": "Link now reported, first flagged 12 December: a public register of best known bounds recorded on 21 November that the de Bruijn–Newman constant is exactly zero as a consequence of the proof. We had missed it. The register notes that the Lean library does not itself contain that statement.",
+  "source": "https://github.com/daniel-munro/leaps-in-bounds/pull/108"
+ },
+ {
+  "week": "2026-12-28",
+  "rank": 2,
+  "chain": "Grad's conjecture on three-dimensional plasma equilibria is false",
+  "change": "New chain, from September. Exact smooth plasma equilibria without symmetry contradict Grad's 1967 conjecture, with a Lean certification for one of the two constructions. Two links are not yet reported: the argument that pressure must flatten at rational surfaces, and the case for stepped-pressure models.",
+  "source": "https://arxiv.org/html/2609.24739v1"
+ },
+ {
+  "week": "2026-12-28",
+  "rank": 3,
+  "chain": "3-SAT can be solved in sub-exponential time",
+  "change": "New links. A 4 December preprint by Chen, Mao and Zhang uses the sparse 3-SAT theorem to claim the Set Cover Conjecture is false. Not yet reported: the tight lower bounds for Steiner Tree, Connected Vertex Cover, Set Partitioning and Subset Sum that were derived from it lose their proof. The logarithmic-size version stays open.",
+  "source": "https://arxiv.org/abs/2612.05587"
+ },
+ {
+  "week": "2026-12-28",
+  "rank": 4,
+  "chain": "The Jacobian conjecture is false in three dimensions",
+  "change": "New link. An August preprint, which we had missed, applies a construction to the counterexample and shows the weak Markus–Yamabe conjecture fails in every dimension from 14 up. Dimensions 3 to 13 remain open.",
+  "source": "https://arxiv.org/abs/2608.05392"
+ },
+ {
+  "week": "2026-12-28",
+  "rank": 5,
+  "chain": "An operator on Hilbert space with no invariant subspace",
+  "change": "Trigger status. Terence Tao posted a note on 18 December explaining the construction. The universal-operator link now cites the theorem it rests on, from Carmo, Eidt and Noor, and is still not yet reported.",
+  "source": "https://www.alphaxiv.org/abs/2612.21477"
+ },
+ {
+  "week": "2026-12-28",
+  "rank": 6,
+  "chain": "The smooth Poincaré conjecture is false in four dimensions",
+  "change": "New link. A paper by Alberto Verjovsky that assumes OpenAI's theorem derives an exotic five-dimensional ball and other conditional consequences, and confirms the Schoenflies question stays open. No completed review by topologists was found.",
+  "source": "https://arxiv.org/abs/2612.09805"
+ },
+ {
+  "week": "2026-12-28",
+  "rank": 7,
+  "chain": "A 25-year-old flaw in curl",
+  "change": "Evidence against a standing link. An AI-assisted find in Microsoft IIS, CVE-2026-142748, was exploited on about 1,600 servers within a day of its patch. The link on exploitation rates stays standing because one case does not change a measured rate.",
+  "source": "https://csoonline.com/article/4258791/critical-microsoft-nemesiis-flaw-exploited-broadly-hours-after-patch.html"
  }
 ]

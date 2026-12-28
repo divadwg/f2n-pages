@@ -83,6 +83,15 @@
      "source": "https://zenodo.org/records/24226220"
     },
     {
+     "id": "j8",
+     "parent": null,
+     "state": "fallen",
+     "evidence": "Reported",
+     "claim": "The weak Markus–Yamabe conjecture: a map whose Jacobian matrix has only eigenvalues with negative real part is injective",
+     "why": "Castañeda, Honorato and Valenzuela-Henríquez apply a construction to the counterexample and obtain a polynomial vector field in 14 dimensions that meets the condition and has three zeros. It fails in every dimension from 14 up. Dimensions 3 to 13 remain open.",
+     "source": "https://arxiv.org/abs/2608.05392"
+    },
+    {
      "id": "j5",
      "parent": null,
      "state": "fallen",
@@ -198,6 +207,35 @@
      "claim": "The intuition that exhaustive search is close to the best possible for hard problems",
      "why": "Ryan Williams says the result calls that intuition into question, and that the new algorithm is probably not the last word.",
      "source": "https://techcrunch.com/2026/10/27/frontier-ai-labs-say-their-models-refuted-the-exponential-time-hypothesis-what-does-that-mean/"
+    },
+    {
+     "id": "e6",
+     "parent": "e1",
+     "state": "leaning",
+     "evidence": "Reported",
+     "claim": "The Set Cover Conjecture: Set Cover on n elements cannot be solved much faster than 2^n",
+     "why": "Chen, Mao and Zhang, working with GPT Astra Ultra, give a 2^o(n) algorithm for every fixed set size and state that the conjecture is false. The step uses the sparse 3-SAT theorem from the OpenAI and Anthropic papers, which the authors say has not been independently verified.",
+     "source": "https://arxiv.org/abs/2612.05587",
+     "tag": "Claimed false"
+    },
+    {
+     "id": "e6a",
+     "parent": "e6",
+     "state": "leaning",
+     "evidence": "Implied",
+     "claim": "Tight lower bounds for Steiner Tree, Connected Vertex Cover, Set Partitioning and Subset Sum",
+     "why": "Cygan and co-authors derived these bounds from the Set Cover Conjecture, as the refutation paper itself recalls. With the conjecture gone the bounds have no proof. The paper does not say this, and we found no report that does.",
+     "source": "https://arxiv.org/abs/2612.05587",
+     "tag": "Lost its footing"
+    },
+    {
+     "id": "e6b",
+     "parent": "e6",
+     "state": "standing",
+     "evidence": "Reported",
+     "claim": "The weaker conjecture for sets of logarithmic size, and the tree-pattern and Hamiltonicity results tied to it",
+     "why": "The paper says its results leave this version, due to Krauthgamer and Trabelsi, open.",
+     "source": "https://arxiv.org/abs/2612.05587"
     },
     {
      "id": "e2",
@@ -377,7 +415,7 @@
      "tag": "Claimed false",
      "evidence": "Reported",
      "claim": "Smooth solutions of the Euler equations stay smooth",
-     "why": "OpenAI's agents produced an unforced blow-up result for these frictionless equations, and Buckmaster, Alpöge and Coiculescu posted a 55-page paper claiming the same, which Tao calls human-readable.",
+     "why": "OpenAI's agents produced an unforced blow-up result for these frictionless equations, and Buckmaster, Alpöge and Coiculescu posted a 55-page paper claiming the same, which Tao calls human-readable. A preprint dated 9 December by Bang, Cheskidov and Hou, with computations assisted by ChatGPT, proves blow-up away from the walls for smooth Euler flow between two cylinders. It does not cover a fluid without boundaries.",
      "source": "https://thenextweb.com/news/navier-stokes-blow-up-without-force-buckmaster-alpoge"
     },
     {
@@ -406,7 +444,7 @@
    "title": "The Riemann hypothesis is proved, for Dirichlet L-functions too",
    "trigger": "Levent Alpöge, working with Claude, released 17 million lines of Lean proving the Riemann hypothesis and its generalisation to Dirichlet L-functions.",
    "date": "20 Nov 2026",
-   "status": "Certified by the Lean FRO and the Mathlib Initiative on 21 November. Independent rebuilds confirm the statement is Mathlib's and uses only the three standard axioms. William Banks posted a written exposition on 5 December. An open audit project set up on 4 December says expert review of the formal statement is under way and that no expert has approved or found a gap in any part. No audited human-readable proof exists and the Clay Institute has not recognised it",
+   "status": "Certified by the Lean FRO and the Mathlib Initiative on 21 November. Independent rebuilds confirm the statement is Mathlib's and uses only the three standard axioms. William Banks posted a written exposition on 5 December. An open audit project set up on 4 December says expert review of the formal statement is under way and that no expert has approved or found a gap in any part. No audited human-readable proof exists and the Clay Institute has not recognised it. OpenAI released its own Lean development for the generalised hypothesis on 12 December, and an independent tracking log still describes mathematical review as ongoing",
    "source": "https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude",
    "summary": "Most consequences are old conditional theorems becoming unconditional, and those have been reported. A proof also removes things that were allowed to exist. A news explainer covers two of those; the others are marked as implied.",
    "nodes": [
@@ -442,10 +480,10 @@
      "id": "r2",
      "parent": null,
      "state": "fallen",
-     "evidence": "Implied",
+     "evidence": "Reported",
      "claim": "The de Bruijn–Newman constant might be positive",
-     "why": "The Riemann hypothesis is equivalent to the constant being at most zero, and Rodgers and Tao proved in 2018 that it is at least zero. It is exactly zero.",
-     "source": ""
+     "why": "The Riemann hypothesis is equivalent to the constant being at most zero, and Rodgers and Tao proved in 2018 that it is at least zero, so it is exactly zero. A change merged on 21 November into a public register of best known bounds records this as following from the proof. The same change notes that the Lean library proves the hypothesis and not this statement, so the step rests on the published equivalence.",
+     "source": "https://github.com/daniel-munro/leaps-in-bounds/pull/108"
     },
     {
      "id": "r3",
@@ -473,7 +511,7 @@
    "title": "An operator on Hilbert space with no invariant subspace",
    "trigger": "Anthropic posted a paper, with a proof produced by an internal Claude model on 14 November, that builds a bounded operator on the Hilbert space ℓ² whose only closed invariant subspaces are zero and the whole space.",
    "date": "2 Dec 2026",
-   "status": "Formalised in Lean 4 and accepted by the kernel and two external checkers. Anthropic researchers say they read and confirmed the argument. In a follow-up preprint Catalin Badea proves again the statements he uses from the paper, and a second group has a Lean-checked extension to L^p spaces. Not refereed; Terence Tao was still working through the proof on 14 December",
+   "status": "Formalised in Lean 4 and accepted by the kernel and two external checkers. Anthropic researchers say they read and confirmed the argument. In a follow-up preprint Catalin Badea proves again the statements he uses from the paper, and a second group has a Lean-checked extension to L^p spaces. Terence Tao posted a note on 18 December that explains the construction step by step. Not refereed",
    "source": "https://hexagonmath.org/2612.00240v1",
    "summary": "An invariant subspace is a smaller room that the operator never leaves. The question was whether every operator on Hilbert space has one, and positive proofs were claimed in 2023. The paper lists no consequences. Follow-up preprints now state two of the links below, and the universal-operator link is still our reading of older theorems.",
    "nodes": [
@@ -514,8 +552,8 @@
      "tag": "Claimed false",
      "evidence": "Implied",
      "claim": "Every minimal invariant subspace of a universal operator is one-dimensional",
-     "why": "By Rota's theorem on universal operators, as used by Nordgren, Rosenthal and Wintrobe, this statement is equivalent to a positive answer on Hilbert space. A counterexample makes it false and ends that route to a proof. We found no report.",
-     "source": ""
+     "why": "Carmo, Eidt and Noor prove that for any fixed universal operator the invariant subspace problem has a positive answer exactly when every minimal invariant subspace of that operator is one-dimensional. Their paper predates the counterexample and treats failure as a hypothesis. With the counterexample, every universal operator has an infinite-dimensional minimal invariant subspace and that route to a proof is closed. We found no report that says so.",
+     "source": "https://arxiv.org/abs/2610.22694"
     },
     {
      "id": "i1d",
@@ -586,6 +624,16 @@
      "claim": "Every simply connected closed four-manifold can be built without one-handles",
      "why": "This is a long-standing question on Kirby's problem list. The preprint says every way of assembling its spheres needs handles of index 1 and index 3, and the report linked here, dated 5 December, calls that a negative answer to the Kirby list question. The Lean proof does not cover this claim.",
      "source": "https://pasqualepillitteri.it/en/news/39335/openai-4d-poincare-conjecture-disproof-claim"
+    },
+    {
+     "id": "q1c",
+     "parent": "q1",
+     "state": "leaning",
+     "evidence": "Reported",
+     "claim": "The five-dimensional ball has only one smooth structure",
+     "why": "In a paper that assumes OpenAI's theorem, Alberto Verjovsky derives a smooth manifold that is homeomorphic and not diffeomorphic to the 5-ball, along with a list of other conditional consequences. He says he knows of no independent verification of the theorem.",
+     "source": "https://arxiv.org/abs/2612.09805",
+     "tag": "Claimed false"
     },
     {
      "id": "q4",
@@ -694,7 +742,7 @@
    "title": "A mathematical weakness in public-key cryptography now in use",
    "trigger": "Researchers at Anthropic and OpenAI, each testing unreleased models, found weaknesses in the mathematics behind some of the cryptography that protects the internet. Neither company has named the algorithm or published the method.",
    "date": "5 Dec 2026",
-   "status": "Not published and not independently checked. The NSA, CISA, NIST, the UK's NCSC and browser makers have acted on it. Press reports and those actions point to 256-bit elliptic curves; no official source names an algorithm",
+   "status": "Not published and not independently checked. The NSA, CISA, NIST, the UK's NCSC and browser makers have acted on it. Press reports and those actions point to 256-bit elliptic curves; no official source names an algorithm. A review updated on 23 December says no company or agency had confirmed the algorithm by 22 December",
    "source": "https://www.anthropic.com/news/joint-statement-cryptography",
    "summary": "Nobody outside the two companies and governments has seen the result, so every link here is a claim. What can be tracked is who has stopped relying on which curve, and those withdrawals are on the record.",
    "nodes": [
@@ -779,6 +827,16 @@
      "source": "https://www.securityweek.com/openai-anthropic-confirm-cryptographic-flaws-as-browsers-move-away-from-p-256/"
     },
     {
+     "id": "k6",
+     "parent": null,
+     "state": "leaning",
+     "evidence": "Reported",
+     "claim": "secp256k1, the curve behind Bitcoin and Ethereum signatures, is safe from an ordinary computer",
+     "why": "Kaspersky's review of the announcements lists Bitcoin and Ethereum signatures among the systems exposed if 256-bit curves are weaker than thought, and rates their migration as very hard. No official source names this curve.",
+     "source": "https://www.kaspersky.com/blog/ai-cryptanalysis-p256-2026/58863/",
+     "tag": "Exposed if confirmed"
+    },
+    {
      "id": "k4",
      "parent": null,
      "state": "standing",
@@ -854,7 +912,7 @@
      "state": "standing",
      "evidence": "Reported",
      "claim": "AI-found flaws are exploited at about the usual rate",
-     "why": "VulnCheck counted 14 of 1,061 AI-attributed flaws as exploited, or 1.3%.",
+     "why": "VulnCheck counted 14 of 1,061 AI-attributed flaws as exploited, or 1.3%. One case in December went the other way: NemesIIS (CVE-2026-142748), a Microsoft IIS flaw found with help from OpenAI models, was exploited on about 1,600 servers within a day of the patch, according to Huntress figures reported by CSO. One event does not change a measured rate, so this stays standing.",
      "source": "https://securityweek.com/google-ai-is-changing-the-pace-and-profile-of-vulnerability-discovery"
     }
    ]
@@ -1020,6 +1078,65 @@
      "source": ""
     }
    ]
+  },
+  {
+   "id": "grad",
+   "field": "Physics",
+   "title": "Grad's conjecture on three-dimensional plasma equilibria is false",
+   "date": "Sep 2026",
+   "trigger": "Javier Gómez-Serrano, Lukas Liehr and Mitchell Taylor, using GPT and Claude models to fill in technical details, and separately Matt Landreman, using GPT-6 Astra Pro, produced smooth magnetic equilibria with nested toroidal surfaces and no symmetry. Harold Grad argued in 1967 that outside the symmetric cases no such families should exist.",
+   "status": "The Gómez-Serrano, Liehr and Taylor paper comes with a Lean 4 certification and the authors say they checked every proof. Landreman confirmed his solutions by hand and against numerical codes. Later preprints by Enciso, Peñafiel-Tomás and Peralta-Salas and by a Google DeepMind group add further families. We found no report of peer review",
+   "source": "https://arxiv.org/html/2609.24739v1",
+   "summary": "Stellarators confine plasma in twisted magnetic fields with no symmetry. Grad's argument said that smooth equilibria of that kind should not exist, and one branch of equilibrium modelling was built to work around that. The counterexamples are exact solutions. The papers do not claim they make a usable reactor design, and the two links about pressure profiles and modelling are our reading.",
+   "nodes": [
+    {
+     "id": "g1",
+     "parent": null,
+     "state": "fallen",
+     "evidence": "Reported",
+     "claim": "Smooth equilibria with nested toroidal surfaces that come in families must have a symmetry",
+     "why": "The paper constructs families without reflection, axial or helical symmetry and states that its main theorem refutes Grad's conjecture in the form given by Constantin, Drivas and Ginsberg.",
+     "source": "https://arxiv.org/html/2609.24739v1"
+    },
+    {
+     "id": "g1a",
+     "parent": "g1",
+     "state": "leaning",
+     "evidence": "Implied",
+     "claim": "Without symmetry, a smooth pressure profile cannot be kept across the rational surfaces and must flatten there",
+     "why": "The standard argument says nested surfaces with smooth pressure produce infinite currents at rational surfaces. Landreman's second family has a smooth pressure and a field-line twist that takes both rational and irrational values, so the argument cannot hold in general. No source we found states this consequence.",
+     "source": "https://arxiv.org/html/2609.26742v1",
+     "tag": "Weakened"
+    },
+    {
+     "id": "g1b",
+     "parent": "g1",
+     "state": "leaning",
+     "evidence": "Inference",
+     "claim": "Stepped-pressure equilibrium models are needed because smooth non-symmetric equilibria do not exist",
+     "why": "The counterexample paper describes current sheets and the stepped-pressure picture used by the SPEC code as one way around the obstruction Grad identified. With smooth examples in hand that reason is weaker, though the models remain useful for fields with islands and chaotic regions. We found no report of the modelling case being revisited.",
+     "source": "",
+     "tag": "Lost part of its case"
+    },
+    {
+     "id": "g2",
+     "parent": null,
+     "state": "standing",
+     "evidence": "Reported",
+     "claim": "Whether exact quasisymmetric, vacuum or force-free equilibria with nested surfaces exist",
+     "why": "Landreman lists these as still unknown.",
+     "source": "https://arxiv.org/html/2609.26742v1"
+    },
+    {
+     "id": "g3",
+     "parent": null,
+     "state": "standing",
+     "evidence": "Reported",
+     "claim": "Practical stellarator design",
+     "why": "The DeepMind group proves its three families are unstable to interchange modes and notes that most stellarators are designed with three or more field periods, which its closed-form families mostly do not cover. The papers present the solutions as tests for equilibrium codes.",
+     "source": "https://arxiv.org/abs/2611.07672"
+    }
+   ]
   }
  ],
  "watch": [
@@ -1060,9 +1177,14 @@
   },
   {
    "title": "Claude Conjectures in biology",
-   "note": "Anthropic's catalogue of 270 candidate discoveries in biology, announced on 17 December. Four have early support from biochemical assays in Anthropic's own lab and none is confirmed in a living organism. No prior belief is reported overturned yet.",
+   "note": "Anthropic's catalogue of 270 candidate discoveries in biology, announced on 17 December. Four have early support from biochemical assays in Anthropic's own lab and none is confirmed in a living organism. No prior belief is reported overturned yet. On 26 December a report said researchers at Harvard and Stanford had posted that conjecture 163 overlooks basic biochemical constraints.",
    "source": "https://aitoolsreview.co.uk/insights/claude-conjectures"
+  },
+  {
+   "title": "The Birch and Swinnerton-Dyer conjecture",
+   "note": "OpenAI posted an 896-page paper dated 19 December claiming the rank part for every elliptic curve over the rationals, with a Lean formalisation of that part. No outside mathematician had publicly checked it by 20 December. It is a proof of what was expected, and no dependants that fall are traced.",
+   "source": "https://fourweekmba.com/ai-openai-model-claims-birch-swinnerton-dyer-proof-unverified/"
   }
  ],
- "checked": "2026-12-21"
+ "checked": "2026-12-28"
 }
