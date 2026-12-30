@@ -1,7 +1,7 @@
 [
   {"slug": "athens-deal-scanner", "title": "Athens Deal Scanner",
    "blurb": "Scores unrenovated flats in south Athens by what they cost all-in against what a renovated one sells for.",
-   "description": "A prototype for spotting mispriced, unrenovated flats in south Athens. It adds the price, the buying fees and the renovation cost, compares the total with what a renovated flat sells for in the same neighbourhood, and scores the gap. Paste a Greek listing from Facebook or a classified site and it reads the price, size and floor, and flags legal traps such as bare ownership and unpermitted building work. Shows a few real agency listings next to invented samples."},
+   "description": "A prototype for spotting mispriced, unrenovated flats in south Athens. It adds the price, the buying fees and the renovation cost, compares the total with what a renovated flat sells for in the same neighbourhood, and scores the gap. Paste a Greek listing from Facebook or a classified site and it reads the price, size and floor, and flags legal traps such as bare ownership and unpermitted building work. Shows a few real agency listings."},
   {"slug": "event-family-trees", "title": "Event family trees",
    "blurb": "The causes and effects of an event, drawn as a family tree.",
    "description": "A family tree of cause and effect. Each event sits in the middle with its three main causes above it as parents and grandparents, and its three main effects below as children and grandchildren. Twenty-five trees, from the fall of Rome and the printing press to penicillin, the Moon landing and the smartphone."},

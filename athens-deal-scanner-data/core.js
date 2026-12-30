@@ -771,7 +771,7 @@
     return bits.join(" ");
   }
 
-  /* ---------- sample listings: invented, so the page works before any feed is connected ---------- */
+  /* ---------- invented listings with known right answers: used by the tests, not shown on the page ---------- */
 
   var SAMPLES = [
     { id: "sample-01", source: "facebook", seen: "2026-12-29",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Athens Deal Scanner</title>
-<meta name="description" content="A prototype that scores unrenovated flats in south Athens: what a flat costs all-in against what a renovated one sells for nearby. Reads pasted Greek listings and flags legal traps. Sample data.">
+<meta name="description" content="A prototype that scores unrenovated flats in south Athens: what a flat costs all-in against what a renovated one sells for nearby. Reads pasted Greek listings and flags legal traps. Shows real agency listings.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
 <style>
 /* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md).
@@ -192,7 +192,7 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
   <section class="sec" id="tab-deals">
     <div class="notice" id="sample-notice">
       <i class="dot mid" aria-hidden="true"></i>
-      <p class="small" id="sample-text"><span class="med">The ten flats marked Sample are invented.</span> They are here so the page works from end to end before any live feed is connected. The neighbourhoods are real; the listings, prices and sellers are not. Flats you add from the paste box appear alongside them.</p>
+      <p class="small" id="sample-text">No flats yet. Paste a listing on the next tab to add one.</p>
     </div>
 
     <div class="stats" id="stats"></div>
@@ -212,7 +212,6 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
       <div class="field f-area"><span class="label">Show</span>
         <div class="chips">
           <button class="btn" id="f-low" aria-pressed="false">Hide basement and ground floor</button>
-          <button class="btn" id="f-samples" aria-pressed="false">Hide sample data</button>
         </div>
       </div>
     </div>
@@ -359,7 +358,7 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
           <span class="cmd">node athens-deal-scanner-data/ingest.mjs probe</span></li>
         <li>If the probe ever says crawling is allowed and it finds auction links, run the crawl. It reads one page every five seconds, opens each property auction, and keeps the south Athens flats that pass the filter. If it finds no links, the page addresses differ from what I assumed, and the two address patterns in sources.json need correcting first.
           <span class="cmd">node athens-deal-scanner-data/ingest.mjs eauction</span></li>
-        <li>Publish, after step 2 or step 4. Commit the changed feed file and push; the site redeploys and the flats show on the Deals tab with no Sample mark.
+        <li>Publish, after step 2 or step 4. Commit the changed feed file and push; the site redeploys and the flats show on the Deals tab.
           <span class="cmd">git add athens-deal-scanner-data/feed.json athens-deal-scanner-data/store.json && git commit -m "Deal scanner feed" && git push</span></li>
         <li>Put it on a schedule, once step 3 says yes. A ready-made GitHub Actions file runs steps 4 and 5 every morning. It is switched off until you copy it into place.
           <span class="cmd">mkdir -p .github/workflows && cp athens-deal-scanner-data/github-workflow.yml .github/workflows/deal-scanner.yml</span></li>
@@ -368,7 +367,7 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
 
     <div class="card stack">
       <h3>What the script stores for each flat</h3>
-      <p class="small">One record per flat. The paste box, the sample data and the feed all use this same shape.</p>
+      <p class="small">One record per flat. The paste box and the feed both use this same shape.</p>
       <table class="schema">
         <colgroup><col style="width:22%"><col style="width:48%"><col style="width:30%"></colgroup>
         <thead><tr><th>Field</th><th>What it holds</th><th>Example</th></tr></thead>
@@ -425,7 +424,7 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var state = {
     settings: clone(C.DEFAULT_SETTINGS), mine: [], feed: [], feedMeta: null,
-    f: { areas: [], sources: [], max: null, spread: null, low: false, samples: false, sort: "score" },
+    f: { areas: [], sources: [], max: null, spread: null, low: false, sort: "score" },
     open: {}, tab: "deals", draft: null
   };
   try {
@@ -435,15 +434,13 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
       if (!Array.isArray(state.settings.benchmarks) || !state.settings.benchmarks.length) state.settings.benchmarks = clone(C.DEFAULT_SETTINGS.benchmarks);
     }
     if (saved && Array.isArray(saved.mine)) state.mine = saved.mine;
-    if (saved && saved.hideSamples) state.f.samples = true;
   } catch (e) {}
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ settings: state.settings, mine: state.mine, hideSamples: state.f.samples })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ settings: state.settings, mine: state.mine })); } catch (e) {}
   }
-  var samples = C.buildSamples();
 
   function allListings() {
-    return state.feed.concat(state.mine, state.f.samples ? [] : samples);
+    return state.feed.concat(state.mine);
   }
   function today() {
     var d = new Date();
@@ -549,14 +546,12 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
       return '<button class="btn" data-src="' + id + '" aria-pressed="' + (state.f.sources.indexOf(id) >= 0) + '">' + esc(C.SOURCES[id].en) + "</button>";
     }).join("");
     $("f-low").setAttribute("aria-pressed", String(state.f.low));
-    $("f-samples").setAttribute("aria-pressed", String(state.f.samples));
     $("f-sort").value = state.f.sort;
     var real = state.feed.filter(function (l) { return !l.sample; }).length;
-    $("sample-notice").hidden = state.f.samples && !real;
+    $("sample-notice").hidden = !real && state.mine.length > 0;
     if (real) {
       var when = state.feedMeta && state.feedMeta.generated ? C.fmtDate(state.feedMeta.generated) : "";
-      $("sample-text").innerHTML = '<span class="med">' + real + " flat" + (real === 1 ? "" : "s") + " marked Real " + (real === 1 ? "is a real agency listing" : "are real agency listings") + (when ? ", opened on " + esc(when) : "") + ".</span> Prices change and flats sell, so open the listing before acting on one. Only the facts are kept here; the listing's own text stays on the agency's site." +
-        (state.f.samples ? "" : " The ten marked Sample are invented. They stay to show the traps, such as a basement, bare ownership or a share of a flat, that none of the real ones here has.");
+      $("sample-text").innerHTML = '<span class="med">' + real + " flat" + (real === 1 ? "" : "s") + " marked Real " + (real === 1 ? "is a real agency listing" : "are real agency listings") + (when ? ", opened on " + esc(when) : "") + ".</span> Prices change and flats sell, so open the listing before acting on one. Only the facts are kept here; the listing's own text stays on the agency's site.";
     }
   }
 
@@ -663,7 +658,6 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
   $("f-spread").addEventListener("input", function () { state.f.spread = numOrNull(this.value); renderDeals(); });
   $("f-sort").addEventListener("change", function () { state.f.sort = this.value; renderDeals(); });
   $("f-low").addEventListener("click", function () { state.f.low = !state.f.low; renderFilters(); renderDeals(); });
-  $("f-samples").addEventListener("click", function () { state.f.samples = !state.f.samples; save(); renderFilters(); renderDeals(); });
 
   /* ---------- paste tab ---------- */
   $("p-examples").innerHTML = C.EXAMPLES.map(function (e, i) { return '<button class="btn" data-ex="' + i + '">' + esc(e.label) + "</button>"; }).join("");
@@ -835,8 +829,8 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
   function renderFeedStatus(err) {
     var box = $("feed-status"), m = state.feedMeta, n = state.feed.length;
     var line, small;
-    if (err) { line = "The feed file could not be read."; small = "The dashboard is showing the sample flats and anything you added."; }
-    else if (!n) { line = "No live flats yet."; small = m && m.generated ? "The script last ran on " + C.fmtDate(m.generated) + " and kept nothing." : "The script has not been run. Until it is, the dashboard shows the sample flats and anything you add from the paste box."; }
+    if (err) { line = "The feed file could not be read."; small = "The dashboard is showing only the flats you added."; }
+    else if (!n) { line = "No live flats yet."; small = m && m.generated ? "The script last ran on " + C.fmtDate(m.generated) + " and kept nothing." : "The script has not been run. Until it is, the dashboard shows only the flats you add from the paste box."; }
     else { line = n + " live flat" + (n === 1 ? "" : "s") + " from the feed."; small = "Last run " + C.fmtDate(m.generated) + (m.stats ? ". It read " + m.stats.read + " listings and kept " + m.stats.kept + "." : "."); }
     box.innerHTML = '<span class="label">Feed file</span><p class="ink"><i class="dot ' + (n ? "ok" : "mid") + '" style="margin-right:8px"></i>' + esc(line) + '</p><p class="small">' + esc(small) + "</p>";
   }
