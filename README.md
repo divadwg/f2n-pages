@@ -51,3 +51,13 @@ The Projects page's styles are in `_build/f2n-site.css`, copied from `style.css`
 `head-voice.html` lets you tune a recording of your voice until it sounds the way you hear yourself. It records one sentence in the page, then offers fourteen dials to set by ear in three groups (how deep: pitch, size, chest, depth; tone: nose, nose position, warmth, edge; how you say it: clarity, s sound, diction, steady, pace, lively), with an optional "one or two?" listening test that narrows the dials for you. The result saves as MP3 and as a small JSON setting, and other audio can be run through it. All sound processing runs in the browser and no audio is uploaded. The MP3 encoder (lamejs 1.2.1, LGPL) is inlined in the file; there is no build script in this repo.
 
 People can choose to add their setting to a shared record, which the page uses to offer a typical starting point for similar voices. `api/head-voice.js` is the server side: `POST /api/head-voice` saves, replaces or removes one anonymous record (dial values, optional sex, age band, listening device and a closeness rating, and eight numbers measured from the recording), and `GET /api/head-voice` returns the median setting for each group with at least three people. Records live in the private Vercel Blob store `head-voice-settings`, one file per browser under `head-voice/records/`. `package.json` exists only to install `@vercel/blob` for that function.
+
+## Athens Deal Scanner
+
+`athens-deal-scanner.html` scores unrenovated flats in south Athens: price plus buying fees plus renovation, against what a renovated flat sells for per square metre in the same neighbourhood. It has a dashboard with filters, a box that reads a pasted Greek listing (price, size, floor, year, neighbourhood, seller type, warning signs such as bare ownership or unpermitted work), editable benchmarks, and a one-click WhatsApp brief per flat. The ten flats it opens with are invented and marked Sample. Benchmarks a visitor changes and flats they add are kept in that browser only.
+
+The reading and the sums live in `athens-deal-scanner-data/core.js`, which the page loads and the feed script shares. `athens-deal-scanner-data/ingest.mjs` reads saved listings (and, once confirmed against the real site, the eauction.gr auction list), keeps the flats that pass the filter and writes `feed.json`, which the page shows alongside the rest. `SETUP.md` in that folder has the steps and says what is proven and what is not. Tests:
+
+    node athens-deal-scanner-data/test.mjs
+
+`inbox/` (apart from the invented examples), `store.json` and `test.mjs` are not deployed, and raw files in `inbox/` are ignored by git because they can hold names and phone numbers.

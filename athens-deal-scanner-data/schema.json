@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projects.f2n.co/athens-deal-scanner-data/schema.json",
+  "title": "Athens Deal Scanner feed",
+  "description": "feed.json: the flats the feed script kept, in the same record shape the page uses for pasted and sample listings.",
+  "type": "object",
+  "required": ["generated", "listings"],
+  "properties": {
+    "generated": { "type": ["string", "null"], "description": "Day of the last run, YYYY-MM-DD. Null until the script has run." },
+    "stats": {
+      "type": ["object", "null"],
+      "properties": {
+        "read": { "type": "integer", "description": "Listings read on the last run" },
+        "new": { "type": "integer", "description": "Of those, not seen before" },
+        "stored": { "type": "integer", "description": "Listings in store.json after the run" },
+        "kept": { "type": "integer", "description": "Listings that pass the filter and are in this file" }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "properties": {
+        "maxAskEurSqm": { "type": "number", "description": "Keep a flat asking this many euros per sqm or less" },
+        "minBelowCompPct": { "type": "number", "description": "Or keep it when its price per sqm is this many percent or more below the renovated benchmark" }
+      }
+    },
+    "listings": { "type": "array", "items": { "$ref": "#/$defs/listing" } }
+  },
+  "$defs": {
+    "listing": {
+      "type": "object",
+      "required": ["id", "source", "seen", "raw"],
+      "properties": {
+        "id": { "type": "string", "description": "Source, a colon, and that source's own reference (or a short hash of the text when it has none)", "examples": ["eauction:412877"] },
+        "source": { "enum": ["eauction", "classifieds", "facebook", "whatsapp"] },
+        "url": { "type": ["string", "null"], "format": "uri" },
+        "seen": { "type": "string", "format": "date", "description": "First day the script saw it" },
+        "lastSeen": { "type": "string", "format": "date" },
+        "auctionDate": { "type": ["string", "null"], "format": "date" },
+        "areaId": { "type": ["string", "null"], "description": "Neighbourhood id, as in the benchmarks list", "examples": ["kallithea"] },
+        "sub": { "type": ["string", "null"], "description": "Quarter inside the neighbourhood, if named", "examples": ["Tzitzifies"] },
+        "price": { "type": ["number", "null"], "description": "Euros" },
+        "priceType": { "enum": ["asking", "starting_bid"] },
+        "sqm": { "type": ["number", "null"] },
+        "floor": { "type": ["number", "null"], "description": "-1 basement, -0.5 semi-basement, 0 ground, 0.5 raised ground, then 1, 2, 3 and up" },
+        "year": { "type": ["integer", "null"], "description": "Year built" },
+        "seller": { "enum": ["private", "broker", "auction", "unknown"] },
+        "condition": { "enum": ["unrenovated", "partial", "renovated"] },
+        "lift": { "type": ["boolean", "null"] },
+        "bedrooms": { "type": ["integer", "null"] },
+        "flags": { "type": "array", "items": { "type": "string" }, "description": "Warning signs read from the text: bare_ownership, fractional, unpermitted, regularised, semi_outdoor, lien, tenanted, listed, unfinished, basement_mention, not_flat. Floor, lift and auction flags are worked out on the page from the fields above." },
+        "signals": { "type": "array", "items": { "type": "string" }, "description": "Other Greek terms recognised, by id (see TERMS in core.js)" },
+        "askEurSqm": { "type": ["number", "null"] },
+        "benchmarkEurSqm": { "type": ["number", "null"], "description": "The renovated benchmark the script used when it ran" },
+        "belowCompPct": { "type": ["number", "null"], "description": "How far the price per sqm sits below that benchmark, in percent" },
+        "score": { "type": ["integer", "null"], "minimum": 1, "maximum": 10, "description": "Score when the script ran. The page recomputes it with the reader's own benchmarks." },
+        "outlier": { "type": "boolean" },
+        "outlierReason": { "type": "string" },
+        "sample": { "type": "boolean", "description": "True for the invented examples" },
+        "raw": { "type": "string", "description": "The original text with phone numbers, email addresses and auction-notice names removed" }
+      }
+    }
+  }
+}

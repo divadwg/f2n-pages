@@ -1,2 +1,5 @@
 _build
 README.md
+athens-deal-scanner-data/inbox
+athens-deal-scanner-data/store.json
+athens-deal-scanner-data/test.mjs

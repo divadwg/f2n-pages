@@ -1,0 +1,7 @@
+# Raw listings saved for the Athens Deal Scanner can hold names and phone numbers. Only the
+# invented examples and the folder's own note are kept in the repository.
+athens-deal-scanner-data/inbox/**
+!athens-deal-scanner-data/inbox/*/
+!athens-deal-scanner-data/inbox/**/example-*
+!athens-deal-scanner-data/inbox/README.txt
+node_modules/

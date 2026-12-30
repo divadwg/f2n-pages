@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Athens Deal Scanner</title>
+<meta name="description" content="A prototype that scores unrenovated flats in south Athens: what a flat costs all-in against what a renovated one sells for nearby. Reads pasted Greek listings and flags legal traps. Sample data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&display=swap">
+<style>
+/* Style: Atlas 3D Simple (Oxano, styles/atlas-3d-simple.md).
+   Two layers: a warm desk and white raised cards. Barlow only. Colour only in small status dots. */
+:root{
+  --desk:#f7f6f3; --card:#ffffff; --well:#e9eaec; --line:#e2e3e6;
+  --ink:#1c1d1f; --body:#45484d; --muted:#6b6f76; --faint:#a4a8ae;
+  --key:#27282a; --key-top:#3a3b3e; --lime:#c8f04a; --alert:#f0502e;
+  --sh-card:0 1px 0 #fff inset,0 1px 2px rgba(20,22,26,.04),0 10px 24px -8px rgba(20,22,26,.10);
+  --sh-well:inset 0 1px 2px rgba(20,22,26,.08),inset 0 0 0 1px rgba(20,22,26,.03);
+  --sh-key:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.35),0 1px 2px rgba(20,22,26,.25),0 8px 16px -6px rgba(20,22,26,.35);
+  color-scheme:light;
+}
+body{background:var(--desk);color:var(--body);font:400 17px/1.5 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;-webkit-text-size-adjust:100%}
+.page *{box-sizing:border-box}
+.page{max-width:70rem;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:2.25rem}
+.sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec[hidden]{display:none}
+.page h1{font-weight:300;font-size:clamp(38px,8vw,60px);line-height:1.02;letter-spacing:-.02em;color:var(--ink);margin:0;text-wrap:balance}
+.page h2{font-weight:500;font-size:22px;line-height:1.2;color:var(--ink);margin:0;text-wrap:balance}
+.page h3{font-weight:500;font-size:17px;line-height:1.25;color:var(--ink);margin:0}
+.page p{margin:0;max-width:66ch}
+.lede{font-size:20px;line-height:1.4;color:var(--ink)}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;line-height:1.3}
+.small{font-size:14px;color:var(--muted);line-height:1.4}
+.ink{color:var(--ink)} .med{font-weight:500;color:var(--ink)}
+.card{background:var(--card);border:0;border-radius:18px;box-shadow:var(--sh-card);padding:16px 18px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.page a{color:var(--ink);text-decoration-color:var(--faint);text-underline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+
+.btn{font:500 14px/1 'Barlow',system-ui,sans-serif;border:0;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:var(--sh-card);padding:10px 14px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn.p,.btn[aria-pressed="true"]{background:linear-gradient(180deg,var(--key-top),var(--key));color:#fff;box-shadow:var(--sh-key)}
+.btn:disabled{opacity:.45;cursor:default}
+.card .btn:not(.p):not([aria-pressed="true"]){background:var(--desk);box-shadow:0 1px 0 #fff inset,0 1px 2px rgba(20,22,26,.10)}
+.btn:focus-visible,.in:focus-visible,.flat-btn:focus-visible,th button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.in{font:400 16px/1.3 'Barlow',system-ui,sans-serif;color:var(--ink);background:var(--well);border:0;border-radius:12px;box-shadow:var(--sh-well);padding:9px 10px;width:100%;min-width:0}
+select.in{appearance:none;-webkit-appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+input[type=number].in{-moz-appearance:textfield;appearance:textfield}
+input[type=number].in::-webkit-inner-spin-button,input[type=number].in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+table.bench .btn{padding:9px 11px}
+textarea.in{min-height:190px;resize:vertical;line-height:1.45}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.badge{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--ink);background:var(--desk);border-radius:999px;padding:2px 8px;vertical-align:1px;white-space:nowrap}
+
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:baseline}
+.dot.ok{background:var(--lime);box-shadow:inset 0 0 0 1px rgba(77,107,0,.45)}
+.dot.mid{border:2px solid var(--ink)}
+.dot.bad{background:var(--alert)}
+
+/* head */
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.notice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline}
+
+/* summary numbers */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{font-weight:300;font-size:clamp(30px,6vw,46px);letter-spacing:-.02em;color:var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .card:first-child{grid-column:1 / -1}}
+
+/* filters */
+.filters{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 16px}
+.filters .f-area{grid-column:span 12}
+.filters .f-src{grid-column:span 6}
+.filters .f-num{grid-column:span 2}
+@media (max-width:900px){.filters .f-src{grid-column:span 12}.filters .f-num{grid-column:span 4}}
+@media (max-width:560px){.filters .f-num{grid-column:span 6}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .btn{padding:8px 12px}
+
+/* the table */
+.tablecard{padding:6px 18px 10px}
+table.deals{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.35}
+table.deals th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:12px 8px 10px;border-bottom:1px dotted var(--faint);vertical-align:bottom}
+table.deals th button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+table.deals th[aria-sort] button{color:var(--ink)}
+table.deals td{padding:12px 8px;vertical-align:top;overflow-wrap:anywhere}
+table.deals tbody tr.main td{border-top:1px dotted var(--faint)}
+table.deals tbody:first-of-type tr.main td{border-top:0}
+table.deals .r,table.deals th.r{text-align:right}
+table.deals td.r{color:var(--ink);font-variant-numeric:tabular-nums}
+.score{font-weight:300;font-size:34px;line-height:.9;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.c-score{white-space:nowrap}
+table.deals th{white-space:nowrap}
+table.deals .sp{display:block}
+.c-score .dot{margin-left:5px}
+.flat-btn{font:500 16px/1.3 'Barlow',system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;display:block}
+.c-flags .dot{margin-right:5px}
+table.deals > tbody > tr.detail > td{padding:0 8px 18px}
+tr.detail[hidden]{display:none}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px;background:var(--desk);border-radius:14px;padding:16px}
+@media (max-width:820px){.detail-grid{grid-template-columns:minmax(0,1fr)}}
+.empty{padding:26px 8px}
+
+/* narrow screens: each flat becomes its own card */
+@media (max-width:860px){
+  .tablecard{background:none;box-shadow:none;padding:0;border-radius:0}
+  table.deals,table.deals > tbody,table.deals > tbody > tr,table.deals > tbody > tr > td{display:block}
+  table.deals > thead,table.deals > colgroup{display:none}
+  table.deals tbody.deal{background:var(--card);border-radius:18px;box-shadow:var(--sh-card);padding:14px 16px;margin-bottom:12px}
+  table.deals > tbody > tr.main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 12px}
+  table.deals tbody tr.main td{border:0;padding:0}
+  table.deals td.c-score{grid-column:1 / 2}
+  table.deals td.c-flat{grid-column:2 / -1}
+  table.deals td.r{text-align:left;grid-column:span 2}
+  table.deals td.r.wide{grid-column:span 3}
+  table.deals td[data-l]::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;line-height:1.5}
+  table.deals td.c-flags,table.deals td.c-act{grid-column:1 / -1}
+  table.deals .sp{display:inline}
+  table.deals > tbody > tr.detail > td{padding:14px 0 0}
+  table.deals > tbody > tr.detail[hidden]{display:none}
+  .detail-grid{padding:14px}
+}
+
+/* maths, warning signs, original text */
+table.maths{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+table.maths td{padding:6px 0;border-bottom:1px dotted var(--faint);vertical-align:top}
+table.maths td:last-child{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;width:38%}
+table.maths tr.sum td{font-weight:500;color:var(--ink)}
+table.maths tr:last-child td{border-bottom:0}
+.flags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.flags li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:baseline;font-size:15px;line-height:1.4}
+.verdict p{color:var(--ink)}
+.verdict p + p{margin-top:8px}
+.greek{font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--body)}
+.greek mark{background:none;color:var(--ink);font-weight:500}
+.greek mark.t{text-decoration:underline dotted var(--muted);text-underline-offset:3px}
+.greek mark.t-bad{text-decoration:underline solid var(--ink);text-underline-offset:3px}
+.greek mark.t-bad::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--alert);margin-right:4px;vertical-align:1px}
+.terms{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 14px;font-size:15px;line-height:1.4;margin:0}
+.terms dt{color:var(--ink);font-weight:500;margin:0}
+.terms dd{margin:0}
+
+/* paste */
+.paste-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+@media (max-width:900px){.paste-grid{grid-template-columns:minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.headline-score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.headline-score .score{font-size:60px}
+
+/* benchmarks */
+table.bench{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}
+table.bench th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:6px 8px 8px 0;border-bottom:1px dotted var(--faint)}
+table.bench td{padding:8px 8px 8px 0;border-bottom:1px dotted var(--faint);vertical-align:middle;overflow-wrap:anywhere}
+table.bench tr:last-child td{border-bottom:0}
+table.bench td:last-child,table.bench th:last-child{padding-right:0;text-align:right}
+.assume{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}
+@media (max-width:760px){.assume{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.addrow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,2fr) auto;gap:10px;align-items:end}
+@media (max-width:620px){.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* feeds */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.steps{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px}
+.steps li{padding-left:4px}
+.cmd{display:block;background:var(--well);box-shadow:var(--sh-well);border-radius:12px;padding:9px 12px;color:var(--ink);font-size:15px;line-height:1.4;overflow-wrap:anywhere;margin-top:6px;user-select:all}
+table.schema{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.4}
+table.schema th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:6px 10px 8px 0;border-bottom:1px dotted var(--faint)}
+table.schema td{padding:8px 10px 8px 0;border-bottom:1px dotted var(--faint);vertical-align:top;overflow-wrap:anywhere}
+table.schema tr:last-child td{border-bottom:0}
+table.schema td:first-child{color:var(--ink);font-weight:500}
+.source-list{white-space:pre;overflow:auto;max-height:440px;background:var(--well);box-shadow:var(--sh-well);border-radius:12px;padding:12px;font-size:13px;line-height:1.45;color:var(--ink);tab-size:2}
+details > summary{cursor:pointer;color:var(--ink);font-weight:500}
+@media (prefers-reduced-motion:no-preference){.btn{transition:transform .08s ease}.btn:active{transform:translateY(1px)}}
+</style>
+</head>
+<body>
+<main class="page" id="app">
+
+  <header class="sec">
+    <span class="label">Prototype · south Athens · sample data</span>
+    <h1>Athens Deal Scanner</h1>
+    <p class="lede">Add up what a tired flat really costs (the price, the buying fees and the renovation) and compare that with what a renovated flat sells for in the same neighbourhood. The gap is the spread, and the score ranks flats by it after taking points off for legal and practical traps.</p>
+    <nav class="tabs" aria-label="Sections">
+      <button class="btn" data-tab="deals" aria-pressed="true">Deals</button>
+      <button class="btn" data-tab="paste" aria-pressed="false">Paste a listing</button>
+      <button class="btn" data-tab="bench" aria-pressed="false">Benchmarks</button>
+      <button class="btn" data-tab="feeds" aria-pressed="false">Feeds</button>
+    </nav>
+  </header>
+
+  <!-- ================= DEALS ================= -->
+  <section class="sec" id="tab-deals">
+    <div class="notice" id="sample-notice">
+      <i class="dot mid" aria-hidden="true"></i>
+      <p class="small"><span class="med">The ten flats marked Sample are invented.</span> They are here so the page works from end to end before any live feed is connected. The neighbourhoods are real; the listings, prices and sellers are not. Flats you add from the paste box appear alongside them.</p>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card filters" id="filters">
+      <div class="field f-area"><span class="label">Neighbourhood</span><div class="chips" id="f-area"></div></div>
+      <div class="field f-src"><span class="label">Source</span><div class="chips" id="f-src"></div></div>
+      <label class="field f-num"><span class="label">Max € per sqm</span><input class="in" id="f-max" type="number" inputmode="numeric" min="0" step="50" placeholder="any"></label>
+      <label class="field f-num"><span class="label">Min spread %</span><input class="in" id="f-spread" type="number" inputmode="decimal" step="1" placeholder="any"></label>
+      <label class="field f-num"><span class="label">Sort by</span>
+        <select class="in" id="f-sort">
+          <option value="score">Score</option>
+          <option value="spread">Spread %</option>
+          <option value="ask">€ per sqm, lowest</option>
+          <option value="new">Newest</option>
+        </select></label>
+      <div class="field f-area"><span class="label">Show</span>
+        <div class="chips">
+          <button class="btn" id="f-low" aria-pressed="false">Hide basement and ground floor</button>
+          <button class="btn" id="f-samples" aria-pressed="false">Hide sample data</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card tablecard">
+      <table class="deals" id="deals">
+        <colgroup>
+          <col style="width:7%"><col style="width:23%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:12%"><col style="width:10%"><col style="width:12%"><col style="width:10%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th data-sort="score"><button>Score</button></th>
+            <th>Flat</th>
+            <th class="r">Price</th>
+            <th class="r" data-sort="ask"><button>€ / sqm</button></th>
+            <th class="r">All-in</th>
+            <th class="r">Done-up value</th>
+            <th class="r" data-sort="spread"><button>Spread</button></th>
+            <th>Flags</th>
+            <th></th>
+          </tr>
+        </thead>
+      </table>
+      <p class="small empty" id="deals-empty" hidden>No flats match these filters.</p>
+    </div>
+    <p class="small">Click a flat to see the working, the warning signs and the original Greek text. Copy brief puts a short summary on the clipboard, ready to paste into WhatsApp.</p>
+  </section>
+
+  <!-- ================= PASTE ================= -->
+  <section class="sec" id="tab-paste" hidden>
+    <h2>Paste a listing</h2>
+    <p>Paste the Greek text of a Facebook post, a classified ad or a WhatsApp message. The page picks out the price, size, floor, year and neighbourhood, explains the Greek property terms it recognises, and works out the deal straight away. The text is read in your browser and is not sent anywhere.</p>
+    <div class="paste-grid">
+      <div class="stack">
+        <div class="card stack">
+          <label class="field"><span class="label">Raw listing text</span>
+            <textarea class="in" id="p-text" lang="el" spellcheck="false" placeholder="Πωλείται διαμέρισμα 78 τ.μ. στην Καλλιθέα, 3ος όροφος…"></textarea></label>
+          <div class="field"><span class="label">Try an example</span><div class="chips" id="p-examples"></div></div>
+          <div class="fields" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+            <label class="field"><span class="label">Source</span>
+              <select class="in" id="p-source">
+                <option value="">Work it out</option>
+                <option value="facebook">Facebook</option>
+                <option value="classifieds">Classifieds</option>
+                <option value="whatsapp">WhatsApp / other</option>
+                <option value="eauction">Auction notice</option>
+              </select></label>
+            <label class="field"><span class="label">Link (optional)</span><input class="in" id="p-link" type="url" inputmode="url" placeholder="https://"></label>
+          </div>
+          <div class="row"><button class="btn" id="p-clear">Clear</button></div>
+        </div>
+      </div>
+      <div class="stack" id="p-out">
+        <div class="card"><p class="small">The verdict appears here as soon as there is text on the left.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BENCHMARKS ================= -->
+  <section class="sec" id="tab-bench" hidden>
+    <h2>Benchmarks and assumptions</h2>
+    <p>Each neighbourhood has one number: what a renovated flat sells for per square metre. Every flat is valued at its size times that number, so the whole page is only as good as these figures. Change them to match what you and your partner see selling.</p>
+    <div class="card stack">
+      <h3>Renovated price per square metre</h3>
+      <table class="bench" id="bench-table">
+        <colgroup><col style="width:46%"><col style="width:30%"><col style="width:24%"></colgroup>
+      </table>
+      <div class="addrow">
+        <label class="field"><span class="label">Add a neighbourhood</span><input class="in" id="b-name" list="b-names" placeholder="Glyfada"><datalist id="b-names"></datalist></label>
+        <label class="field"><span class="label">Name in Greek</span><input class="in" id="b-el" lang="el" placeholder="Γλυφάδα"></label>
+        <label class="field"><span class="label">€ per sqm</span><input class="in" id="b-eur" type="number" inputmode="numeric" min="0" step="50" placeholder="4000"></label>
+        <button class="btn p" id="b-add">Add</button>
+      </div>
+      <p class="small" id="b-msg">The Greek name is how the paste box recognises the place in a listing. About forty Athens neighbourhoods are already known by name and only need a price.</p>
+    </div>
+    <div class="card stack">
+      <h3>Cost assumptions</h3>
+      <div class="assume">
+        <label class="field"><span class="label">Renovation, € per sqm</span><input class="in" data-set="refurbPerSqm" type="number" inputmode="numeric" min="0" step="10"></label>
+        <label class="field"><span class="label">Buying fees, % of price</span><input class="in" data-set="closingPct" type="number" inputmode="decimal" min="0" step="0.1"></label>
+        <label class="field"><span class="label">Agent fee on broker listings, %</span><input class="in" data-set="agentPct" type="number" inputmode="decimal" min="0" step="0.01"></label>
+        <label class="field"><span class="label">Ground-floor discount, %</span><input class="in" data-set="groundDiscPct" type="number" inputmode="decimal" min="0" max="90" step="1"></label>
+        <label class="field"><span class="label">Basement discount, %</span><input class="in" data-set="basementDiscPct" type="number" inputmode="decimal" min="0" max="90" step="1"></label>
+        <label class="field"><span class="label">Spread you want, %</span><input class="in" data-set="targetSpreadPct" type="number" inputmode="decimal" min="0" step="1"></label>
+      </div>
+      <p class="small">Buying fees cover the transfer tax (3.09%), the notary, the land registry and a lawyer; together they come to roughly 5 to 6% of the price. The agent fee is the usual 2% plus 24% VAT and is only added when the listing comes through an agent. The two floor discounts and the agent fee are my starting guesses, so treat them as placeholders until your partner corrects them.</p>
+      <div class="row">
+        <div class="field"><span class="label">Deal brief language</span>
+          <div class="chips"><button class="btn" data-lang="en" aria-pressed="true">English</button><button class="btn" data-lang="el" aria-pressed="false">Ελληνικά</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="card stack">
+      <h3>How the numbers are worked out</h3>
+      <p>Take a 74 sqm flat in Kallithea asking €148,000. Buying fees at 5% add €7,400. Renovating 74 sqm at €850 adds €62,900. So the flat costs €218,300 all-in. Renovated flats in Kallithea sell for €3,400 per sqm, so this one should be worth about €251,600 when it is done. The spread is the difference, €33,300, which is 15% of what you put in.</p>
+      <p>The score turns the spread into a number from 1 to 10: no spread scores 1, a spread of 40% or more scores 10, and it rises in a straight line between. Warning signs then take points off, because a flat that looks cheap for a legal reason is not a bargain. Unpermitted building work costs 2 points; a basement, no lift on a high floor, a lien or an auction cost 1. Two cases cannot score above 2 whatever the price: bare ownership, where someone else keeps the right to live in the flat, and a sale of a share of the flat.</p>
+      <p>The spread leaves out what it costs to hold the flat during the work and the tax and fees on selling it, so read it as a way to rank flats against each other. It is not a profit forecast.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="b-reset">Reset to the starting figures</button>
+      <button class="btn" id="b-clear">Remove the flats I added</button>
+    </div>
+  </section>
+
+  <!-- ================= FEEDS ================= -->
+  <section class="sec" id="tab-feeds" hidden>
+    <h2>Feeds</h2>
+    <p>A small script reads public listings, runs each one through the same reader as the paste box, keeps the flats that are cheap enough, and writes them to one file. This page loads that file and shows those flats next to the others. Run the script on a schedule and the dashboard fills itself.</p>
+
+    <div class="card stack" id="feed-status">
+      <span class="label">Feed file</span>
+      <p class="ink">Checking…</p>
+    </div>
+
+    <div class="two">
+      <div class="card stack">
+        <h3>What works today</h3>
+        <ul class="flags">
+          <li><i class="dot ok"></i><span><span class="med">The inbox route.</span> Save an auction notice, a classified ad or a Facebook post as a text or HTML file in the inbox folder, run the script, and the flat shows on the Deals tab once the feed file is published, if it passes the filter. Tested on saved examples.</span></li>
+          <li><i class="dot ok"></i><span><span class="med">The filter.</span> A flat is kept if it asks €2,300 per sqm or less, or if its price per sqm is 25% or more below the renovated benchmark. Both numbers sit in one settings file.</span></li>
+          <li><i class="dot ok"></i><span><span class="med">The paste box</span> for anything the script cannot reach.</span></li>
+        </ul>
+      </div>
+      <div class="card stack">
+        <h3>What is not connected yet</h3>
+        <ul class="flags">
+          <li><i class="dot mid"></i><span><span class="med">Live reading of the auction site.</span> The crawler is written, but it has never run against the real site, because the machine this was built on could not reach it. The site's robots file also turned away the one fetch I tried, so it may not allow crawling at all. The script checks that file first and stops if the answer is no.</span></li>
+          <li><i class="dot mid"></i><span><span class="med">xe.gr.</span> No crawler. Classified sites block automated reading and their terms usually forbid it. The route that works is a saved search with alerts, with the pages or emails dropped into the inbox.</span></li>
+          <li><i class="dot mid"></i><span><span class="med">Facebook.</span> Paste box only, by design.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <h3>Setting it up</h3>
+      <p class="small">You need Node 18 or later and a copy of this site's repository (divadwg/f2n-pages). Nothing has to be installed. The official auction platform is at eauction.gr, without the hyphen.</p>
+      <ol class="steps">
+        <li>Check that the reader works on your machine. This runs about 150 checks: listings whose right answer is known, the deal sums worked by hand, and the crawler against a stand-in site.
+          <span class="cmd">node athens-deal-scanner-data/test.mjs</span></li>
+        <li>Try the inbox route. Two example files are already in the inbox folder. This reads them and writes the feed file.
+          <span class="cmd">node athens-deal-scanner-data/ingest.mjs inbox</span></li>
+        <li>Ask the auction site what it allows. This fetches its robots file and one page of results, and prints what it found: whether crawling is permitted, how many auction links are on the page and what their addresses look like. It writes nothing.
+          <span class="cmd">node athens-deal-scanner-data/ingest.mjs probe</span></li>
+        <li>If the probe says crawling is allowed and it found auction links, run the crawl. It reads one page every five seconds, opens each property auction, and keeps the south Athens flats that pass the filter. If the probe found no links, the page layout differs from what I assumed, and the two address patterns in sources.json need correcting first.
+          <span class="cmd">node athens-deal-scanner-data/ingest.mjs eauction</span></li>
+        <li>Publish. Commit the changed feed file and push; the site redeploys and the flats show on the Deals tab with no Sample mark.
+          <span class="cmd">git add athens-deal-scanner-data/feed.json athens-deal-scanner-data/store.json && git commit -m "Deal scanner feed" && git push</span></li>
+        <li>Put it on a schedule. A ready-made GitHub Actions file runs steps 4 and 5 every morning. It is switched off until you copy it into place.
+          <span class="cmd">mkdir -p .github/workflows && cp athens-deal-scanner-data/github-workflow.yml .github/workflows/deal-scanner.yml</span></li>
+      </ol>
+    </div>
+
+    <div class="card stack">
+      <h3>What the script stores for each flat</h3>
+      <p class="small">One record per flat. The paste box, the sample data and the feed all use this same shape.</p>
+      <table class="schema">
+        <colgroup><col style="width:22%"><col style="width:48%"><col style="width:30%"></colgroup>
+        <thead><tr><th>Field</th><th>What it holds</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>The source plus that source's own reference, so the same flat is never stored twice</td><td>eauction:412877</td></tr>
+          <tr><td>source</td><td>Where it came from</td><td>eauction, classifieds, facebook, whatsapp</td></tr>
+          <tr><td>url</td><td>Link to the original listing</td><td></td></tr>
+          <tr><td>seen, lastSeen</td><td>The day the script first saw it and the day it last saw it</td><td>2026-12-30</td></tr>
+          <tr><td>areaId, sub</td><td>Neighbourhood, and the quarter inside it if one is named</td><td>kallithea, Tzitzifies</td></tr>
+          <tr><td>price, priceType</td><td>Euros, and whether that is an asking price or an auction starting bid</td><td>148000, asking</td></tr>
+          <tr><td>sqm, floor, year</td><td>Size, floor (basement is -1, semi-basement -0.5, ground 0) and year built</td><td>74, 3, 1972</td></tr>
+          <tr><td>seller</td><td>Who is selling</td><td>private, broker, auction, unknown</td></tr>
+          <tr><td>condition, lift</td><td>How much renovation it needs and whether there is a lift</td><td>unrenovated, true</td></tr>
+          <tr><td>flags</td><td>Warning signs found in the text</td><td>unpermitted, lien</td></tr>
+          <tr><td>signals</td><td>Other Greek terms recognised</td><td>inheritance, needs_reno</td></tr>
+          <tr><td>auctionDate</td><td>For auctions, the day bidding takes place</td><td>2027-02-17</td></tr>
+          <tr><td>raw</td><td>The original Greek text, kept so a person can check the reading</td><td></td></tr>
+          <tr><td>outlierReason</td><td>Why the filter kept it</td><td>41% below the renovated benchmark</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card stack">
+      <h3>The files</h3>
+      <div class="row">
+        <a class="btn" href="/athens-deal-scanner-data/ingest.mjs">ingest.mjs, the feed script</a>
+        <a class="btn" href="/athens-deal-scanner-data/core.js">core.js, the reader and the maths</a>
+        <a class="btn" href="/athens-deal-scanner-data/sources.json">sources.json, settings</a>
+        <a class="btn" href="/athens-deal-scanner-data/schema.json">schema.json, the record</a>
+        <a class="btn" href="/athens-deal-scanner-data/github-workflow.yml">the daily schedule</a>
+        <a class="btn" href="/athens-deal-scanner-data/SETUP.md">SETUP.md</a>
+      </div>
+      <details id="src-details">
+        <summary>Read the feed script here</summary>
+        <div class="source-list" id="src-view" tabindex="0">Loading…</div>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<script src="/athens-deal-scanner-data/core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.DealCore;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  if (!C) { $("deals-empty").hidden = false; $("deals-empty").textContent = "The page could not load its reader (core.js). Open it at projects.f2n.co/athens-deal-scanner."; return; }
+
+  /* ---------- state ---------- */
+  var KEY = "athens-deal-scanner.v1";
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var state = {
+    settings: clone(C.DEFAULT_SETTINGS), mine: [], feed: [], feedMeta: null,
+    f: { areas: [], sources: [], max: null, spread: null, low: false, samples: false, sort: "score" },
+    open: {}, tab: "deals", draft: null
+  };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && saved.settings) {
+      Object.keys(C.DEFAULT_SETTINGS).forEach(function (k) { if (saved.settings[k] !== undefined) state.settings[k] = saved.settings[k]; });
+      if (!Array.isArray(state.settings.benchmarks) || !state.settings.benchmarks.length) state.settings.benchmarks = clone(C.DEFAULT_SETTINGS.benchmarks);
+    }
+    if (saved && Array.isArray(saved.mine)) state.mine = saved.mine;
+    if (saved && saved.hideSamples) state.f.samples = true;
+  } catch (e) {}
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ settings: state.settings, mine: state.mine, hideSamples: state.f.samples })); } catch (e) {}
+  }
+  var samples = C.buildSamples();
+
+  function allListings() {
+    return state.feed.concat(state.mine, state.f.samples ? [] : samples);
+  }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  /* ---------- shared pieces ---------- */
+  function scoreDot(d) { return d.ok ? (d.score >= 7 ? "ok" : "mid") : "mid"; }
+  function flagDot(d) { return d.red.length ? "bad" : d.amber.length ? "mid" : "ok"; }
+
+  function mathsTable(l, d) {
+    var s = state.settings, rows = [];
+    if (!(l.price > 0) || !(l.sqm > 0)) return '<p class="small">No price or size yet, so there is nothing to add up.</p>';
+    rows.push([l.priceType === "starting_bid" ? "Starting bid" : "Asking price", C.eur(l.price)]);
+    rows.push(["Price per sqm (" + C.sqmText(l.sqm) + " sqm)", C.eur(d.askSqm)]);
+    rows.push(["Buying fees, " + s.closingPct + "%", C.eur(d.closing)]);
+    if (d.agent) rows.push(["Agent fee, " + s.agentPct + "%", C.eur(d.agent)]);
+    rows.push(["Renovation, " + C.sqmText(l.sqm) + " sqm × " + C.eur(s.refurbPerSqm) + (d.refurbShare === 0.5 ? ", half" : d.refurbShare === 0 ? ", none needed" : ""), C.eur(d.refurb)]);
+    rows.push(["All-in cost", C.eur(d.allIn), "sum"]);
+    if (d.ok) {
+      rows.push(["Value done up, " + C.sqmText(l.sqm) + " sqm × " + C.eur(d.bench) + (d.floorDiscPct ? ", less " + d.floorDiscPct + "% for the floor" : ""), d.comparable ? C.eur(d.value) : "does not apply"]);
+      rows.push(["Spread", d.comparable ? C.eur(d.spread) + " (" + C.pct(d.spreadPct) + ")" : "does not apply", "sum"]);
+      rows.push(["Price per sqm against the renovated benchmark", Math.round(Math.abs(d.belowCompPct)) + "% " + (d.belowCompPct >= 0 ? "below" : "above")]);
+      if (d.comparable) rows.push(["Price that would give a " + (s.targetSpreadPct || 20) + "% spread", C.eur(Math.floor(d.priceThatWorks / 1000) * 1000)]);
+    } else {
+      rows.push(["Value done up", "no benchmark for this neighbourhood"]);
+    }
+    return '<table class="maths"><tbody>' + rows.map(function (r) { return "<tr" + (r[2] ? ' class="' + r[2] + '"' : "") + "><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  function flagsList(l, d) {
+    var items = d.red.map(function (id) { return '<li><i class="dot bad"></i><span>' + esc(C.flagText(id, l)) + "</span></li>"; })
+      .concat(d.amber.map(function (id) { return '<li><i class="dot mid"></i><span>' + esc(C.flagText(id, l)) + "</span></li>"; }));
+    if (!items.length) items.push('<li><i class="dot ok"></i><span>None found in the text. That is not the same as none: the title, the permits and the flat itself still need checking.</span></li>');
+    (l.notes || []).forEach(function (n) { items.push('<li><i class="dot mid"></i><span>' + esc(n) + "</span></li>"); });
+    return '<ul class="flags">' + items.join("") + "</ul>";
+  }
+
+  function greekText(l) {
+    var src = l.raw || "", out = "", pos = 0, byId = {};
+    C.TERMS.forEach(function (t) { byId[t.id] = t; });
+    (l.spans || []).forEach(function (s) {
+      if (s.start < pos || s.end > src.length) return;
+      out += esc(src.slice(pos, s.start));
+      var t = s.term && byId[s.term], title = t ? t.en : s.term === "fractional" ? "a share of the flat" : "";
+      var cls = s.kind === "bad" ? "t-bad" : s.kind === "field" ? "" : "t";
+      out += '<mark class="' + cls + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + esc(src.slice(s.start, s.end)) + "</mark>";
+      pos = s.end;
+    });
+    return out + esc(src.slice(pos));
+  }
+
+  function termsList(l) {
+    var rows = [];
+    C.TERMS.forEach(function (t) {
+      if ((l.signals || []).indexOf(t.id) < 0 || ["flat", "for_sale"].indexOf(t.id) >= 0) return;
+      var hit = null;
+      (l.spans || []).forEach(function (sp) { if (!hit && sp.term === t.id) hit = (l.raw || "").slice(sp.start, sp.end).replace(/\s+/g, " "); });
+      rows.push("<dt lang=\"el\">" + esc(hit ? hit.toLocaleLowerCase("el") : t.el) + "</dt><dd>" + esc(t.en) + "</dd>");
+    });
+    if ((l.signals || []).indexOf("fractional") >= 0) rows.push('<dt lang="el">εξ αδιαιρέτου</dt><dd>a share of the property held jointly with others</dd>');
+    return rows.length ? '<dl class="terms">' + rows.join("") + "</dl>" : '<p class="small">No property terms recognised.</p>';
+  }
+
+  function briefFor(l) { return C.brief(l, C.computeDeal(l, state.settings), state.settings, state.settings.briefLang); }
+
+  function copy(text, btn) {
+    var done = function () {
+      if (!btn) return;
+      var old = btn.textContent; btn.textContent = "Copied"; btn.disabled = true;
+      setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1400);
+    };
+    var fallback = function () {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { window.prompt("Copy the brief:", text); }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+
+  function actions(l, where) {
+    var wa = "https://wa.me/?text=" + encodeURIComponent(briefFor(l));
+    var h = '<button class="btn p" data-act="copy">Copy deal brief</button><a class="btn" data-act="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">Open in WhatsApp</a>';
+    if (l.url) h += '<a class="btn" href="' + esc(l.url) + '" target="_blank" rel="noopener">Open the listing</a>';
+    if (where === "deals" && !l.sample && !l.feed) h += '<button class="btn" data-act="remove">Remove</button>';
+    return h;
+  }
+
+  /* ---------- deals tab ---------- */
+  function sourceName(id) { return C.SOURCES[id] ? C.SOURCES[id].en : "Other"; }
+
+  function renderFilters() {
+    var areas = state.settings.benchmarks.map(function (b) { return { id: b.id, name: b.name }; });
+    var known = {}; areas.forEach(function (a) { known[a.id] = true; });
+    var other = allListings().some(function (l) { return !known[l.areaId]; });
+    if (other) areas.push({ id: "__other", name: "Elsewhere" });
+    state.f.areas = state.f.areas.filter(function (id) { return areas.some(function (a) { return a.id === id; }); });
+    $("f-area").innerHTML = '<button class="btn" data-area="" aria-pressed="' + (!state.f.areas.length) + '">All</button>' + areas.map(function (a) {
+      return '<button class="btn" data-area="' + esc(a.id) + '" aria-pressed="' + (state.f.areas.indexOf(a.id) >= 0) + '">' + esc(a.name) + "</button>";
+    }).join("");
+    $("f-src").innerHTML = '<button class="btn" data-src="" aria-pressed="' + (!state.f.sources.length) + '">All</button>' + Object.keys(C.SOURCES).map(function (id) {
+      return '<button class="btn" data-src="' + id + '" aria-pressed="' + (state.f.sources.indexOf(id) >= 0) + '">' + esc(C.SOURCES[id].en) + "</button>";
+    }).join("");
+    $("f-low").setAttribute("aria-pressed", String(state.f.low));
+    $("f-samples").setAttribute("aria-pressed", String(state.f.samples));
+    $("f-sort").value = state.f.sort;
+    $("sample-notice").hidden = state.f.samples;
+  }
+
+  function visible() {
+    var f = state.f, known = {};
+    state.settings.benchmarks.forEach(function (b) { known[b.id] = true; });
+    var items = allListings().map(function (l) { return { l: l, d: C.computeDeal(l, state.settings) }; }).filter(function (x) {
+      var l = x.l, d = x.d;
+      if (f.areas.length && f.areas.indexOf(known[l.areaId] ? l.areaId : "__other") < 0) return false;
+      if (f.sources.length && f.sources.indexOf(l.source) < 0) return false;
+      if (f.max !== null && !(d.askSqm <= f.max)) return false;
+      if (f.spread !== null && !(d.ok && d.comparable && d.spreadPct >= f.spread)) return false;
+      if (f.low && typeof l.floor === "number" && l.floor < 1) return false;
+      return true;
+    });
+    var key = {
+      score: function (x) { return x.d.ok ? x.d.score * 10000 + (x.d.comparable ? Math.min(999, Math.max(-999, x.d.spreadPct)) : -999) : -1e9; },
+      spread: function (x) { return x.d.ok && x.d.comparable ? x.d.spreadPct : -1e9; },
+      ask: function (x) { return x.d.askSqm ? -x.d.askSqm : -1e9; },
+      "new": function (x) { return Date.parse(x.l.seen || "") || 0; }
+    }[f.sort];
+    items.sort(function (a, b) { return key(b) - key(a); });
+    return items;
+  }
+
+  function median(a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+  function renderDeals() {
+    var items = visible();
+    var asks = items.filter(function (x) { return x.d.askSqm; }).map(function (x) { return x.d.askSqm; });
+    var good = items.filter(function (x) { return x.d.ok && x.d.comparable; });
+    var best = good.slice().sort(function (a, b) { return b.d.spreadPct - a.d.spreadPct; })[0];
+    var strong = good.filter(function (x) { return x.d.score >= 7; }).length;
+    $("stats").innerHTML =
+      '<div class="card"><span class="label">Flats shown</span><div class="stat">' + items.length + '</div><p class="small">' + strong + " scoring 7 or more</p></div>" +
+      '<div class="card"><span class="label">Median price per sqm</span><div class="stat">' + (asks.length ? esc(C.eur(median(asks))) : "n/a") + '</div><p class="small">before fees and renovation</p></div>' +
+      '<div class="card"><span class="label">Widest spread</span><div class="stat">' + (best ? esc(C.pct(best.d.spreadPct)) : "n/a") + '</div><p class="small">' + (best ? esc(C.areaLabel(best.l, state.settings) + ", " + C.sqmText(best.l.sqm) + " sqm") : "no comparable flat") + "</p></div>";
+
+    var table = $("deals");
+    Array.prototype.slice.call(table.tBodies).forEach(function (b) { table.removeChild(b); });
+    Array.prototype.forEach.call(table.querySelectorAll("th[data-sort]"), function (th) {
+      if (th.getAttribute("data-sort") === state.f.sort) th.setAttribute("aria-sort", "descending"); else th.removeAttribute("aria-sort");
+    });
+    $("deals-empty").hidden = items.length > 0;
+    var html = items.map(function (x) {
+      var l = x.l, d = x.d, open = !!state.open[l.id];
+      var meta = [sourceName(l.source), C.sellerLabel(l), C.fmtDate(l.seen)].filter(Boolean).join(" · ");
+      var worst = d.red.concat(d.amber);
+      var flagCell = '<i class="dot ' + flagDot(d) + '"></i>' + (worst.length ? esc(C.FLAGS[worst[0]].short) + (worst.length > 1 ? " +" + (worst.length - 1) : "") : "none found");
+      var na = '<span class="small">n/a</span>';
+      return '<tbody class="deal" data-id="' + esc(l.id) + '">' +
+        '<tr class="main">' +
+        '<td class="c-score"><span class="score">' + (d.ok ? d.score : "–") + '</span><i class="dot ' + scoreDot(d) + '"></i></td>' +
+        '<td class="c-flat"><button class="flat-btn" data-act="toggle" aria-expanded="' + open + '">' + esc(C.headline(l, state.settings)) + '</button><div class="small">' + esc(meta) + (l.sample ? ' <span class="badge">Sample</span>' : l.feed ? ' <span class="badge">Feed</span>' : ' <span class="badge">Added</span>') + "</div></td>" +
+        '<td class="r" data-l="' + (l.priceType === "starting_bid" ? "Starting bid" : "Price") + '">' + (l.price ? esc(C.eur(l.price)) : na) + "</td>" +
+        '<td class="r" data-l="€ / sqm">' + (d.askSqm ? esc(C.eur(d.askSqm)) : na) + "</td>" +
+        '<td class="r" data-l="All-in">' + (d.allIn ? esc(C.eur(d.allIn)) : na) + "</td>" +
+        '<td class="r wide" data-l="Done-up value">' + (d.ok && d.comparable ? esc(C.eur(d.value)) : na) + "</td>" +
+        '<td class="r wide" data-l="Spread">' + (d.ok && d.comparable ? esc(C.eur(d.spread)) + ' <span class="small sp">' + esc(C.pct(d.spreadPct)) + "</span>" : na) + "</td>" +
+        '<td class="c-flags" data-l="Flags">' + flagCell + "</td>" +
+        '<td class="c-act"><button class="btn" data-act="copy">Copy brief</button></td>' +
+        "</tr>" +
+        '<tr class="detail"' + (open ? "" : " hidden") + '><td colspan="9">' + (open ? detailHtml(l, d) : "") + "</td></tr>" +
+        "</tbody>";
+    }).join("");
+    table.insertAdjacentHTML("beforeend", html);
+  }
+
+  function detailHtml(l, d) {
+    var v = C.verdict(l, d, state.settings);
+    return '<div class="detail-grid">' +
+      '<div class="stack"><span class="label">Verdict</span><div class="verdict"><p>' + esc(v[0]) + "</p><p>" + esc(v[1]) + "</p></div>" +
+      '<span class="label" style="margin-top:8px">The working</span>' + mathsTable(l, d) +
+      '<div class="row" style="margin-top:8px">' + actions(l, "deals") + "</div></div>" +
+      '<div class="stack"><span class="label">Warning signs</span>' + flagsList(l, d) +
+      '<span class="label" style="margin-top:8px">Original text</span><div class="greek" lang="el">' + greekText(l) + "</div>" +
+      '<span class="label" style="margin-top:8px">Greek terms in it</span>' + termsList(l) + "</div></div>";
+  }
+
+  function findListing(id) { var all = allListings(); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+
+  $("deals").addEventListener("click", function (ev) {
+    var t = ev.target.closest("[data-act]"); if (!t) return;
+    var body = t.closest("tbody.deal"), id = body.getAttribute("data-id"), l = findListing(id), act = t.getAttribute("data-act");
+    if (!l) return;
+    if (act === "toggle") { state.open[id] = !state.open[id]; renderDeals(); var b = $("deals").querySelector('tbody[data-id="' + CSS.escape(id) + '"] .flat-btn'); if (b) b.focus(); }
+    else if (act === "copy") { ev.preventDefault(); copy(briefFor(l), t); }
+    else if (act === "remove") { state.mine = state.mine.filter(function (m) { return m.id !== id; }); save(); renderFilters(); renderDeals(); }
+  });
+  Array.prototype.forEach.call($("deals").querySelectorAll("th[data-sort] button"), function (b) {
+    b.addEventListener("click", function () { state.f.sort = b.parentNode.getAttribute("data-sort"); $("f-sort").value = state.f.sort; renderDeals(); });
+  });
+  function toggleIn(arr, id) { var i = arr.indexOf(id); if (i >= 0) arr.splice(i, 1); else arr.push(id); }
+  $("f-area").addEventListener("click", function (ev) { var b = ev.target.closest("[data-area]"); if (!b) return; var id = b.getAttribute("data-area"); if (!id) state.f.areas = []; else toggleIn(state.f.areas, id); renderFilters(); renderDeals(); });
+  $("f-src").addEventListener("click", function (ev) { var b = ev.target.closest("[data-src]"); if (!b) return; var id = b.getAttribute("data-src"); if (!id) state.f.sources = []; else toggleIn(state.f.sources, id); renderFilters(); renderDeals(); });
+  function numOrNull(v) { var n = parseFloat(v); return v === "" || isNaN(n) ? null : n; }
+  $("f-max").addEventListener("input", function () { state.f.max = numOrNull(this.value); renderDeals(); });
+  $("f-spread").addEventListener("input", function () { state.f.spread = numOrNull(this.value); renderDeals(); });
+  $("f-sort").addEventListener("change", function () { state.f.sort = this.value; renderDeals(); });
+  $("f-low").addEventListener("click", function () { state.f.low = !state.f.low; renderFilters(); renderDeals(); });
+  $("f-samples").addEventListener("click", function () { state.f.samples = !state.f.samples; save(); renderFilters(); renderDeals(); });
+
+  /* ---------- paste tab ---------- */
+  $("p-examples").innerHTML = C.EXAMPLES.map(function (e, i) { return '<button class="btn" data-ex="' + i + '">' + esc(e.label) + "</button>"; }).join("");
+  $("p-examples").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-ex]"); if (!b) return;
+    var e = C.EXAMPLES[+b.getAttribute("data-ex")];
+    $("p-text").value = e.text; $("p-source").value = e.source; $("p-link").value = "";
+    parseDraft(true);
+  });
+  var FLOORS = [["", "not stated"], ["-1", "basement"], ["-0.5", "semi-basement"], ["0", "ground"], ["0.5", "raised ground"]];
+  for (var fi = 1; fi <= 12; fi++) FLOORS.push([String(fi), C.floorLabel(fi).replace(" floor", "")]);
+
+  function draftListing() {
+    var dr = state.draft; if (!dr) return null;
+    var l = clone(dr.parsed);
+    Object.keys(dr.over).forEach(function (k) { l[k] = dr.over[k]; });
+    if (l.source === "eauction") { l.seller = "auction"; l.priceType = "starting_bid"; }
+    else if (l.priceType === "starting_bid" && dr.parsed.source !== "eauction") l.priceType = "asking";
+    return l;
+  }
+
+  var timer = null;
+  function parseDraft(now) {
+    clearTimeout(timer);
+    var run = function () {
+      var text = $("p-text").value;
+      if (!text.trim()) { state.draft = null; $("p-out").innerHTML = '<div class="card"><p class="small">The verdict appears here as soon as there is text on the left.</p></div>'; return; }
+      var parsed = C.parseListing(text, { source: $("p-source").value || null, areas: state.settings.benchmarks });
+      if (!parsed.source) parsed.source = "whatsapp";
+      var link = $("p-link").value.trim();
+      if (link) parsed.url = link; else if (parsed.url) $("p-link").value = parsed.url;
+      state.draft = { parsed: parsed, over: {} };
+      renderDraftShell();
+    };
+    if (now) run(); else timer = setTimeout(run, 180);
+  }
+  $("p-text").addEventListener("input", function () { parseDraft(false); });
+  $("p-source").addEventListener("change", function () { parseDraft(true); });
+  $("p-link").addEventListener("change", function () { if (state.draft) { state.draft.parsed.url = this.value.trim() || null; renderDraftOut(); } });
+  $("p-clear").addEventListener("click", function () { $("p-text").value = ""; $("p-link").value = ""; $("p-source").value = ""; parseDraft(true); $("p-text").focus(); });
+
+  function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + esc(label) + "</option>"; }
+
+  function renderDraftShell() {
+    var l = draftListing(), s = state.settings;
+    var areaOpts = opt("", "not found", l.areaId || "");
+    var listed = {};
+    s.benchmarks.forEach(function (b) { listed[b.id] = true; areaOpts += opt(b.id, b.name, l.areaId || ""); });
+    if (l.areaId && !listed[l.areaId]) areaOpts += opt(l.areaId, C.areaLabel(l, s) + " (no benchmark yet)", l.areaId);
+    var floorCur = l.floor === null || l.floor === undefined ? "" : String(l.floor);
+    var floorOpts = FLOORS.map(function (f) { return opt(f[0], f[1], floorCur); }).join("");
+    if (floorCur && !FLOORS.some(function (f) { return f[0] === floorCur; })) floorOpts += opt(floorCur, C.floorLabel(l.floor), floorCur);
+    $("p-out").innerHTML =
+      '<div class="card stack"><div class="headline-score"><div><span class="score" id="d-score"></span></div><div class="stack" style="gap:4px"><span class="label">Verdict</span><h3 id="d-head"></h3></div></div><div class="verdict" id="d-verdict"></div>' +
+      '<div class="row" id="d-actions"></div><p class="small" id="d-msg" hidden></p></div>' +
+      '<div class="card stack"><span class="label">What was read. Correct anything that is wrong.</span><div class="fields">' +
+      '<label class="field"><span class="label">Neighbourhood</span><select class="in" data-k="areaId">' + areaOpts + "</select></label>" +
+      '<label class="field"><span class="label">Price, €</span><input class="in" data-k="price" type="number" inputmode="numeric" min="0" value="' + (l.price || "") + '"></label>' +
+      '<label class="field"><span class="label">Size, sqm</span><input class="in" data-k="sqm" type="number" inputmode="decimal" min="0" step="0.1" value="' + (l.sqm || "") + '"></label>' +
+      '<label class="field"><span class="label">Floor</span><select class="in" data-k="floor">' + floorOpts + "</select></label>" +
+      '<label class="field"><span class="label">Year built</span><input class="in" data-k="year" type="number" inputmode="numeric" min="1900" max="2100" value="' + (l.year || "") + '"></label>' +
+      '<label class="field"><span class="label">Seller</span><select class="in" data-k="seller">' + opt("private", "private", l.seller) + opt("broker", "agent", l.seller) + opt("auction", "auction", l.seller) + opt("unknown", "not stated", l.seller) + "</select></label>" +
+      '<label class="field"><span class="label">Condition</span><select class="in" data-k="condition">' + opt("unrenovated", "needs full renovation", l.condition) + opt("partial", "needs half", l.condition) + opt("renovated", "already renovated", l.condition) + "</select></label>" +
+      '<label class="field"><span class="label">Lift</span><select class="in" data-k="lift">' + opt("", "not stated", l.lift === null ? "" : String(l.lift)) + opt("true", "yes", String(l.lift)) + opt("false", "no", String(l.lift)) + "</select></label>" +
+      "</div></div>" +
+      '<div class="card stack"><span class="label">The working</span><div id="d-maths"></div></div>' +
+      '<div class="card stack"><span class="label">Warning signs</span><div id="d-flags"></div></div>' +
+      '<div class="card stack"><span class="label">In English</span><p class="ink" id="d-summary"></p><p class="small">This sentence is built from the terms the page recognised. It is a reading of the listing, not a word-for-word translation. <a id="d-translate" target="_blank" rel="noopener">Open the full text in Google Translate</a>.</p>' +
+      '<span class="label" style="margin-top:6px">Greek terms in it</span><div id="d-terms"></div>' +
+      '<span class="label" style="margin-top:6px">Where each thing was found</span><div class="greek" lang="el" id="d-greek"></div></div>';
+    renderDraftOut();
+  }
+
+  function renderDraftOut() {
+    var l = draftListing(); if (!l || !$("d-score")) return;
+    var d = C.computeDeal(l, state.settings), v = C.verdict(l, d, state.settings);
+    $("d-score").textContent = d.ok ? d.score : "–";
+    $("d-head").innerHTML = esc(C.headline(l, state.settings)) + ' <i class="dot ' + (d.ok && d.red.length === 0 && d.score >= 7 ? "ok" : d.red.length ? "bad" : "mid") + '" style="margin-left:4px"></i>';
+    $("d-verdict").innerHTML = "<p>" + esc(v[0]) + "</p><p>" + esc(v[1]) + "</p>";
+    $("d-actions").innerHTML = '<button class="btn p" data-act="add">Add to the dashboard</button><button class="btn" data-act="copy">Copy deal brief</button><a class="btn" href="https://wa.me/?text=' + encodeURIComponent(C.brief(l, d, state.settings, state.settings.briefLang)) + '" target="_blank" rel="noopener">Open in WhatsApp</a>';
+    $("d-maths").innerHTML = mathsTable(l, d);
+    $("d-flags").innerHTML = flagsList(l, d);
+    $("d-summary").textContent = C.summary(l, state.settings);
+    $("d-terms").innerHTML = termsList(l);
+    $("d-greek").innerHTML = greekText(l);
+    $("d-translate").href = "https://translate.google.com/?sl=el&tl=en&op=translate&text=" + encodeURIComponent((l.raw || "").slice(0, 4500));
+  }
+
+  $("p-out").addEventListener("input", onField);
+  $("p-out").addEventListener("change", onField);
+  function onField(ev) {
+    var el = ev.target, k = el.getAttribute && el.getAttribute("data-k"); if (!k || !state.draft) return;
+    var v = el.value;
+    if (k === "price" || k === "sqm" || k === "year") v = v === "" ? null : parseFloat(v);
+    else if (k === "floor") v = v === "" ? null : parseFloat(v);
+    else if (k === "lift") v = v === "" ? null : v === "true";
+    else if (k === "areaId") { v = v || null; state.draft.over.sub = null; }
+    state.draft.over[k] = v;
+    if (k === "seller") state.draft.over.priceType = v === "auction" ? "starting_bid" : "asking";
+    renderDraftOut();
+  }
+  $("p-out").addEventListener("click", function (ev) {
+    var t = ev.target.closest("[data-act]"); if (!t) return;
+    var l = draftListing(); if (!l) return;
+    if (t.getAttribute("data-act") === "copy") copy(C.brief(l, C.computeDeal(l, state.settings), state.settings, state.settings.briefLang), t);
+    if (t.getAttribute("data-act") === "add") {
+      l.id = "mine-" + Date.now(); l.seen = today(); l.sample = false;
+      state.mine.unshift(l); save();
+      var msg = $("d-msg"); msg.hidden = false; msg.innerHTML = 'Added. <a href="#" id="d-go">See it on the Deals tab</a>.';
+      $("d-go").addEventListener("click", function (e) { e.preventDefault(); state.open[l.id] = true; showTab("deals"); });
+      t.disabled = true; t.textContent = "Added";
+    }
+  });
+
+  /* ---------- benchmarks tab ---------- */
+  $("b-names").innerHTML = C.GAZETTEER.map(function (g) { return '<option value="' + esc(g.name) + '">'; }).join("");
+  function slug(s) { return C.fold(s).norm.replace(/[^a-z0-9α-ω]+/g, "-").replace(/^-|-$/g, ""); }
+
+  function renderBench() {
+    var rows = state.settings.benchmarks.map(function (b, i) {
+      return '<tr><td><span class="ink">' + esc(b.name) + '</span><div class="small" lang="el">' + esc(b.el || "") + '</div></td><td><input class="in" data-b="' + i + '" type="number" inputmode="numeric" min="0" step="50" value="' + esc(b.eurSqm) + '" aria-label="Renovated price per sqm in ' + esc(b.name) + '"></td><td><button class="btn" data-del="' + i + '" aria-label="Remove ' + esc(b.name) + '">Remove</button></td></tr>';
+    }).join("");
+    var table = $("bench-table");
+    if (table.tHead) table.removeChild(table.tHead);
+    Array.prototype.slice.call(table.tBodies).forEach(function (n) { table.removeChild(n); });
+    table.insertAdjacentHTML("beforeend", "<thead><tr><th>Neighbourhood</th><th>€ per sqm</th><th></th></tr></thead><tbody>" + rows + "</tbody>");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-set]"), function (inp) { inp.value = state.settings[inp.getAttribute("data-set")]; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.settings.briefLang)); });
+  }
+  $("bench-table").addEventListener("input", function (ev) {
+    var i = ev.target.getAttribute("data-b"); if (i === null) return;
+    var n = parseFloat(ev.target.value); if (isNaN(n) || n < 0) return;
+    state.settings.benchmarks[+i].eurSqm = n; save();
+  });
+  $("bench-table").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-del]"); if (!b) return;
+    state.settings.benchmarks.splice(+b.getAttribute("data-del"), 1); save(); renderBench();
+  });
+  $("b-name").addEventListener("change", function () {
+    var name = C.fold(this.value).norm.trim();
+    C.GAZETTEER.forEach(function (g) { if (C.fold(g.name).norm === name && !$("b-el").value) $("b-el").value = g.el; });
+  });
+  $("b-add").addEventListener("click", function () {
+    var name = $("b-name").value.trim(), el = $("b-el").value.trim(), eur = parseFloat($("b-eur").value), msg = $("b-msg");
+    if (!name || !(eur > 0)) { msg.textContent = "Give the neighbourhood a name and a price per sqm above zero."; return; }
+    var known = null;
+    C.GAZETTEER.forEach(function (g) { if (C.fold(g.name).norm === C.fold(name).norm || (el && C.fold(g.el).norm === C.fold(el).norm)) known = g; });
+    var id = known ? known.id : slug(name);
+    if (state.settings.benchmarks.some(function (b) { return b.id === id; })) { msg.textContent = name + " is already in the list. Change its price in the table above."; return; }
+    state.settings.benchmarks.push({ id: id, name: known ? known.name : name, el: known ? known.el : el, eurSqm: eur });
+    save(); renderBench();
+    $("b-name").value = ""; $("b-el").value = ""; $("b-eur").value = "";
+    msg.textContent = (known ? known.name : name) + " added at " + C.eur(eur) + " per sqm." + (!known && !el ? " Without a Greek name the paste box will only recognise it when it is written in Latin letters." : "");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-set]"), function (inp) {
+    inp.addEventListener("input", function () { var n = parseFloat(inp.value); if (isNaN(n) || n < 0) return; state.settings[inp.getAttribute("data-set")] = n; save(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (b) {
+    b.addEventListener("click", function () { state.settings.briefLang = b.getAttribute("data-lang"); save(); renderBench(); });
+  });
+  $("b-reset").addEventListener("click", function () { var lang = state.settings.briefLang; state.settings = clone(C.DEFAULT_SETTINGS); state.settings.briefLang = lang; save(); renderBench(); });
+  $("b-clear").addEventListener("click", function () {
+    if (!state.mine.length) { this.textContent = "Nothing to remove"; return; }
+    if (!window.confirm("Remove the " + state.mine.length + " flat" + (state.mine.length === 1 ? "" : "s") + " you added? This cannot be undone.")) return;
+    state.mine = []; save();
+  });
+
+  /* ---------- feeds tab ---------- */
+  function renderFeedStatus(err) {
+    var box = $("feed-status"), m = state.feedMeta, n = state.feed.length;
+    var line, small;
+    if (err) { line = "The feed file could not be read."; small = "The dashboard is showing the sample flats and anything you added."; }
+    else if (!n) { line = "No live flats yet."; small = m && m.generated ? "The script last ran on " + C.fmtDate(m.generated) + " and kept nothing." : "The script has not been run. Until it is, the dashboard shows the sample flats and anything you add from the paste box."; }
+    else { line = n + " live flat" + (n === 1 ? "" : "s") + " from the feed."; small = "Last run " + C.fmtDate(m.generated) + (m.stats ? ". It read " + m.stats.read + " listings and kept " + m.stats.kept + "." : "."); }
+    box.innerHTML = '<span class="label">Feed file</span><p class="ink"><i class="dot ' + (n ? "ok" : "mid") + '" style="margin-right:8px"></i>' + esc(line) + '</p><p class="small">' + esc(small) + "</p>";
+  }
+  fetch("/athens-deal-scanner-data/feed.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+    state.feedMeta = { generated: j.generated || null, stats: j.stats || null };
+    state.feed = (j.listings || []).map(function (rec) {
+      var l = C.parseListing(rec.raw || "", { source: rec.source, areas: state.settings.benchmarks });
+      ["id", "source", "url", "seen", "auctionDate", "areaId", "sub", "price", "priceType", "sqm", "floor", "year", "seller", "condition", "lift", "bedrooms"].forEach(function (k) { if (rec[k] !== undefined && rec[k] !== null) l[k] = rec[k]; });
+      if (Array.isArray(rec.flags)) l.flags = rec.flags;
+      l.sample = false; l.feed = true;
+      return l;
+    });
+    renderFeedStatus(); renderFilters(); renderDeals();
+  }).catch(function () { renderFeedStatus(true); });
+
+  $("src-details").addEventListener("toggle", function () {
+    var view = $("src-view"); if (!this.open || view.getAttribute("data-done")) return;
+    fetch("/athens-deal-scanner-data/ingest.mjs").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { view.textContent = t; view.setAttribute("data-done", "1"); })
+      .catch(function () { view.textContent = "Could not load the script here. Use the ingest.mjs button above."; });
+  });
+
+  /* ---------- tabs ---------- */
+  function showTab(name) {
+    state.tab = name;
+    ["deals", "paste", "bench", "feeds"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-tab") === name)); });
+    if (name === "deals") { renderFilters(); renderDeals(); }
+    if (name === "bench") renderBench();
+    if (name === "paste" && state.draft) renderDraftShell();
+    try { history.replaceState(null, "", name === "deals" ? location.pathname : "#" + name); } catch (e) {}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); }); });
+  var start = (location.hash || "").replace("#", "");
+  showTab(["paste", "bench", "feeds"].indexOf(start) >= 0 ? start : "deals");
+})();
+</script>
+<script src="/pages-nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# The daily schedule for the Athens Deal Scanner feed. It is switched off while it sits here.
+# To switch it on, copy it to .github/workflows/deal-scanner.yml and push.
+# Each morning it crawls the auction site (if the site's robots file allows it), rebuilds
+# feed.json, and commits the file when it has changed. The push makes Vercel redeploy the page.
+name: Athens deal scanner feed
+on:
+  schedule:
+    - cron: "10 4 * * *"   # 04:10 UTC, which is 06:10 in Athens in winter and 07:10 in summer
+  workflow_dispatch:        # also lets you run it by hand from the Actions tab
+permissions:
+  contents: write
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the auction site
+        run: node athens-deal-scanner-data/ingest.mjs eauction
+        continue-on-error: true   # a "robots says no" answer should not fail the whole job
+      - name: Commit the feed if it changed
+        run: |
+          git config user.name "deal-scanner"
+          git config user.email "deal-scanner@users.noreply.github.com"
+          git add athens-deal-scanner-data/feed.json athens-deal-scanner-data/store.json
+          git diff --cached --quiet || (git commit -m "Deal scanner feed $(date -u +%F)" && git push)

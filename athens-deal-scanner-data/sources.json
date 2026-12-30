@@ -1,0 +1,24 @@
+{
+  "_about": "Settings for ingest.mjs. The page itself does not read this file.",
+
+  "thresholds": { "maxAskEurSqm": 2300, "minBelowCompPct": 25 },
+  "areas": ["kallithea", "palaio-faliro", "nea-smyrni", "moschato", "alimos"],
+
+  "_benchmarks": "Leave empty to use the starting benchmarks in core.js. To override one: { \"kallithea\": 3500 }",
+  "benchmarks": {},
+
+  "keepDays": 120,
+  "userAgent": "AthensDealScanner/0.1 (private research prototype; contact: you@example.com)",
+
+  "eauction": {
+    "_unconfirmed": "listPath and detailLinkPattern are from memory of the site, not from a page I could read. Run: node ingest.mjs probe",
+    "base": "https://www.eauction.gr",
+    "listPath": "/Home/HlektronikoiPleistiriasmoi",
+    "listQuery": "",
+    "pageParam": "page",
+    "detailLinkPattern": "/Auction/Details/\\d+",
+    "maxPages": 20,
+    "maxDetailsPerRun": 150,
+    "delaySeconds": 5
+  }
+}
