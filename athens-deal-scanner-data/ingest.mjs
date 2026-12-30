@@ -15,9 +15,10 @@
 //
 // No packages to install. Needs Node 18 or later.
 //
-// Not yet proven: the crawl has only run against a stand-in site written for the tests. The two
-// address patterns in sources.json (listPath, detailLinkPattern) are my best recollection of the
-// real site and must be confirmed with "probe" before the first real run.
+// Where this stands: on 30 December 2026 eauction.gr's robots.txt was "User-agent: * / Disallow: /",
+// which asks every automated visitor to stay out. This script reads that file first and stops when
+// the answer is no, so "eauction" has only ever run against the stand-in site in the tests. The two
+// address patterns in sources.json (listPath, detailLinkPattern) are from memory and unchecked.
 
 import fs from "node:fs";
 import path from "node:path";

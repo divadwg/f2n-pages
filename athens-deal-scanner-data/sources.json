@@ -11,7 +11,7 @@
   "userAgent": "AthensDealScanner/0.1 (private research prototype; contact: you@example.com)",
 
   "eauction": {
-    "_unconfirmed": "listPath and detailLinkPattern are from memory of the site, not from a page I could read. Run: node ingest.mjs probe",
+    "_status": "30 Dec 2026: the site's robots.txt disallows every page, so ingest.mjs stops before crawling. listPath and detailLinkPattern are from memory and unchecked. Run: node ingest.mjs probe",
     "base": "https://www.eauction.gr",
     "listPath": "/Home/HlektronikoiPleistiriasmoi",
     "listQuery": "",

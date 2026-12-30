@@ -320,7 +320,7 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
   <!-- ================= FEEDS ================= -->
   <section class="sec" id="tab-feeds" hidden>
     <h2>Feeds</h2>
-    <p>A small script reads public listings, runs each one through the same reader as the paste box, keeps the flats that are cheap enough, and writes them to one file. This page loads that file and shows those flats next to the others. Run the script on a schedule and the dashboard fills itself.</p>
+    <p>A small script reads public listings, runs each one through the same reader as the paste box, keeps the flats that are cheap enough, and writes them to one file. This page loads that file and shows those flats next to the others. Today the listings have to be saved by hand first, because the auction site does not allow automated reading.</p>
 
     <div class="card stack" id="feed-status">
       <span class="label">Feed file</span>
@@ -339,7 +339,7 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
       <div class="card stack">
         <h3>What is not connected yet</h3>
         <ul class="flags">
-          <li><i class="dot mid"></i><span><span class="med">Live reading of the auction site.</span> The crawler is written, but it has never run against the real site, because the machine this was built on could not reach it. The site's robots file also turned away the one fetch I tried, so it may not allow crawling at all. The script checks that file first and stops if the answer is no.</span></li>
+          <li><i class="dot bad"></i><span><span class="med">Live reading of the auction site.</span> The site's robots file, the note a website publishes to say what automated visitors may read, says no to every page. I checked it on 30 December 2026. The crawler is written and passes its tests against a stand-in site, but it reads that note on every run and stops, so it has never read a real auction page. Auction notices go through the inbox until the platform gives permission.</span></li>
           <li><i class="dot mid"></i><span><span class="med">xe.gr.</span> No crawler. Classified sites block automated reading and their terms usually forbid it. The route that works is a saved search with alerts, with the pages or emails dropped into the inbox.</span></li>
           <li><i class="dot mid"></i><span><span class="med">Facebook.</span> Paste box only, by design.</span></li>
         </ul>
@@ -354,13 +354,13 @@ details > summary{cursor:pointer;color:var(--ink);font-weight:500}
           <span class="cmd">node athens-deal-scanner-data/test.mjs</span></li>
         <li>Try the inbox route. Two example files are already in the inbox folder. This reads them and writes the feed file.
           <span class="cmd">node athens-deal-scanner-data/ingest.mjs inbox</span></li>
-        <li>Ask the auction site what it allows. This fetches its robots file and one page of results, and prints what it found: whether crawling is permitted, how many auction links are on the page and what their addresses look like. It writes nothing.
+        <li>Ask the auction site what it allows. This fetches its robots file and, if that says yes, one page of results, and prints what it found. On 30 December 2026 the answer was no to everything, so steps 4 and 6 wait until that changes.
           <span class="cmd">node athens-deal-scanner-data/ingest.mjs probe</span></li>
-        <li>If the probe says crawling is allowed and it found auction links, run the crawl. It reads one page every five seconds, opens each property auction, and keeps the south Athens flats that pass the filter. If the probe found no links, the page layout differs from what I assumed, and the two address patterns in sources.json need correcting first.
+        <li>If the probe ever says crawling is allowed and it finds auction links, run the crawl. It reads one page every five seconds, opens each property auction, and keeps the south Athens flats that pass the filter. If it finds no links, the page addresses differ from what I assumed, and the two address patterns in sources.json need correcting first.
           <span class="cmd">node athens-deal-scanner-data/ingest.mjs eauction</span></li>
-        <li>Publish. Commit the changed feed file and push; the site redeploys and the flats show on the Deals tab with no Sample mark.
+        <li>Publish, after step 2 or step 4. Commit the changed feed file and push; the site redeploys and the flats show on the Deals tab with no Sample mark.
           <span class="cmd">git add athens-deal-scanner-data/feed.json athens-deal-scanner-data/store.json && git commit -m "Deal scanner feed" && git push</span></li>
-        <li>Put it on a schedule. A ready-made GitHub Actions file runs steps 4 and 5 every morning. It is switched off until you copy it into place.
+        <li>Put it on a schedule, once step 3 says yes. A ready-made GitHub Actions file runs steps 4 and 5 every morning. It is switched off until you copy it into place.
           <span class="cmd">mkdir -p .github/workflows && cp athens-deal-scanner-data/github-workflow.yml .github/workflows/deal-scanner.yml</span></li>
       </ol>
     </div>

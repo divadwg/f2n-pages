@@ -22,10 +22,10 @@ Everything lives in `athens-deal-scanner-data/`. Needs Node 18 or later. Nothing
 1. Check it works: `node athens-deal-scanner-data/test.mjs`
 2. Try the inbox route with the two invented examples: `node athens-deal-scanner-data/ingest.mjs inbox`
 3. Put your contact address in `userAgent` in `sources.json`, so the auction site can see who is asking.
-4. Ask the auction site what it allows: `node athens-deal-scanner-data/ingest.mjs probe`
-5. If the probe says yes and finds auction links: `node athens-deal-scanner-data/ingest.mjs eauction`
+4. Ask the auction site what it allows: `node athens-deal-scanner-data/ingest.mjs probe`. On 30 December 2026 it said no (see below).
+5. Only if the probe says yes and finds auction links: `node athens-deal-scanner-data/ingest.mjs eauction`
 6. Publish: commit `feed.json` and `store.json`, push. Vercel redeploys.
-7. Schedule: `mkdir -p .github/workflows && cp athens-deal-scanner-data/github-workflow.yml .github/workflows/deal-scanner.yml`, commit, push.
+7. Schedule, only once step 4 says yes: `mkdir -p .github/workflows && cp athens-deal-scanner-data/github-workflow.yml .github/workflows/deal-scanner.yml`, commit, push.
 
 ## What is proven and what is not
 
@@ -33,19 +33,25 @@ Proven by the tests: the reader on about 40 listings and edge cases, the sums on
 by hand, and the crawler end to end against a small stand-in site that runs on your machine
 (robots check, paging, following links, the filter, the files it writes).
 
-Not proven: the crawler against the real eauction.gr. I could not reach the site from where this
-was built, and the one fetch I tried through another tool was refused by the site's robots
-rules. So two things are open:
+Not proven: the crawler against the real eauction.gr, and it cannot be for now. On 30 December
+2026 the site's `robots.txt` read:
 
-- **Whether crawling is allowed.** The script reads `robots.txt` first and stops if the answer
-  is no. There is no switch to override that. If it is a no, use the inbox route for auctions,
-  or ask the platform (it is run by the notaries' association) whether it offers the data.
-- **What the pages look like.** `listPath` and `detailLinkPattern` in `sources.json` are from my
-  memory of the site. The probe prints every link shape it finds on the results page, so the
-  right pattern takes a minute to spot. The script reads each auction page as plain text and
-  looks for Greek wording (size, floor, starting bid, auction date), so it does not depend on
-  the page's layout. If the results are filled in by JavaScript after the page loads, this
-  script will see an empty page and the inbox route is the one to use.
+    User-agent: *
+    Disallow: /
+
+That asks every automated visitor to stay out of every page. The script reads `robots.txt` at
+the start of each run and stops when the answer is no; there is no switch to override that. So:
+
+- **Auctions go through the inbox.** Open the notice in a browser, save the page (or copy its
+  text) into `inbox/eauction/`, run `ingest.mjs inbox`.
+- **To read the site automatically you need permission.** The platform is run by the notaries'
+  association; ask whether they allow it or offer the data another way.
+- **If the answer ever changes,** `probe` will say so. `listPath` and `detailLinkPattern` in
+  `sources.json` are from my memory of the site and have never been checked against a real
+  page, so read the probe's list of link shapes before the first crawl. The script reads each
+  auction page as plain text and looks for Greek wording (size, floor, starting bid, auction
+  date), so it does not depend on the page's layout. If the results are filled in by JavaScript
+  after the page loads, it will see an empty page.
 
 ## The filter
 

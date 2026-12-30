@@ -1,5 +1,7 @@
 # The daily schedule for the Athens Deal Scanner feed. It is switched off while it sits here.
 # To switch it on, copy it to .github/workflows/deal-scanner.yml and push.
+# As of 30 Dec 2026 the auction site's robots file disallows every page, so the crawl step stops
+# at once and this schedule does nothing useful. Switch it on only after "probe" says yes.
 # Each morning it crawls the auction site (if the site's robots file allows it), rebuilds
 # feed.json, and commits the file when it has changed. The push makes Vercel redeploy the page.
 name: Athens deal scanner feed

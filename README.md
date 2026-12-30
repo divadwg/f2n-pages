@@ -56,7 +56,7 @@ People can choose to add their setting to a shared record, which the page uses t
 
 `athens-deal-scanner.html` scores unrenovated flats in south Athens: price plus buying fees plus renovation, against what a renovated flat sells for per square metre in the same neighbourhood. It has a dashboard with filters, a box that reads a pasted Greek listing (price, size, floor, year, neighbourhood, seller type, warning signs such as bare ownership or unpermitted work), editable benchmarks, and a one-click WhatsApp brief per flat. The ten flats it opens with are invented and marked Sample. Benchmarks a visitor changes and flats they add are kept in that browser only.
 
-The reading and the sums live in `athens-deal-scanner-data/core.js`, which the page loads and the feed script shares. `athens-deal-scanner-data/ingest.mjs` reads saved listings (and, once confirmed against the real site, the eauction.gr auction list), keeps the flats that pass the filter and writes `feed.json`, which the page shows alongside the rest. `SETUP.md` in that folder has the steps and says what is proven and what is not. Tests:
+The reading and the sums live in `athens-deal-scanner-data/core.js`, which the page loads and the feed script shares. `athens-deal-scanner-data/ingest.mjs` reads saved listings, keeps the flats that pass the filter and writes `feed.json`, which the page shows alongside the rest. It also holds a crawler for the eauction.gr auction list, which stops at the first step because that site's robots.txt disallows every page (checked 30 Dec 2026). `SETUP.md` in that folder has the steps and says what is proven and what is not. Tests:
 
     node athens-deal-scanner-data/test.mjs
 
