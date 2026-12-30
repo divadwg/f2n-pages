@@ -118,6 +118,15 @@ check("robots: longest rule wins", robotsAllows("User-agent: *\nDisallow: /Home\
 check("robots: empty disallow allows", robotsAllows("User-agent: *\nDisallow:", "AthensDealScanner/0.1", "/Home/List"), true);
 check("robots: own group beats the star group", robotsAllows("User-agent: *\nAllow: /\n\nUser-agent: athensdealscanner\nDisallow: /", "AthensDealScanner/0.1", "/Home/List"), false);
 
+const { fromFields, keep } = await import("./ingest.mjs");
+const rf = fromFields({ id: "t:1", url: "https://example.com/1", areaId: "moschato", price: 121000, sqm: 72, floor: 2, year: 1981, seller: "broker", note: "n" });
+check("record from facts", [rf.askEurSqm, rf.benchmarkEurSqm, rf.outlier, rf.raw, rf.sample, keep(rf)], [1681, 3100, true, "", false, null]);
+check("record outside the watched areas is not kept", keep(fromFields({ id: "t:2", areaId: "glyfada", price: 100000, sqm: 80 })), "outside the watched neighbourhoods");
+check("dear record is not kept", keep(fromFields({ id: "t:3", areaId: "moschato", price: 300000, sqm: 80 })), "not cheap enough");
+const real = JSON.parse(fs.readFileSync(new URL("./listings.json", import.meta.url), "utf8")).listings;
+check("every real listing has an id, a link and a note", real.every((r) => r.id && /^https:\/\//.test(r.url) && r.note && r.price > 0 && r.sqm > 0), true);
+check("real listing ids are unique", new Set(real.map((r) => r.id)).size, real.length);
+
 const detail = (body) => "<html><head><title>x</title></head><body><nav>Αρχική</nav>" + body + "</body></html>";
 const PAGES = {
   "/Auction/Details/101": detail("<div><label>Οφειλέτης:</label> ΔΟΚΙΜΑΣΤΙΚΟΣ ΟΦΕΙΛΕΤΗΣ</div><div><label>Είδος:</label> Ακίνητα</div><div><label>Τιμή 1ης Προσφοράς:</label> 84.000,00 €</div><div><label>Ημ/νία Διεξαγωγής:</label> 10/03/2027 10:00</div><p>Ένα διαμέρισμα του πέμπτου (Ε΄) ορόφου πολυκατοικίας στην Καλλιθέα Αττικής, επιφανείας 58,30 τ.μ., με ποσοστό συνιδιοκτησίας στο οικόπεδο 41 χιλιοστά εξ αδιαιρέτου, κατά πλήρη κυριότητα. Έτος κατασκευής 1974.</p>"),

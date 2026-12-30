@@ -1,0 +1,54 @@
+{
+  "_about": "Real listings entered as facts with a link. No listing text is copied. Merge them into the feed with: node athens-deal-scanner-data/ingest.mjs records. 'checked' is the day a person or Claude last opened the listing; a record not checked for 120 days drops out of the feed.",
+  "listings": [
+    {
+      "id": "impr:3-2194", "source": "classifieds", "url": "https://www.impr.gr/property/2194",
+      "agency": "Imperial Property", "ref": "3-2194", "seen": "2026-12-30", "checked": "2026-12-30",
+      "areaId": "nea-smyrni", "sub": "Chrysaki", "price": 205000, "sqm": 108, "floor": 4, "year": 1981,
+      "seller": "broker", "condition": "partial", "lift": true, "bedrooms": 2, "flags": [], "signals": ["needs_reno"],
+      "note": "The listing says it needs partial renovation, so half the renovation cost is used. The agency's page was last updated on 25 Nov 2026. A search result showed this flat at €215,000, so the price appears to have come down by €10,000."
+    },
+    {
+      "id": "topos:2590119", "source": "classifieds", "url": "https://topos-solutions.gr/property/diamerisma-pros-pwlisi-kallithea-118tm-retire-doma/",
+      "agency": "TOPOS-Solutions", "ref": "2590119", "seen": "2026-12-30", "checked": "2026-12-30",
+      "areaId": "kallithea", "sub": "Lofos Filaretou", "price": 250000, "sqm": 118, "floor": 5, "year": 1971,
+      "seller": "broker", "condition": "unrenovated", "lift": true, "bedrooms": 3, "flags": [], "signals": ["needs_reno", "penthouse", "storage"],
+      "note": "Top-floor flat in original 1970s condition that the listing says needs total renovation. It comes with two small semi-basement storage rooms and sole use of a 44 sqm roof. The agency's page was last changed on 13 Oct 2026."
+    },
+    {
+      "id": "impr:3-2158", "source": "classifieds", "url": "https://www.impr.gr/property/2158",
+      "agency": "Imperial Property", "ref": "3-2158", "seen": "2026-12-30", "checked": "2026-12-30",
+      "areaId": "kallithea", "sub": "Lofos Sikelias", "price": 125000, "sqm": 51, "floor": 2, "year": 1968,
+      "seller": "broker", "condition": "unrenovated", "lift": true, "bedrooms": 2, "flags": [], "signals": ["needs_reno"],
+      "note": "The listing says it needs renovation. The agency's page was last updated on 16 Mar 2026, nine months ago, so check that it is still for sale."
+    },
+    {
+      "id": "alfa:A-146071", "source": "classifieds", "url": "https://www.alfamesitiki.gr/kentro-nea-smyrni-diamerisma-pros-polisi_A-146071.html",
+      "agency": "Alfamesitiki", "ref": "Α-146071", "seen": "2026-12-30", "checked": "2026-12-30",
+      "areaId": "nea-smyrni", "sub": "centre", "price": 168000, "sqm": 68, "floor": 1, "year": 1972,
+      "seller": "broker", "condition": "partial", "lift": true, "bedrooms": 2, "flags": [], "signals": ["part_reno"],
+      "note": "The listing describes it as partly renovated, with the bathroom done, so half the renovation cost is used. The page shows no date."
+    },
+    {
+      "id": "lecourtier:moschato-72", "source": "classifieds", "url": "https://ferimmo.de/en/listing/189728/Residence-72-sqm-Moschato-(Piraeus-Suburbs)-121.000-euro",
+      "agency": "Le Courtier", "ref": null, "seen": "2026-12-30", "checked": "2026-12-30",
+      "areaId": "moschato", "sub": null, "price": 121000, "sqm": 72, "floor": 2, "year": 1981,
+      "seller": "broker", "condition": "unrenovated", "lift": true, "bedrooms": 2, "flags": [], "signals": [],
+      "note": "The listing says the condition is good and does not say it was renovated, so the full renovation cost is used to stay on the safe side. It says the flat is about 1 km from the Stavros Niarchos centre. This was read from a saved copy of a page on a listings site that republishes the agency's ads, with no date on it, so check with the agency that it is still for sale."
+    },
+    {
+      "id": "lecourtier:moschato-86", "source": "classifieds", "url": "https://ferimmo.de/en/listing/190225/Residence-86-sqm-Moschato-(Piraeus-Suburbs)-175.000-euro",
+      "agency": "Le Courtier", "ref": null, "seen": "2026-12-30", "checked": "2026-12-30",
+      "areaId": "moschato", "sub": null, "price": 175000, "sqm": 86, "floor": 2, "year": 1978,
+      "seller": "broker", "condition": "renovated", "lift": true, "bedrooms": 2, "flags": [], "signals": ["renovated", "own_heating"],
+      "note": "The listing says it is refurbished, so no renovation cost is added. That is why it scores so high: it is priced like an unrenovated flat. Either it is a bargain or the refurbishment is light, and only a viewing will tell. Read from a saved copy of a page on a listings site that republishes the agency's ads, with no date on it, so check that it is still for sale."
+    },
+    {
+      "id": "ktimatoemporiki:A4-7698", "source": "classifieds", "url": "https://ktimatoemporiki.gr/property.php?id=A4-7698",
+      "agency": "Ktimatoemporiki", "ref": "A4-7698", "seen": "2026-12-30", "checked": "2026-12-30",
+      "areaId": "moschato", "sub": null, "price": 198000, "sqm": 86, "floor": 1, "year": 1989,
+      "seller": "broker", "condition": "renovated", "lift": null, "bedrooms": 3, "flags": [], "signals": ["renovated"],
+      "note": "A whole first floor in a two-storey building, renovated in 2017, so no renovation cost is added. The listing does not mention a lift and says the energy certificate is still to be issued. The page shows no date."
+    }
+  ]
+}

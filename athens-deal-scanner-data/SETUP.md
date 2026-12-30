@@ -11,6 +11,7 @@ Everything lives in `athens-deal-scanner-data/`. Needs Node 18 or later. Nothing
 | `ingest.mjs` | The feed script. |
 | `sources.json` | Settings: the filter, the watched neighbourhoods, the auction site's addresses, the crawl speed. |
 | `schema.json` | The shape of `feed.json`, as a JSON Schema. |
+| `listings.json` | Real flats someone looked up and typed in as facts with a link. Merge with `node athens-deal-scanner-data/ingest.mjs records`. |
 | `feed.json` | What the page loads. Empty until the script runs. |
 | `store.json` | Every listing the script has read, so a flat is fetched once and its first-seen date is kept. Created on the first run. Not published on the site. |
 | `inbox/` | Where you drop saved listings. |
@@ -67,6 +68,19 @@ A flat is kept when all of these hold:
 The script uses the starting benchmarks in `core.js` unless `benchmarks` in `sources.json`
 overrides them. Benchmarks edited on the page are saved in that browser only: they change how
 the page scores flats, and they do not change what the script keeps.
+
+## Looked-up listings
+
+`listings.json` is the quickest way to get real flats on the page. Each record is a set of facts
+(price, size, floor, year, condition, a link, a note in our own words) and none of the listing's
+text. `ingest.mjs records` merges the file into the store and rebuilds `feed.json`. The first
+seven were found by Claude on 30 December 2026 by searching the web and opening agency pages
+one at a time. That works for agency sites that allow it. It does not work for xe.gr,
+spitogatos or eauction.gr, which refuse automated reading, and those are where private sellers
+and auctions are.
+
+Each record has a `checked` date. A record not checked for 120 days drops out of the feed, so
+stale flats do not linger. To refresh, open the link, correct the price, and set `checked`.
 
 ## xe.gr and Facebook
 

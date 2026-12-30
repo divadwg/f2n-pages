@@ -702,7 +702,7 @@
       two = "Score " + d.score + "/10. No margin at this price" + (works ? "; it starts to work at about " + works + " (" + (s.targetSpreadPct || 20) + "% spread)." : ".") + (shorts.length ? " Also: " + shorts.join(", ") + "." : "");
     } else {
       var lead = d.score >= 8 ? "Strong on the numbers." : d.score >= 5 ? "A workable margin." : "A thin margin" + (works && d.priceThatWorks < l.price ? "; it works at about " + works + "." : ".");
-      var check = shorts.length ? " Check first: " + shorts.join(", ") + "." : " No red flags in the text.";
+      var check = shorts.length ? " Check first: " + shorts.join(", ") + "." : (l.raw ? " No red flags in the text." : " No red flags stated in the listing.");
       var room = "";
       if (l.seller === "private") {
         var why = (l.signals || []).indexOf("inheritance") >= 0 ? "Private seller and an inheritance sale" : (l.signals || []).indexOf("negotiable") >= 0 ? "Private seller and the price is marked negotiable" : null;
@@ -739,8 +739,8 @@
       }
     }
     var warn = d.red.concat(d.amber).map(function (id) { return el ? FLAGS[id].el : FLAGS[id].short; });
-    lines.push((el ? "Προσοχή: " : "Red flags: ") + (warn.length ? warn.join("; ") : (el ? "δεν βρέθηκε κάτι στο κείμενο" : "none found in the text")));
-    var src = (SOURCES[l.source] ? SOURCES[l.source][el ? "el" : "en"] : (el ? "Άλλη πηγή" : "Other")) + (l.seen ? " · " + fmtDate(l.seen, lang) : "");
+    lines.push((el ? "Προσοχή: " : "Red flags: ") + (warn.length ? warn.join("; ") : l.raw ? (el ? "δεν βρέθηκε κάτι στο κείμενο" : "none found in the text") : (el ? "δεν αναφέρεται κάτι στην αγγελία" : "none stated in the listing")));
+    var src = (l.agency ? l.agency : SOURCES[l.source] ? SOURCES[l.source][el ? "el" : "en"] : (el ? "Άλλη πηγή" : "Other")) + (l.seen ? " · " + fmtDate(l.seen, lang) : "");
     if (l.auctionDate) src += (el ? " · πλειστηριασμός " : " · auction ") + fmtDate(l.auctionDate, lang);
     lines.push((el ? "Πηγή: " : "Source: ") + src);
     if (l.url) lines.push((el ? "Σύνδεσμος: " : "Link: ") + l.url);

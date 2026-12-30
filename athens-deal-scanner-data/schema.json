@@ -56,7 +56,10 @@
         "outlier": { "type": "boolean" },
         "outlierReason": { "type": "string" },
         "sample": { "type": "boolean", "description": "True for the invented examples" },
-        "raw": { "type": "string", "description": "The original text with phone numbers, email addresses and auction-notice names removed" }
+        "agency": { "type": ["string", "null"], "description": "For looked-up listings, the agency that lists the flat" },
+        "ref": { "type": ["string", "null"], "description": "The agency's own listing code" },
+        "note": { "type": ["string", "null"], "description": "For looked-up listings, a short note in our own words: what the listing says about condition, how fresh it is, what to check" },
+        "raw": { "type": "string", "description": "The original text with phone numbers, email addresses and auction-notice names removed. Empty for looked-up listings, whose text is not copied." }
       }
     }
   }

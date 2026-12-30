@@ -4,6 +4,7 @@
 // The idea in one line: read listings, run each through the same reader the web page uses
 // (core.js), keep the flats that are cheap enough, and write them to feed.json, which the page loads.
 //
+//   node ingest.mjs records    merge listings.json: real flats entered as facts with a link, no copied text
 //   node ingest.mjs inbox      read the files saved in inbox/ (auction notices, ads, posts)
 //   node ingest.mjs probe      ask eauction.gr what it allows and show what one results page contains
 //   node ingest.mjs eauction   crawl the eauction.gr results, slowly, and read each property auction
@@ -169,6 +170,40 @@ function add(store, r, stats) {
   console.log(`  ${why === null ? "KEEP" : "skip"}  ${r.id}  ${r.areaId || "?"}  ${r.sqm || "?"} sqm  ${r.price || "?"} EUR${why ? "  (" + why + ")" : ""}`);
 }
 
+// ---------- records: real flats entered as facts ----------
+// listings.json holds flats someone has looked up and typed in as plain facts (price, size, floor,
+// year, condition) with a link to the listing. None of the listing's own text is copied.
+
+export function fromFields(f) {
+  const l = { source: "classifieds", areaId: null, sub: null, price: null, priceType: "asking", sqm: null, floor: null, year: null,
+    seller: "unknown", condition: "unrenovated", lift: null, bedrooms: null, flags: [], signals: [], ...f };
+  const d = C.computeDeal(l, settings), out = C.isOutlier(l, settings, cfg.thresholds), bench = C.benchmarkFor(l.areaId, settings);
+  return {
+    id: l.id, source: l.source, url: l.url || null, seen: l.seen || TODAY, lastSeen: l.checked || l.seen || TODAY,
+    auctionDate: l.auctionDate || null, areaId: l.areaId, sub: l.sub, price: l.price, priceType: l.priceType, sqm: l.sqm,
+    floor: l.floor, year: l.year, seller: l.seller, condition: l.condition, lift: l.lift, bedrooms: l.bedrooms,
+    flags: l.flags, signals: l.signals, isFlat: l.isFlat !== false,
+    askEurSqm: d.askSqm ? Math.round(d.askSqm) : null, benchmarkEurSqm: bench ? bench.eurSqm : null,
+    belowCompPct: d.ok ? Math.round(d.belowCompPct * 10) / 10 : null, score: d.ok ? d.score : null,
+    outlier: out.outlier, outlierReason: out.reason, sample: false,
+    agency: l.agency || null, ref: l.ref || null, note: l.note || null, raw: ""
+  };
+}
+
+function runRecords() {
+  const store = readStore(), stats = { read: 0, fresh: 0 };
+  const file = path.resolve(flag("file", path.join(HERE, "listings.json")));
+  const list = JSON.parse(fs.readFileSync(file, "utf8")).listings || [];
+  console.log(`Merging ${list.length} record(s) from ${file}`);
+  for (const f of list) {
+    if (!f.id) { console.log("  skipped a record with no id"); continue; }
+    const r = fromFields(f), old = store.listings[r.id];
+    add(store, r, stats);
+    if (old) store.listings[r.id].seen = old.seen;
+  }
+  writeAll(store, stats);
+}
+
 // ---------- inbox: files a person saved ----------
 
 function runInbox() {
@@ -324,7 +359,8 @@ async function runEauction() {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   if (command === "inbox") runInbox();
+  else if (command === "records") runRecords();
   else if (command === "probe") await runProbe();
   else if (command === "eauction") await runEauction();
-  else console.log("Usage: node ingest.mjs inbox | probe | eauction   [--out DIR] [--inbox DIR] [--base URL] [--delay N]\nSee SETUP.md.");
+  else console.log("Usage: node ingest.mjs records | inbox | probe | eauction   [--out DIR] [--inbox DIR] [--base URL] [--delay N]\nSee SETUP.md.");
 }
